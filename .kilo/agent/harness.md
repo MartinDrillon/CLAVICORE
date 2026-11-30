@@ -76,3 +76,5 @@ appelé par la chaîne, tu n'appelles aucun agent de la chaîne
 `architecte` (humain ⇄ ADR, orchestre) et `maitre` (même rôle, modèle plus
 fort, diagnostic) lancent par `task` : `doc-amont` → `codeur` → `validateur` →
 `doc-aval`, avec `explorateur` en recherche. Détail : skill `chaine`.
+Le `structurateur` (clarté du dépôt et documentation) et toi restez hors
+chaîne.

@@ -322,8 +322,9 @@ bool keycode_alteration_toggle(keycode_state_t *state, uint8_t direction,
 // efface les surcouches ALT.
 bool keycode_armure_apply(keycode_state_t *state, keycode_cle_t mode,
                           uint16_t base_midi_note, bool *applied);
-// ADR-0029 : delta d'altération temporaire pour la note résolue (par pitch
-// class), appliqué en dernier avant la transposition.
+// ADR-0029 §5 (amendement) : delta d'altération temporaire de ±1 demi-ton sur
+// la note résolue, quelle que soit la touche (TEMP_D : +1, TEMP_B : -1),
+// appliqué en dernier avant la transposition.
 int8_t keycode_temp_delta(keycode_temp_t direction, int16_t resolved_note);
 
 // ADR-0030 : côté d'une position physique (même définition que T_OCT_L/R).

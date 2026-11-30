@@ -263,8 +263,8 @@ trame, sans flash, sans hypothèse.
   compte rendu. Elle est émise après l'impression de l'échec, et ses réponses ont
   `transfer_id = CAN_PROFILE_TRANSFER_ID_BOOT` : les router vers une ligne de
   compte rendu distincte (`[PROFILE] pos=N detient tag=0x… source=…`).
-* **IMP-007**: Mettre à jour les exemples de `tests/phase3b_bout_en_bout.md`,
-  `tests/phase3b_profil_tuning.md`, `tests/ipropi_selftest_phase3b.md` et
+* **IMP-007**: Mettre à jour les exemples de `tests/historique/phase3b_bout_en_bout.md`,
+  `tests/historique/phase3b_profil_tuning.md`, `tests/historique/ipropi_selftest_phase3b.md` et
   `docs/specs/CAN.md` avec le préfixe `[T+… ms]` et les nouvelles lignes
   (Documentaliste), puis vérifier que `run_host_tests.ps1` ne dépend pas du
   texte exact des lignes formatées.

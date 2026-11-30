@@ -21,7 +21,7 @@ est **`Accepted`** depuis le 2026-10-24.
 > `sync ok`. Le verdict est **par UID** (`profile_sync_all_confirmed`) et un ACK
 > nommant une carte absente du scan la réintègre. Hôte : 1044 vérifications,
 > 0 échec, `test_profile_sync` 46/46 ; essais de banc en attente
-> (`tests/procedure_adr0023_sync_profil.md` §2.1).
+> (`tests/historique/procedure_adr0023_sync_profil.md` §2.1).
 
 ## 0. Portée exacte
 
@@ -342,8 +342,8 @@ ne compte jamais un doublon.
 | `docs/specs/CAN.md` | mis à jour par cette note |
 | `docs/specs/profil-solenoides.md` | mis à jour par cette note |
 | `docs/specs/Detail_architecture.md` | mis à jour par cette note |
-| `tests/phase3b_profil_tuning.md` | mis à jour par cette note |
-| `tests/procedure_adr0023_sync_profil.md` | **créé** : procédure de validation hôte et banc |
+| `tests/historique/phase3b_profil_tuning.md` | mis à jour par cette note |
+| `tests/historique/procedure_adr0023_sync_profil.md` | **créé** : procédure de validation hôte et banc |
 
 ## 8. Critères d'acceptation
 
@@ -357,7 +357,7 @@ ne compte jamais un doublon.
   reste visible et interdit `0x401` ;
 * les délais et les trames existants sont inchangés ;
 * zéro échec sur les tests hôte et sur la campagne de 200 alternances décrite
-  dans `tests/procedure_adr0023_sync_profil.md` ;
+  dans `tests/historique/procedure_adr0023_sync_profil.md` ;
 * aucune régression des gardes de jeu en cours, d'opération CAN en cours ou de
   table absente.
 
@@ -375,7 +375,7 @@ Restent à mesurer :
 
 Aucune de ces mesures ne doit être remplacée par une conclusion matérielle
 anticipée. Le protocole détaillé est dans
-[`tests/procedure_adr0023_sync_profil.md`](../../tests/procedure_adr0023_sync_profil.md).
+[`tests/historique/procedure_adr0023_sync_profil.md`](../../tests/historique/procedure_adr0023_sync_profil.md).
 
 ## 10. Questions ouvertes pour l'Architecte
 

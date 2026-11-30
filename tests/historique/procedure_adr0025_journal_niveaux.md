@@ -2,7 +2,7 @@
 
 Procédure du **Validateur**, issue d'[ADR-0025](../docs/adr/adr-0025-journal-diagnostic-niveaux-runtime-agregation.md)
 (`Accepted`) et de
-[`docs/specs/impact-adr-0025.md`](../docs/specs/impact-adr-0025.md).
+[`docs/specs/historique/impact-adr-0025.md`](../docs/specs/historique/impact-adr-0025.md).
 
 > **État au 2026-10-24** : ADR-0025 est implémentée et validée hôte
 > (`test_diag_out`, `test_console_tuning`, formateurs `m stats`). Les scénarios

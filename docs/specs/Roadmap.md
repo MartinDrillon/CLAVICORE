@@ -120,7 +120,7 @@ IDLE <--(fin timer)-- RELEASE (polarité inversée, duty moyen, court) <--(note 
 Premier test de communication entre la carte clavier et une unique carte moteur
  Décisions de bring-up et d'affichage diagnostic : ADR-0005
  (avec historique CAN dans ADR-0003). Procédure de test :
- `tests/can_phase3_uid.md`. **État : validée sur bus réel** (premier UID relevé :
+  `tests/historique/can_phase3_uid.md`. **État : validée sur bus réel** (premier UID relevé :
  `A3FA4C99CA526F4B`, voir addenda ADR-0003).
  - [x] Valider PIO/IRQ can2040 sur RP2350 (Clavier) ET sur RP2354B (Moteur) — validé en Phase 3a
  - [x] Décider du vendoring de `can2040` : fait (sous-module git, ADR-0002)
@@ -161,7 +161,7 @@ Décisions figées par [ADR-0004](../adr/adr-0004-auto-test-ipropi-table-assigna
 - [ ] Clavier : recevoir les trames A+B+C, gérer le timeout, et afficher sur
       le journal CDC texte le bitmap et les STATUS `0x20+`
 - [ ] Validation manuelle de la livraison 1 :
-      `tests/ipropi_selftest_phase3b.md`
+      `tests/historique/ipropi_selftest_phase3b.md`
 
 #### Livraison 2 — Commissioning persistant et jeu
 
@@ -191,7 +191,7 @@ Décisions figées par [ADR-0004](../adr/adr-0004-auto-test-ipropi-table-assigna
 
 Implémenté et **validé en compilation + tests hôte le 2026-10-21** (221
 vérifications, 0 échec) ; la campagne **de banc** reste à faire
-([`tests/bringup_commissioning_provisoire.md`](../tests/bringup_commissioning_provisoire.md)).
+([`tests/historique/bringup_commissioning_provisoire.md`](../tests/historique/bringup_commissioning_provisoire.md)).
 
 - [x] `shared/protocol` : format de table **v2** (en-tête 16 o, `state`,
       `flags`) + lecture d'une v1 interprétée `FINAL`
@@ -210,17 +210,17 @@ vérifications, 0 échec) ; la campagne **de banc** reste à faire
       de durée), 3 champs `impact_*` réglables à la console
       (ADR-0015) ; **implémenté et validé compilation + tests hôte** (575
       vérifications, 0 échec) — validation **matérielle**
-      à faire (`tests/phase3b_profil_tuning.md` §2.4)
+      à faire (`tests/historique/phase3b_profil_tuning.md` §2.4)
 - [x] Clavier : écrire la table dès qu'**une** carte complète a répondu, calculer
       les motifs `flags`, émettre `[TABLE]`, `[MAP]`, `[SELFTEST_RAW] ohm_est/i100`
       et `[SELFTEST_OHM]`
 - [x] Clavier : motif `0x40 ANCHOR_SHIFT` quand les positions présentes ne sont
       pas contiguës depuis 0 (ADR-0010) ; vecteurs de test hôte à suivre
-      (`docs/specs/impact-adr-0010.md`)
+      (`docs/specs/historique/impact-adr-0010.md`)
 - [x] Clavier : `CLAVIER_SELFTEST_CALIBRATION` à `ON` pendant le bring-up
       (retour à `OFF` en configuration finale)
 - [x] Clavier : console CDC de bring-up (`t`, `c`, `d`, `m`, `?`)
-- [ ] Validation manuelle : `tests/bringup_commissioning_provisoire.md`
+- [ ] Validation manuelle : `tests/historique/bringup_commissioning_provisoire.md`
 - [ ] Recoupement d'`ohm_est` avec un multimètre sur une bobine de référence, et
       tri des bobines (dispersion, fenêtre 2–3 A à 100 % de duty)
 - [ ] Vérification que l'impulsion PROBE 5 ms / 20 % n'attire pas le sautereau
@@ -231,7 +231,7 @@ vérifications, 0 échec) ; la campagne **de banc** reste à faire
 ### Phase 4 — Chainage 
 
 - [ en cours ] Écrire `uid_position.h` (`firmware/clavier/src/uid_position.h`, format dans `shared/protocol/uid_position_format.h`), dans lequel la position de chaque cartes dans le nœud can est renseignée manuellement grâce à son UID — fichier présent mais un seul UID présent, en attente du relevé des autres UID
-  - [ en cours ] Relever les 5 UID via PuTTY (procédure `tests/can_phase3_uid.md`)
+  - [ en cours ] Relever les 5 UID via PuTTY (procédure `tests/historique/can_phase3_uid.md`)
   - [ ] Remplir `uid_position.h` avec les UID relevés
 
 
@@ -278,7 +278,7 @@ vérifications, 0 échec) ; la campagne **de banc** reste à faire
    refusés.
 8. Procédure détaillée de mise en service progressive (chaîne complète -> carte
    seule sous charge -> installation carte par carte) :
-   [`tests/bringup_commissioning_provisoire.md`](../tests/bringup_commissioning_provisoire.md).
+   [`tests/historique/bringup_commissioning_provisoire.md`](../tests/historique/bringup_commissioning_provisoire.md).
 
 ## Vérification
 

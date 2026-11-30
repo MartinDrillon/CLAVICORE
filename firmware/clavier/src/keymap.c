@@ -14,7 +14,7 @@
 static const uint16_t base_layer[KEYMAP_POSITION_COUNT + 1u] = {
     [0] = NONE,
 
-    // Manual keys, ordered by canonical position. NE PAS MODIFIER LA MISE EN FORME ! (indentation)
+    // Manual keys, ordered by canonical position. NE PAS MODIFIER LA MISE EN FORME ! (indentation) 
 
 //  v3
 //  [13] = N_SOLD3,  [14] = N_FAD3,   [15] = N_MI4,   [16] = N_RE4,   [17] = N_DO4,   [18] = N_LAD3,               [19] = N_LAD5,      [20] = N_DO6,   [21] = N_RE6,   [22] = N_MI6,   [23] = N_FAD5,   [24] = N_SOLD5,

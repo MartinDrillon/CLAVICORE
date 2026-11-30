@@ -301,13 +301,13 @@ répond : ne pas l'utiliser dans ce profil. Le `d` de commissioning reste.
 | `tests/host/test_console_tuning.c` | **modifié** : `l`, `l t`, absence de `n`, réponses console |
 | `tests/host/test_diag_out.c` | **créé** : niveaux/catégories/horodatage du point d'émission réel |
 | `tests/host/run_host_tests.ps1` | **modifié** : nouveaux harnais/formateurs |
-| `tests/phase3b_bout_en_bout.md` | **modifié** : `l`, `m stats`, événement renommé |
-| `tests/procedure_adr0025_journal_niveaux.md` | **créé** : validation hôte et banc |
+| `tests/historique/phase3b_bout_en_bout.md` | **modifié** : `l`, `m stats`, événement renommé |
+| `tests/historique/procedure_adr0025_journal_niveaux.md` | **créé** : validation hôte et banc |
 | `docs/specs/CAN.md` | **modifié** : événement 0 et statistiques |
-| `docs/specs/impact-adr-0018.md` | **modifié** : événement 0 |
-| `docs/specs/impact-adr-0020.md` | **complété** : agrégation et niveaux |
+| `docs/specs/historique/impact-adr-0018.md` | **modifié** : événement 0 |
+| `docs/specs/historique/impact-adr-0020.md` | **complété** : agrégation et niveaux |
 | `docs/specs/Detail_architecture.md` | **modifié** : état ADR-0025 |
-| `docs/specs/impact-adr-0024.md` | **complété** : interaction des options/stats |
+| `docs/specs/historique/impact-adr-0024.md` | **complété** : interaction des options/stats |
 
 Inchangés : `firmware/moteur/src/can_link.h` hors compteurs ADR-0024, les codecs
 `0x403`/`0x424`/`0x425`, `CAN_PROTO_VERSION`, le mapping et les profils.

@@ -189,7 +189,7 @@ vers IDLE), l'inversion passerait par un état transitoire calqué sur
   de console) : `[MODE] maintenance=ON/OFF` puis `[PUSH] midi=M key=K pos=P ch=C
   start|stop|timeout` (ADR-0006 §3). La ligne `start` prouve que la commande
   `PUSH_ON` est partie ; la **direction** ne s'observe qu'au banc.
-* Le test manuel `tests/phase3b_maintenance.md` doit distinguer explicitement
+* Le test manuel `tests/historique/phase3b_maintenance.md` doit distinguer explicitement
   les deux critères : (a) l'entrée/sortie de mode et les lignes CDC, (b) le
   **sens** du geste observé sur le canal poussé, comparé au geste du jeu normal.
 * Un `[PUSH] timeout` à ~20 s (et non 10 s) est le critère de vérification de la
@@ -302,7 +302,7 @@ vers IDLE), l'inversion passerait par un état transitoire calqué sur
   (appui position 84 → `[MODE] maintenance=ON`, second appui →
   `[MODE] maintenance=OFF`, aucun `[PUSH]` sans appui de note). Moteur : le
   timeout doit être mesuré à ~20 s. Consigner les deux dans
-  `tests/phase3b_maintenance.md`.
+  `tests/historique/phase3b_maintenance.md`.
 * **IMP-007**: Constat hors périmètre, **à ne pas corriger sous couvert de cette
   ADR** : `AGENTS.md:13` et `docs/specs/Detail_architecture.md:5` annoncent
   « 8 switchs de contrôle » alors que `keymap.c:28-39` en assigne 12
@@ -334,5 +334,5 @@ vers IDLE), l'inversion passerait par un état transitoire calqué sur
   MAINTENANCE et plafonds absolus.
 * **REF-010**: `shared/protocol/can_protocol.h:95-97,159-164` — valeurs de
   `command` (`OFF/ON/PUSH_ON`) et struct `can_solenoid_command_t` (inchangées).
-* **REF-011**: `tests/phase3b_maintenance.md` — campagne manuelle à étendre
+* **REF-011**: `tests/historique/phase3b_maintenance.md` — campagne manuelle à étendre
   (Décision 5, `IMP-006`).

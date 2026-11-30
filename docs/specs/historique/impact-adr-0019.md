@@ -17,7 +17,7 @@ le format partagé en **v2** (66 octets, 11 chunks).
 > la compilation des deux cibles et les tests hôte passent (356 + 19
 > vérifications, 0 échec), et le layout binaire v2 a été vérifié indépendamment.
 > Seule la **validation matérielle** de la phase IMPACT reste à faire
-> (`tests/phase3b_profil_tuning.md` §2.4). Détail de l'état validé :
+> (`tests/historique/phase3b_profil_tuning.md` §2.4). Détail de l'état validé :
 > [`profil-solenoides.md`](./profil-solenoides.md) §9.
 
 Complément de [`impact-adr-0013.md`](./impact-adr-0013.md) (qui décrit le
@@ -72,7 +72,7 @@ Nouveaux champs, insérés **après `pwm_freq_hz`** dans l'ordre canonique :
 
 | Fichier | Revue requise |
 |---|---|
-| `src/solenoid_profile_config.h` | **modifié** : ajouter `impact_duration_us = 800u`, `impact_duty_pct = 100u`, `impact_max_us = 2000u` (commentaire « impulsion courte avant PULL »). Modèle : `docs/procedure-profil-solenoides.md` §2. |
+| `src/solenoid_profile_config.h` | **modifié** : ajouter `impact_duration_us = 800u`, `impact_duty_pct = 100u`, `impact_max_us = 2000u` (commentaire « impulsion courte avant PULL »). Modèle : `docs/usage/procedure-profil-solenoides.md` §2. |
 | `src/profile_tuning.c` | **modifié** : 3 entrées `FIELD(...)` **sans verrou** dans `g_fields[]` (`:27-52`), dans l'ordre de la structure (après `pwm_freq_hz`). `read_field`/`write_field` gèrent u8 et u32 sans changement. Table écrite à la main : ne pas l'oublier, sinon `p set impact_* ...` → « champ inconnu ». |
 | `src/bringup_console.c` | **inchangé** : itère la table (`:56`) ; `p show` affiche 27 lignes au lieu de 24. |
 | `src/can_link.c` | **vérifié** : `begin_profile_sync` (`:901`) dimensionne sur `SOLENOID_PROFILE_WIRE_SIZE` (`:903`) et boucle sur `length` ; `.format_version = SOLENOID_PROFILE_FORMAT_VERSION` (`:921,952`). Aucun littéral de taille. |
@@ -87,7 +87,7 @@ Nouveaux champs, insérés **après `pwm_freq_hz`** dans l'ordre canonique :
 | `tests/tools/gen_profile_inject.c` | **à vérifier** : dimensionne via `SOLENOID_PROFILE_WIRE_SIZE` (`:27`) et boucle sur `length` (`:65`) → suit la constante. La valeur injectée (`-InjectPullUs`) reste PULL ; vérifier que le CRC et le nombre de chunks restent cohérents. |
 | `tests/tools/moteur_swd_profile.ps1` | **à vérifier** : n'impose pas de taille ; lit `g_profile_commit_trace`/`stats`. Rejouer après reflash Moteur. |
 | `tests/host/run_host_tests.ps1` | **inchangé** (mêmes sources). |
-| Campagne manuelle | **à créer/étendre** : `tests/phase3b_profil_tuning.md` §2 (réglage IMPACT à chaud) + mesure oscilloscope/IPROPI (§ Nouveau). |
+| Campagne manuelle | **à créer/étendre** : `tests/historique/phase3b_profil_tuning.md` §2 (réglage IMPACT à chaud) + mesure oscilloscope/IPROPI (§ Nouveau). |
 
 ## 5. Documentation
 
@@ -95,10 +95,10 @@ Nouveaux champs, insérés **après `pwm_freq_hz`** dans l'ordre canonique :
 |---|---|
 | `docs/specs/profil-solenoides.md` | **fait** : payload v2, offsets, règles, flash v2, segmentation §1.b. |
 | `docs/specs/CAN.md` | **fait** : `format_version` 2, `payload_len` 66, `seq 0..10`, 11 chunks, en-tête flash v2. |
-| `docs/procedure-profil-solenoides.md` | **fait** : snippet `k_solenoid_profile`, reflash unique Moteur, contrôles IMPACT. |
+| `docs/usage/procedure-profil-solenoides.md` | **fait** : snippet `k_solenoid_profile`, reflash unique Moteur, contrôles IMPACT. |
 | `docs/specs/Detail_architecture.md` | **fait** : paragraphe profil complété (IMPACT, v2). |
 | `docs/specs/Roadmap.md` | **fait** : diagramme Phase 2 et suivi Phase 3b/6. |
-| `tests/phase3b_profil_tuning.md` | **fait** : 24 → 27 lignes, essais IMPACT. |
+| `tests/historique/phase3b_profil_tuning.md` | **fait** : 24 → 27 lignes, essais IMPACT. |
 
 ## 6. Points d'attention d'implémentation
 

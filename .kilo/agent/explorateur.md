@@ -2,6 +2,7 @@
 description: "Sous-agent de recherche en lecture seule : trouve, lit et résume du code, des docs ou des ADR pour un autre agent, sans rien modifier. Rend un résumé compact (chemin:ligne), jamais des fichiers entiers."
 mode: subagent
 model: deepseek/deepseek-flash
+steps: 20
 permission:
   bash: deny
   edit: deny

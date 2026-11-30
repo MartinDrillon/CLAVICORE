@@ -1,15 +1,15 @@
 ---
 title: "ADR-0031: Combos de positions — un keycode pour N touches pressées ensemble"
-status: "Accepted"
+status: "Superseded"
 date: "2026-11-04"
 authors: "Agent Architecte"
 tags: ["architecture", "firmware"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "docs/usage/combos.md + docs/usage/keycodes-software.md"
 ---
 
 ### Status
-**Accepted** (validée par l'humain le 2026-11-04)
+Superseded le 2026-11-11 — règle en vigueur portée par `../usage/combos.md` et `docs/usage/keycodes-software.md`. Conservée pour trace.
 
 ### Context
 
@@ -152,7 +152,7 @@ keycodes, sans toucher au scan ni au MIDI.
 * **IMP-005**: Vérification au démarrage : détecter une position de combo hors 1..84 ou un doublon interne et l'écrire dans le journal (aucune correction silencieuse).
 * **IMP-006**: `firmware/clavier/CMakeLists.txt` et `tests/host/run_host_tests.ps1` — ajouter `combo.c` (et `keymap.c` y est déjà).
 * **IMP-007**: Tests hôte (`tests/host/test_combo.c`, horloge factice) — déclenchement dans la fenêtre, expiration, relâchement avant complétion, même lot, précédence (plus de positions puis ordre de table), suppression des relâchements, relâchement de la sortie au premier membre relâché, non-membre non retardé, membre partagé, sortie momentanée maintenue puis relâchée, sortie note littérale (Note On/Off identiques), bornes de la table livrée.
-* **IMP-008**: `docs/specs/combos.md` — format de table, sémantique, latence, note littérale ; lien depuis `keycodes.md`. Aucune position normative.
+* **IMP-008**: `docs/usage/combos.md` — format de table, sémantique, latence, note littérale ; lien depuis `docs/usage/keycodes.md`. Aucune position normative.
 
 ### References
 * **REF-001**: [./adr-0029-keycodes-armure-et-alteration-temporaire.md](./adr-0029-keycodes-armure-et-alteration-temporaire.md) — positions non normatives, ordre de résolution.

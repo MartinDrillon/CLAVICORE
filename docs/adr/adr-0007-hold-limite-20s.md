@@ -109,7 +109,7 @@ Amende partiellement (sans les superséder) :
 * **IMP-002**: `firmware/moteur/src/solenoid_driver.c` : clamp du duty HOLD par
   `SOLENOID_HOLD_DUTY_MAX_PERCENT` ; `_Static_assert` des points 2 et 3. Le
   test d'expiration HOLD reste inchangé.
-* **IMP-003**: `tests/moteur_phase2a.md` : remplacer « HOLD max 2 s » /
+* **IMP-003**: `tests/historique/moteur_phase2a.md` : remplacer « HOLD max 2 s » /
   « 2000 ms » par 20 s (l. ≈ 249 et 266).
 * **IMP-004**: Le Documentaliste reporte l'amendement dans ADR-0006 §4
   (HOLD 2 s → 20 s), `AGENTS.md` invariant 4 (mention de cette dérogation) et

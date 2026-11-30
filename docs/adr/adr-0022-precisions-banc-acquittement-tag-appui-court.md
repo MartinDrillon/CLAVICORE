@@ -148,7 +148,7 @@ puis `TRIGGER_SENT` : c'est la séquence réelle, pas une anomalie.
   Acceptable : c'est précisément le bruit qui masquait le reste.
 * **NEG-003**: Le renommage impose de mettre à jour la documentation et les
   procédures de banc (Documentaliste) et le test 7.1 de
-  `tests/phase3b_bout_en_bout.md`.
+  `tests/historique/phase3b_bout_en_bout.md`.
 * **NEG-004**: Les cartes doivent être reflashées pour bénéficier de (1) et (2) ;
   un mélange ancien/nouveau reste compatible sur le bus mais conserve le bruit.
 
@@ -195,7 +195,7 @@ puis `TRIGGER_SENT` : c'est la séquence réelle, pas une anomalie.
 * **IMP-004**: Vérifier qu'aucun autre code ne dépend du libellé
   `BUTTON_SHORT_PRESS` (recherche globale, y compris tests et docs).
 * **IMP-005**: Documentaliste : `docs/specs/CAN.md` (tableau des événements),
-  `docs/specs/impact-adr-0018.md` (§2), `tests/phase3b_bout_en_bout.md` test 7.1
+  `docs/specs/historique/impact-adr-0018.md` (§2), `tests/historique/phase3b_bout_en_bout.md` test 7.1
   et 7.3 (retirer l'attente de `COMMAND_IGNORED` sur tag étranger, ajouter la
   note « une commande adressée à une autre carte n'est pas signalée »).
 * **IMP-006**: Banc de contrôle : reflasher les cartes, provoquer une écriture de
@@ -210,4 +210,4 @@ puis `TRIGGER_SENT` : c'est la séquence réelle, pas une anomalie.
 * **REF-003**: [ADR-0016 — Attribution et diagnostic de la synchronisation du profil](./adr-0016-attribution-diagnostic-synchronisation-profil.md) (idempotence des acquittements)
 * **REF-004**: `firmware/moteur/src/can_link.c` — `send_profile_status_if_due` (431-458), `handle_solenoid_command` (137-141), `report_ignored_command`
 * **REF-005**: `firmware/moteur/src/main.c` — événement 0 au front montant (135-148)
-* **REF-006**: `docs/specs/impact-adr-0018.md` §2 (vocabulaire des événements), `docs/specs/CAN.md` (trame `0x424`)
+* **REF-006**: `docs/specs/historique/impact-adr-0018.md` §2 (vocabulaire des événements), `docs/specs/CAN.md` (trame `0x424`)

@@ -181,7 +181,7 @@ final, `DIR` est revenu au niveau PULL (sinon le jeu normal suivant est inversé
 
 | Fichier | Revue requise |
 |---|---|
-| `tests/phase3b_maintenance.md` | mis à jour par cette passe (REPEL, 20 s, critère de **sens**, dépannage). C'est la campagne de référence. |
+| `tests/historique/phase3b_maintenance.md` | mis à jour par cette passe (REPEL, 20 s, critère de **sens**, dépannage). C'est la campagne de référence. |
 | `tests/host/run_host_tests.ps1` / `tests/host/test_phase3_helpers.c` | **aucun changement** : le harnais hôte couvre `shared/protocol` et le journal, pas le dispatch de `main.c` ni le driver Moteur. Ne pas chercher à couvrir la Décision 1 en hôte : la vérification est **manuelle**. |
 | `tests/clavier_keycode_keymap_manual.md` | corrigé par cette passe : la position 84 y attendait l'altération `A_fa` ; elle doit désormais produire `[MODE] maintenance=ON` (et non une ligne `behavior`). |
 
@@ -215,7 +215,7 @@ Sans ce `_Static_assert`, un réglage de banc pourrait doubler l'enveloppe
 thermique validée sans que rien ne le signale.
 
 **Validation matérielle obligatoire** :
-[`../../tests/phase3b_maintenance.md`](../../tests/phase3b_maintenance.md) — le
+[`../../tests/historique/phase3b_maintenance.md`](../../tests/historique/phase3b_maintenance.md) — le
 **sens** du geste ne peut pas être vérifié autrement qu'au banc.
 
 ## 8. Ce qui **n'est pas** touché
@@ -231,12 +231,12 @@ thermique validée sans que rien ne le signale.
   existe, libellé `MAINT`).
 - **Bornes de la couche pilote** (invariant 4) : seul le profil MAINTENANCE est
   re-borné ; PULL/HOLD/RELEASE/PROBE sont inchangés.
-- **`docs/specs/clavier_keymap.json`** : corrigé par cette passe (position 84 =
+- **`docs/usage/clavier_keymap.json`** : corrigé par cette passe (position 84 =
   `MAINT`), dette d'ADR-0006, sans rapport avec le code.
 
 ## 9. Écarts et points hors périmètre constatés
 
-1. **Dette ADR-0006 soldée ici** : `docs/specs/clavier_keymap.json`
+1. **Dette ADR-0006 soldée ici** : `docs/usage/clavier_keymap.json`
    (`keymap.base_layer["84"]` = `A_fa`, `behaviors.alteration.codes.A_fa.keymap_position`
    = 84) et `tests/clavier_keycode_keymap_manual.md` (attendu `A_fa` en position 84)
    déclaraient encore l'altération FA, qu'ADR-0006 §1 a remplacée par `MAINT`

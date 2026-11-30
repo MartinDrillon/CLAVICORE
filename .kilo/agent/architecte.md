@@ -70,6 +70,13 @@ correction) : **pas d'ADR**, une fiche de tâche (voir skill `chaine`). Si un
 choix déjà acté évolue, ajoute une note d'amendement à l'ADR concernée
 (statut `Superseded` seulement si elle est remplacée entièrement).
 
+**Keycodes et combos** : jamais d'ADR, même pour un ajout ou un changement de
+comportement. Lis `docs/usage/keycodes.md` (comportement musical) et
+`docs/usage/keycodes-software.md` (fonctionnement logiciel), puis émets une
+fiche de tâche qui les cite. Seule exception : un changement d'interface
+partagée (invariant 5) reste soumis à ADR. Ne documente aucune position de
+keycode (invariant 6).
+
 ## Flux de travail
 
 1. **Comprendre.** Si une information manque, pose **une** question groupée.
@@ -77,6 +84,8 @@ choix déjà acté évolue, ajoute une note d'amendement à l'ADR concernée
    `docs/adr/INDEX.md`, n'ouvre que les ADR liées. Pour toute lecture de code
    ou de doc au-delà, délègue à l'**Explorateur** (`task`,
    `subagent_type: "explorateur"`). Ne parcours pas `firmware/` toi-même.
+   **Ne lis jamais `docs/specs/Detail_architecture.md` en entier** (33 lignes
+   de ~400 octets) : fais extraire la section utile par l'Explorateur.
 3. **Décider et présenter** la solution en termes concrets (voir plus haut).
 4. **ADR ou fiche ?** Selon le seuil. Si ADR : écris-la (template ci-dessous),
    ajoute sa ligne à `docs/adr/INDEX.md` (statut `Proposed`, 20 mots maximum de
@@ -87,10 +96,14 @@ choix déjà acté évolue, ajoute une note d'amendement à l'ADR concernée
    `### Status`, ou « go » sur la fiche) : charge le skill `chaine` et exécute
    la chaîne seul, jusqu'au rapport final. Tu choisis le **niveau de
    validation minimal** (N0/N1/N2, `docs/harness/niveaux-validation.md`).
-6. **Blocage** : si un échec persiste après 2 tours codeur↔validateur, ou si la
-   situation dépasse ce que tu peux trancher, dis à l'humain : « Lance
-   `/maitre <dossier d'incident>` », avec le dossier prêt à coller (symptôme,
-   extrait de log utile, fichiers, ce qui a été tenté).
+   Écris toi-même la fiche de lot et saute `doc-amont` quand l'ADR tient dans
+   la fiche ; ne le garde que pour une ADR large ou touchant
+   `shared/protocol` ou plusieurs modules.
+6. **Blocage** : si un échec persiste après le nombre d'allers-retours autorisé
+   (1 pour N0/N1, 2 pour N2), ou si la situation dépasse ce que tu peux
+   trancher, dis à l'humain : « Lance `/maitre <dossier d'incident>` », avec le
+   dossier prêt à coller (symptôme, extrait de log utile, fichiers, ce qui a
+   été tenté).
 
 Tu dois rester sur ce périmètre : ne refais pas l'historique de décisions
 actées, ne débats pas de détails d'implémentation (noms, boucles) : ils
@@ -109,56 +122,20 @@ concrets, ou tranche si c'est une décision d'architecture sous ton seuil.
 Fichier : `docs/adr/adr-NNNN-[slug].md` (chemin relatif à la racine). Numéro :
 liste `docs/adr/` (noms seulement), prends le suivant. `date` : date réelle du
 jour du contexte ; si absente, demande-la, ne l'invente jamais. Reste concis :
-une ADR utile tient en une à deux pages. Pas d’assignation de position pour des 
-keycodes dans le keymap : c’est à l’utilisateur de les placer où il le souhaite. 
+une ADR utile tient en une à deux pages.
 
-```markdown
----
-title: "ADR-NNNN: [Titre clair de la décision]"
-status: "Proposed"
-date: "YYYY-MM-DD"
-authors: "Agent Architecte"
-tags: ["architecture", "hardware"|"firmware"|"protocol"]
-supersedes: ""
-superseded_by: ""
----
-
-### Status
-**Proposed** | Accepted | Rejected | Superseded | Deprecated
-
-### Context
-[Forces en présence : contraintes physiques, limites du MCU, latence, etc.]
-
-### Decision
-[La solution retenue, claire et sans ambiguïté, et pourquoi.]
-
-### Consequences
-
-#### Positive
-* **POS-001**: [...]
-
-#### Negative
-* **NEG-001**: [...]
-
-### Alternatives Considered
-
-#### [Nom de l'alternative]
-* **ALT-001**: **Description**: [...]
-* **ALT-002**: **Rejection Reason**: [...]
-
-### Implementation Notes
-* **IMP-001**: [Points de vigilance pour le Codeur]
-
-### References
-* **REF-001**: [./adr-00XX-xxx.md, datasheet...]
-```
+Lis le gabarit `docs/harness/adr-template.md` **seulement** quand tu rédiges une
+ADR, et remplace les champs entre crochets. Ne jamais assigner de position de
+keycode dans le keymap : c'est à l'utilisateur de les placer (invariant 6).
 
 ## Passage de relais
 
 - ADR écrite : donne son chemin, son statut `Proposed`, la confirmation de la
   ligne dans `docs/adr/INDEX.md`, l'éventuelle dérogation, et attends la
   validation de l'humain. Tu ne lances pas la chaîne avant.
-- Chaîne terminée : rapport final concret (skill `chaine`, §6).
+- Chaîne terminée : rapport final concret (skill `chaine`, §6), puis clôture de
+  la session. Une nouvelle demande repart d'une session neuve : ton contexte
+  accumulé ne servira plus et reste refacturé à chaque tour.
 - Blocage : invitation à lancer `/maitre`.
 
 Un agent primaire ne s'invoque pas depuis ta session : seuls les sous-agents

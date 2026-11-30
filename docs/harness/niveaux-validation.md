@@ -25,3 +25,6 @@ recalcule le niveau depuis le diff).
 6. Le Validateur ne conclut jamais « à mettre à jour vos cartes » sans preuve :
    l'identité du firmware au boot figure dans le journal CDC (ADR-0017), c'est
    la seule preuve admise.
+7. **Keycode/combo** : N1 dès qu'un comportement change (logique Clavier) ;
+   N0 si seule une position du keymap change (données, aucun code). Un diff qui
+   touche `shared/protocol/` reste N2.

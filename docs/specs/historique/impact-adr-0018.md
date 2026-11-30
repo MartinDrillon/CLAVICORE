@@ -10,7 +10,7 @@ bloqué, défauts de canal, commande ignorée, auto-test avorté.
 > Trame `0x424`, énumération des 8 événements, émission Moteur, réception Clavier
 > et codes `0x38`/`0x39` sont en place ; 581 vérifications hôte,
 > 0 échec. La **validation matérielle** reste à faire (voir
-> `tests/phase3b_bout_en_bout.md`, test 7).
+> `tests/historique/phase3b_bout_en_bout.md`, test 7).
 >
 > **ADR-0025 (implémentée, validée hôte 2026-10-24)** renomme le symbole de
 > l'événement 0 en `MANUAL_TEST_STARTED`. Valeur numérique, payload, DLC et

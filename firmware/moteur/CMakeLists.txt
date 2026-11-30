@@ -97,4 +97,4 @@ pico_enable_stdio_uart(moteur 0)
 # Pas de pico_add_extra_outputs() : la carte Moteur n'a ni port USB ni mode
 # BOOTSEL, le firmware est flashé par SWD (OpenOCD) à partir de moteur.elf.
 # Aucun .uf2/.bin/.hex n'est produit, ni utilisé par la procédure de flash
-# (tests/build_clavier_windows.md §6, tests/moteur_phase2a.md §F).
+# (tests/build_clavier_windows.md §6, tests/historique/moteur_phase2a.md §F).

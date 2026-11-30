@@ -16,7 +16,7 @@
 // configuration dont les positions présentes ne forment pas 0..K-1 (position 0
 // absente, ou trou de position) reste jouable mais est signalée PROVISIONAL avec
 // le motif ANCHOR_SHIFT (0x40) : jamais de remappage silencieux (invariant 1).
-// UID relevés avec tests/can_phase3_uid.md (ordre id[0]..id[7]). Entrée vide :
+// UID relevés avec tests/historique/can_phase3_uid.md (ordre id[0]..id[7]). Entrée vide :
 // {{{0}}, UID_POSITION_EMPTY}. Le rattachement UID -> position se vérifie avec le
 // Ligne [UID] (champ pos) : 0x7F = UID absent de la table.
 

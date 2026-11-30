@@ -237,8 +237,8 @@ anticipation.
   ligne (`diag_out_printf`, défaut relevé par le Validateur) pour ne pas figer des
   exemples faux, puis implémenter cette trame, puis la passe documentaire.
 * **IMP-007**: Documentaliste : `docs/specs/CAN.md` (trame `0x424`, événements,
-  codes `0x38`/`0x39`), `tests/phase3b_bout_en_bout.md` (test « appui court » et
-  test « déclenchement bloqué »), `tests/bringup_commissioning_provisoire.md`
+  codes `0x38`/`0x39`), `tests/historique/phase3b_bout_en_bout.md` (test « appui court » et
+  test « déclenchement bloqué »), `tests/historique/bringup_commissioning_provisoire.md`
   (ce que voit l'opérateur quand un canal est en défaut).
 
 ### References

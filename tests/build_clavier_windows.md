@@ -94,12 +94,12 @@ cmake --build "build/moteur"                     # Moteur → moteur.elf (flash 
 builds Clavier **et** Moteur OK ; **1 044 vérifications hôte, 0 échec**
 (`test_profile_sync` **46/46**) ; `clavier.uf2` **179 712 o** (text 93 488 o,
 bss 11 940 o). Résultats **hôte uniquement** : la campagne de banc de
-`tests/procedure_adr0023_sync_profil.md` §2.1 reste à exécuter.
+`tests/historique/procedure_adr0023_sync_profil.md` §2.1 reste à exécuter.
 
 **Résultat de référence du 2026-10-24** (ADR-0016 à ADR-0025) : **581
 vérifications hôte, 0 échec**, `clavier.uf2` 173 056 o, `clavier-final.uf2`
 169 984 o, `moteur.elf` 651 080 o (648 872 o final). Détail :
-`docs/specs/validation-adr-0023-25-2026-10-24.md`.
+`docs/specs/historique/validation-adr-0023-25-2026-10-24.md`.
 
 Rediriger les sorties vers un fichier (`*> "build\...\build.log"`) plutôt que de
 les laisser dans la conversation, puis n'en extraire que les erreurs et le
@@ -125,18 +125,18 @@ Ces options expliquent la taille de l'artefact et sont à ajuster en configurati
 finale (ADR-0009 §7/§9, ADR-0025 §8).
 
 **Non couvert par ces commandes** (à faire au banc) : PROBE 5 ms, estimation
-ohmique et tri des bobines (`tests/bringup_commissioning_provisoire.md`),
-résolution de notes bout en bout (`tests/phase3b_bout_en_bout.md`).
+ohmique et tri des bobines (`tests/historique/bringup_commissioning_provisoire.md`),
+résolution de notes bout en bout (`tests/historique/phase3b_bout_en_bout.md`).
 
 **ADR-0023 — synchronisation du profil** : la procédure dédiée, avec tests hôte
 des reprises/réconciliations et campagne de 200 alternances, est dans
-[`tests/procedure_adr0023_sync_profil.md`](./procedure_adr0023_sync_profil.md).
+[`tests/historique/procedure_adr0023_sync_profil.md`](./historique/procedure_adr0023_sync_profil.md).
 **ADR-0024 — réveil et compteurs** : la procédure de build, tests hôte et
 campagnes uptime/24 h est dans
-[`tests/procedure_adr0024_reveil_uptime.md`](./procedure_adr0024_reveil_uptime.md).
+[`tests/historique/procedure_adr0024_reveil_uptime.md`](./historique/procedure_adr0024_reveil_uptime.md).
 **ADR-0025 — journal et statistiques** : la procédure des niveaux `l 0|1|2`,
 des builds TRACE ON/OFF et des mesures avant/après est dans
-[`tests/procedure_adr0025_journal_niveaux.md`](./procedure_adr0025_journal_niveaux.md).
+[`tests/historique/procedure_adr0025_journal_niveaux.md`](./historique/procedure_adr0025_journal_niveaux.md).
 Les tests hôte supplémentaires s'ajoutent à `run_host_tests.ps1` ; le nombre de
 vérifications ci-dessus ne doit pas être réutilisé comme oracle.
 
@@ -174,7 +174,7 @@ partir de cet ELF.
 - **Câblage SWD** (carte Moteur) : `SWCLK` = GPIO33 (`/SDCLK`), `SWDIO` =
   GPIO34 (`/SWDIO`), **GND obligatoire** ; `RUN` = GPIO35 (optionnel, reset).
   Ne **jamais** relier le 3V3 du probe à `3.3VIN` si la carte a sa propre
-  alimentation. Détail : `tests/moteur_phase2a.md` §B.
+  alimentation. Détail : `tests/historique/moteur_phase2a.md` §B.
 - **Alimentation pendant le flash** : carte alimentée par son régulateur,
   **24 V coupé ou solénoïdes débranchés** ; remettre le 24 V après le flash.
 
@@ -219,7 +219,7 @@ cas d'erreurs sporadiques, descendre `adapter speed` à `1000` puis `500`.
 
 Pas de console : contrôler au banc `GLOBAL_SLEEP` (GPIO15 haut), GPIO35 bas,
 GPIO0 au niveau PULL, la PWM et, avec `MOTEUR_ENABLE_CLOCK_TEST=ON` (défaut),
-GPIO41. Campagne : `tests/moteur_phase2a.md` §G.
+GPIO41. Campagne : `tests/historique/moteur_phase2a.md` §G.
 
 ### 6.6 Dépannage
 

@@ -4,7 +4,7 @@ Note de procédure à l'usage des agents (Codeur, Validateur) et des humains du
 projet pour générer **`build/moteur/moteur.elf`** sur un poste Windows. La carte
 Moteur (RP2354B) n'a **ni port USB ni mode BOOTSEL** : le firmware est flashé
 par **SWD** avec OpenOCD (procédure : `tests/build_clavier_windows.md` §6 et
-`tests/moteur_phase2a.md` §F). Le CMake Moteur **ne produit pas** de `.uf2`
+`tests/historique/moteur_phase2a.md` §F). Le CMake Moteur **ne produit pas** de `.uf2`
 (pas d'appel à `pico_add_extra_outputs()`) : seul le `.elf` est généré.
 
 **Statut : build incrémental validé le 2026-10-21** — `cmake --build "build/moteur"`
@@ -84,10 +84,10 @@ ADR-0009) mais **pas** le reste du Moteur : ils ne remplacent pas un build.
 ADR-0024 (implémentée, validée hôte 2026-10-24) a ajouté le harnais dédié au
 réveil (`solenoid_driver.c` avec doublures GPIO/PWM) et des tests de ventilation
 des compteurs. Procédure complète, build, tests hôte et campagne uptime/24 h :
-[`procedure_adr0024_reveil_uptime.md`](./procedure_adr0024_reveil_uptime.md).
+[`procedure_adr0024_reveil_uptime.md`](./historique/procedure_adr0024_reveil_uptime.md).
 ADR-0025 (implémentée, validée hôte 2026-10-24) a ajouté l'option
 `MOTEUR_DIAG_TRACE` et la validation des événements ordinaires/santé : voir
-[`procedure_adr0025_journal_niveaux.md`](./procedure_adr0025_journal_niveaux.md).
+[`procedure_adr0025_journal_niveaux.md`](./historique/procedure_adr0025_journal_niveaux.md).
 
 Rediriger les sorties vers un fichier (`*> "build\...\build.log"`) puis n'en
 extraire que les erreurs et le résumé.
@@ -114,4 +114,4 @@ prouver que le contrôle fonctionne.
 
 Tout le comportement **électrique et mécanique** : profil PROBE 5 ms, estimation
 ohmique et tri des bobines, intégrité du bus CAN, activations simultanées et
-répétées. Campagne : [`bringup_commissioning_provisoire.md`](bringup_commissioning_provisoire.md).
+répétées. Campagne : [`historique/bringup_commissioning_provisoire.md`](historique/bringup_commissioning_provisoire.md).

@@ -1,15 +1,15 @@
 ---
 title: "ADR-0011: Sémantique du keycode UNTRANSPOSE — remise à zéro totale de l'état de transposition et d'altération"
-status: "Accepted"
+status: "Superseded"
 date: "2026-10-21"
 authors: "Agent Architecte"
 tags: ["architecture", "firmware"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "docs/usage/keycodes.md + docs/usage/keycodes-software.md"
 ---
 
 ### Status
-**Accepted**
+Superseded le 2026-11-11 — règle en vigueur portée par `docs/usage/keycodes.md` et `docs/usage/keycodes-software.md`. Conservée pour trace.
 
 ### Context
 
@@ -32,7 +32,7 @@ du Note On (`note_state.c:37`, relâchement `note_state.c:48`). Cet état est
 purement volatil en RAM (`main.c:270`), non persisté en flash ; le Moteur ne
 connaît pas la transposition, il reçoit la note déjà résolue.
 
-Aucune ADR ne couvre ce keycode, et `docs/specs/clavier_keymap.json` ne le
+Aucune ADR ne couvre ce keycode, et `docs/usage/clavier_keymap.json` ne le
 mentionne pas : le comportement est donc **implémenté mais non décidé**. Deux
 risques en découlent :
 
@@ -95,7 +95,7 @@ c'est le seul feedback disponible tant qu'aucun pilote LED RGB n'existe dans
 visuellement la remise à zéro, sans que cette ADR impose un motif.
 
 **Décision 5 — La spécification et le test manuel doivent couvrir
-UNTRANSPOSE.** `docs/specs/clavier_keymap.json` (bloc des behaviors) doit
+UNTRANSPOSE.** `docs/usage/clavier_keymap.json` (bloc des behaviors) doit
 décrire cette sémantique et `tests/clavier_keycode_keymap_manual.md` doit
 inclure un cas de remise à zéro après cumul de transpositions globales et
 d'octave et après plusieurs altérations. Ces mises à jour relèvent du
@@ -208,6 +208,6 @@ Documentaliste, pas du Codeur.
 * **REF-007**: `docs/adr/adr-0010-ancrage-grave-mapping-commissioning.md` —
   note de base de la table de commissioning dont l'état initial est la
   référence.
-* **REF-008**: `docs/specs/clavier_keymap.json:13-19,761-763` et
+* **REF-008**: `docs/usage/clavier_keymap.json:13-19,761-763` et
   `tests/clavier_keycode_keymap_manual.md` — comportements déjà spécifiés à
   compléter pour `UNTRANSPOSE` (Décision 5).

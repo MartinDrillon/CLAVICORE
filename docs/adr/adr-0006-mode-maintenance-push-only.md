@@ -181,7 +181,7 @@ supplémentaire (journal circulaire, wear leveling dédié, etc.).
 * Ajouter `KEYCODE_MAINTENANCE_TOGGLE` en fin de `keycode_kind_t`.
 * Étendre `CAN_SOLENOID_COMMAND` avec `PUSH_ON = 2`.
 * Ajouter les codes STATUS `MAINTENANCE_BUSY` et `MAINTENANCE_NO_TABLE`.
-* Documenter le test manuel PuTTY dans `tests/phase3b_maintenance.md`.
+* Documenter le test manuel PuTTY dans `tests/historique/phase3b_maintenance.md`.
 
 ### References
 * `AGENTS.md`

@@ -8,13 +8,13 @@ Références :
 - [ADR-0006](../docs/adr/adr-0006-mode-maintenance-push-only.md) (§4 remplacé par ADR-0012)
 - [ADR-0012](../docs/adr/adr-0012-mode-maintenance-force-inverse-duree-20s.md)
 - [docs/specs/CAN.md](../docs/specs/CAN.md)
-- [docs/specs/impact-adr-0012.md](../docs/specs/impact-adr-0012.md)
+- [docs/specs/historique/impact-adr-0012.md](../docs/specs/historique/impact-adr-0012.md)
 
 ## Préparation
 
 1. Flasher `build\clavier\clavier.uf2`.
 2. Flasher `build\moteur\moteur.elf` par **SWD** (OpenOCD,
-   `tests/moteur_phase2a.md` §E–F) : aucun `.uf2` Moteur n'existe (carte sans USB).
+   `tests/historique/moteur_phase2a.md` §E–F) : aucun `.uf2` Moteur n'existe (carte sans USB).
 3. Ouvrir **PuTTY** sur le port **CDC** du Clavier.
 4. Vérifier qu'une table de commissioning valide est déjà présente.
 5. **ADR-0025 implémentée, validée hôte 2026-10-24** : taper `l 2` pour voir les

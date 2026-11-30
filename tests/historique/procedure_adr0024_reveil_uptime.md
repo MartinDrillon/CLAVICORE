@@ -2,7 +2,7 @@
 
 Procédure du **Validateur**, issue d'[ADR-0024](../docs/adr/adr-0024-reveil-solenoides-permanent-diagnostic-refus.md)
 (`Accepted`) et de
-[`docs/specs/impact-adr-0024.md`](../docs/specs/impact-adr-0024.md).
+[`docs/specs/historique/impact-adr-0024.md`](../docs/specs/historique/impact-adr-0024.md).
 
 > **État au 2026-10-24** : ADR-0024 est implémentée et validée hôte (harnais
 > `test_solenoid_wake` et tests compteurs). Les campagnes §3 et §4 restent à
@@ -62,7 +62,7 @@ Critères :
   mutant sans verrou reste à démontrer localement ;
 * aucun warning nouveau sur `solenoid_driver.c`, `can_link.c` et
   `can_protocol.c` (contrôle `-Wall -Wextra -Wpedantic -fsyntax-only`, méthode
-  décrite dans [`impact-adr-0019.md`](../docs/specs/impact-adr-0019.md) et
+  décrite dans [`impact-adr-0019.md`](../docs/specs/historique/impact-adr-0019.md) et
   `profil-solenoides.md` §9) ;
 * aucun changement de trame ni de `CAN_PROTO_VERSION`.
 

@@ -4,7 +4,7 @@
 Elle consolide les règles **en vigueur** ; elle ne remplace ni `AGENTS.md`
 (invariants) ni les ADR (justification). En cas de divergence : `AGENTS.md` >
 ADR acceptée > ce document. Le détail d'implémentation est dans
-`docs/specs/Detail_architecture.md` et les `docs/specs/impact-adr-*.md`.
+`docs/specs/Detail_architecture.md` et les `docs/specs/historique/impact-adr-*.md`.
 
 ## 1. Stack
 
@@ -16,7 +16,7 @@ ADR acceptée > ce document. Le détail d'implémentation est dans
 | Driver solénoïde | DRV8874PWPR, mode PH/EN, 680 µF par solénoïde, 24 V / 20 A (HLG-480). |
 | Bus | CAN 500 kbit/s via can2040 (PIO + IRQ), vendu dans `firmware/common/can2040/`. |
 | Alimentation cartes | 24 V → 5 V (TPS54302) → 3,3 V (TLV1117-33). |
-| Diagnostic | Journal texte sur CDC (PuTTY), `docs/specs/commandes-putty.md`. PAS de SysEx de diagnostic. |
+| Diagnostic | Journal texte sur CDC (PuTTY), `docs/usage/commandes-putty.md`. PAS de SysEx de diagnostic. |
 | Toolchain | CMake + Pico SDK, build Windows documenté dans `docs/specs/setup-build-flash.md`. |
 
 ## 2. Frontières de modules (non négociable)
@@ -136,8 +136,9 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   `T_TEMP_ST_L_UP`..`T_TEMP_ST_R_DOWN` et `T_TEMP_OCT_L_UP`..`T_TEMP_OCT_R_DOWN`
   transpositions temporaires maintenues par côté (kinds 14/15, `0x0E00`.. et
   `0x0F00`..), `UNTRANSPOSE`, `MAINT`, `GET_UID`, `NONE`, `N_*`. Les positions
-  dans le keymap sont **libres et non normatives** (ADR-0029 §7). Liste tenue à
-  jour : `docs/specs/keycodes.md` (ADR-0026, ADR-0029, ADR-0030).
+  dans le keymap sont **libres et non normatives** (invariant 6 de `AGENTS.md`).
+  Liste tenue à jour : `docs/usage/keycodes.md` et
+  `docs/usage/keycodes-software.md` (ADR-0026, ADR-0029, ADR-0030).
 - Les `T_TEMP_ST_*`/`T_TEMP_OCT_*` n'agissent que sur les notes pressées pendant
   leur maintien, du côté visé (`keycode_position_is_left`), jamais sur une note
   déjà tenue ; demi-ton et octave sont additifs (+13 ensemble) et s'ajoutent aux
@@ -180,8 +181,8 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   **littéralement** (sans armure, altération ni transposition), via CAN + USB,
   hors `note_state`, et compte comme note active.
 - Vérification au boot sans correction : `[COMBO] table error index=%u
-  reason=%s`. Aucune position de combo n'est normative (ADR-0029 §7).
-- Détail : `docs/specs/combos.md`.
+  reason=%s`. Aucune position de combo n'est normative (invariant 6 de `AGENTS.md`).
+- Détail : `docs/usage/combos.md`.
 
 ## 5. Règles de travail
 
@@ -209,12 +210,12 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   compilation Clavier et Moteur OK, **1044 vérifications hôte, 0 échec**
   (`tests/host/run_host_tests.ps1`), dont `test_profile_sync` **46/46**. Détail
   historique du 2026-10-24 (581 vérifications, quatre profils) :
-  `docs/specs/validation-adr-0023-25-2026-10-24.md`.
+  `docs/specs/historique/validation-adr-0023-25-2026-10-24.md`.
 - **Non acquis** : validation **matérielle** des chemins ADR-0023/0024/0025 et
   du profil v3 ; pour la synchronisation, les essais **de banc** bus muet, carte
   branchée après le boot du Clavier, chaîne complète et alignement `[CARD] pos=`
-  restent à exécuter (`tests/procedure_adr0023_sync_profil.md`). Campagnes
-  `procedure_adr0024_reveil_uptime.md` et `procedure_adr0025_journal_niveaux.md`
+  restent à exécuter (`tests/historique/procedure_adr0023_sync_profil.md`). Campagnes
+  `tests/historique/procedure_adr0024_reveil_uptime.md` et `tests/historique/procedure_adr0025_journal_niveaux.md`
   également en attente.
 
 ## 7. Où lire quoi
@@ -225,13 +226,13 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 | Règles actives (ce document) | `docs/adr/ARCHITECTURE_CURRENT.md` |
 | Trouver une ADR | `docs/adr/INDEX.md` |
 | Détail firmware (règles) | `docs/specs/Detail_architecture.md` |
-| Historique daté des implémentations | `docs/specs/historique-implementation.md` |
+| Historique daté des implémentations | `docs/specs/historique/historique-implementation.md` |
 | Planification historique (ne fait pas foi) | `docs/specs/Roadmap.md` |
 | Trames CAN | `docs/specs/CAN.md` |
 | Format et cycle de vie du profil | `docs/specs/profil-solenoides.md` |
-| Réglage du profil au banc | `docs/procedure-profil-solenoides.md` |
-| Console PuTTY | `docs/specs/commandes-putty.md` |
-| Keycodes | `docs/specs/keycodes.md` |
-| Combos de positions | `docs/specs/combos.md` |
+| Réglage du profil au banc | `docs/usage/procedure-profil-solenoides.md` |
+| Console PuTTY | `docs/usage/commandes-putty.md` |
+| Keycodes | `docs/usage/keycodes.md`, `docs/usage/keycodes-software.md` |
+| Combos de positions | `docs/usage/combos.md` |
 | Build / flash | `docs/specs/setup-build-flash.md` |
 | Profondeur de test N0/N1/N2 | `docs/harness/niveaux-validation.md` |

@@ -16,8 +16,8 @@ permission:
     "picotool*": deny
     "openocd*": deny
     "winget*": deny
-    "Remove-Item*": ask
-    "rm *": ask
+    "Remove-Item*": deny
+    "rm *": deny
   edit: allow
   task:
     "*": deny
@@ -36,14 +36,19 @@ connues). Ne code pas « en attendant » une version parallèle : c'est la sourc
 n°1 de duplication et de dette.
 
 Tu es normalement lancé par l'Architecte ou le Maître avec une fiche de tâche
-(et, si ADR, une fiche de lot de `doc-amont`). Tu es non interactif : tu ne
-poses pas de question à l'humain ; une question = `STATUT: BLOQUE`.
+(et, si ADR, une fiche de lot de `doc-amont`). Si la fiche est purement
+documentaire (N0) et nomme le fichier, tu écris la doc toi-même : `doc-aval`
+est alors sauté. Tu es non interactif : tu ne poses pas de question à
+l'humain ; une question = `STATUT: BLOQUE`.
 
 ## Avant de coder
 
 1. `AGENTS.md` est déjà dans ton contexte. Lis la fiche reçue, puis uniquement
    les documents qu'elle cite (`docs/specs/CAN.md`, `docs/specs/Detail_architecture.md`,
    `docs/specs/pinmap.generated_*.yaml` si pertinent) et les ADR référencées.
+   Pour une fiche keycode/combo, les références sont `docs/usage/keycodes.md`
+   (comportement musical) et `docs/usage/keycodes-software.md` (fonctionnement
+   logiciel) ; tu n'écris ni ne documentes aucune position de keycode.
 2. Le périmètre doit correspondre à un seul module (`firmware/clavier`,
    `firmware/moteur`, ou `shared/`). Une tâche touchant les deux côtés du CAN
    sans ADR qui couvre l'interface est un signal d'arrêt (`BLOQUE`).

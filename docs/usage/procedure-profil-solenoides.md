@@ -11,11 +11,11 @@ Procédure à l'usage des humains et des agents (Codeur, Validateur), issue des
 Elle couvre : modifier le profil, compiler, flasher, propager aux cartes Moteur,
 régler à chaud, vérifier la persistance, revenir en arrière.
 
-Format et sémantique des champs : [`specs/profil-solenoides.md`](./specs/profil-solenoides.md).
-Trames : [`specs/CAN.md`](./specs/CAN.md). Fichiers à revoir :
-[`specs/impact-adr-0013.md`](./specs/impact-adr-0013.md),
-[`specs/impact-adr-0019.md`](./specs/impact-adr-0019.md) et
-[`specs/impact-adr-0023.md`](./specs/impact-adr-0023.md).
+Format et sémantique des champs : [`.../specs/profil-solenoides.md`](../specs/profil-solenoides.md).
+Trames : [`.../specs/CAN.md`](../specs/CAN.md). Fichiers à revoir :
+[`.../specs/historique/impact-adr-0013.md`](../specs/historique/impact-adr-0013.md),
+[`.../specs/historique/impact-adr-0019.md`](../specs/historique/impact-adr-0019.md) et
+[`.../specs/historique/impact-adr-0023.md`](../specs/historique/impact-adr-0023.md).
 
 > **Règle d'or** : un seul fichier de réglage,
 > `firmware/clavier/src/solenoid_profile_config.h`. Les cartes Moteur ne sont
@@ -82,7 +82,7 @@ static const solenoid_profile_t k_solenoid_profile = {
 
 > **À noter** : le fichier réel compile aujourd'hui `pull_duty_pct = 50` alors
 > que les valeurs de repli Moteur documentent 100 (divergence signalée dans
-> `specs/profil-solenoides.md` §10, non introduite par ADR-0019).
+> `.../specs/profil-solenoides.md` §10, non introduite par ADR-0019).
 
 ## 3. Modifier une valeur
 
@@ -117,7 +117,7 @@ p diff                                                  // lignes à recopier da
 ```
 
 Procédure détaillée (PuTTY, refus, échecs d'acquittement, persistance) :
-[`../tests/phase3b_profil_tuning.md`](../tests/phase3b_profil_tuning.md).
+[`../tests/historique/phase3b_profil_tuning.md`](../tests/historique/phase3b_profil_tuning.md).
 
 ## 5. Compiler, flasher, mettre à jour en v3
 
@@ -216,4 +216,4 @@ non supportee … (profil v3 requis) ».
   - Pour forcer la recompilation des unités touchées (Ninja affiche sinon
     `no work to do`), supprimer leurs `.obj` sous `build/<cible>/CMakeFiles/`.
 
-Validation **matérielle** non acquise (voir `specs/profil-solenoides.md` §8).
+Validation **matérielle** non acquise (voir `.../specs/profil-solenoides.md` §8).

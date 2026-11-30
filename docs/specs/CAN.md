@@ -30,9 +30,9 @@ ADR-0005,
   d'échantillonnage en fin d'impulsion, lignes `[TABLE]`/`[MAP]`/`[SELFTEST_OHM]`,
   console CDC de bring-up. Les sections concernées ci-dessous décrivent donc le
   comportement **réel** ; le tableau de correspondance des fichiers revus est dans
-  [`impact-adr-0009.md`](impact-adr-0009.md). Les validations strictement
+  [`historique/impact-adr-0009.md``](historique/impact-adr-0009.md). Les validations strictement
   matérielles (PROBE, estimation ohmique, tri des bobines) restent à faire
-  (`tests/bringup_commissioning_provisoire.md`).
+  (`tests/historique/bringup_commissioning_provisoire.md`).
 - **Assignation des touches (ADR-0010, ADR-0028, implémenté)** : règle
   **ascendante inter-cartes** ancrée sur la touche 1 = `DO2`, motif
   `0x40 ANCHOR_SHIFT` ; **sens intra-carte inversé** (canaux parcourus 11 → 0,
@@ -48,8 +48,8 @@ ADR-0005,
   `solenoid_profile_defaults.h:35`, `firmware/clavier/src/solenoid_profile_config.h:49`).
   Coupure explicite Clavier : `MAINTENANCE_TIMEOUT_MS` = 20 s
   (`firmware/clavier/src/main.c:50`). Détail et liste des fichiers :
-  [`impact-adr-0012.md`](impact-adr-0012.md) ; campagne au banc :
-  `tests/phase3b_maintenance.md`.
+  [`historique/impact-adr-0012.md``](historique/impact-adr-0012.md) ; campagne au banc :
+  `tests/historique/phase3b_maintenance.md`.
 - **Profil d'activation (ADR-0013, ADR-0014 ; ADR-0019 : phase IMPACT ; amendement ADR-0014 2026-10-25 : format v3, sans maxima de durée ; ADR-0023 : synchronisation robuste — implémentée, validée hôte 2026-10-24, matériel en attente)** :
   le profil des solénoïdes est réglé dans un fichier unique côté Clavier,
   transmis aux cartes Moteur par les trames `PROFILE_*` (`0x420`–`0x423`) au
@@ -60,20 +60,20 @@ ADR-0005,
   durée n'est transmis ni contrôlé. ADR-0023 ajoute **trois tentatives complètes au maximum** et
   une **réconciliation finale sur le tag NVM** ; elle ne change aucune trame.
   Détail : [`profil-solenoides.md`](profil-solenoides.md) et
-  [`impact-adr-0023.md`](impact-adr-0023.md) ; listes des fichiers :
-  [`impact-adr-0013.md`](impact-adr-0013.md),
-  [`impact-adr-0019.md`](impact-adr-0019.md).
+  [`historique/impact-adr-0023.md``](historique/impact-adr-0023.md) ; listes des fichiers :
+  [`historique/impact-adr-0013.md``](historique/impact-adr-0013.md),
+  [`historique/impact-adr-0019.md``](historique/impact-adr-0019.md).
 - **Réveil et compteurs (ADR-0024 — implémentée, validée hôte 2026-10-24, matériel en attente)** :
   le réveil après `wake_delay_us` est **définitif** (verrou one-shot,
   évalué même en FAULT) et ventile les refus du pilote par les compteurs 13–17,
   sans changer `0x403`/`0x425` ni `CAN_PROTO_VERSION`. Détail :
-  [`impact-adr-0024.md`](impact-adr-0024.md), validation :
-  [`../tests/procedure_adr0024_reveil_uptime.md`](../tests/procedure_adr0024_reveil_uptime.md).
+  [`historique/impact-adr-0024.md``](historique/impact-adr-0024.md), validation :
+  [`../tests/historique/procedure_adr0024_reveil_uptime.md`](../tests/historique/procedure_adr0024_reveil_uptime.md).
 - **Journal et événement 0 (ADR-0025 — implémentée, validée hôte 2026-10-24, matériel en attente)** :
   trois niveaux runtime (`l 0|1|2`), verdicts non masquables, événement 0 renommé
   `MANUAL_TEST_STARTED` à valeur et payload inchangés, `m stats` agrégé par carte.
-  Détail : [`impact-adr-0025.md`](impact-adr-0025.md), validation :
-  [`../tests/procedure_adr0025_journal_niveaux.md`](../tests/procedure_adr0025_journal_niveaux.md).
+  Détail : [`historique/impact-adr-0025.md``](historique/impact-adr-0025.md), validation :
+  [`../tests/historique/procedure_adr0025_journal_niveaux.md`](../tests/historique/procedure_adr0025_journal_niveaux.md).
 
 **Historique** : avant ADR-0010, l'assignation était **descendante** (bloc aigu
 ancré sur la touche 49, ADR-0004 §6, remplacé) ; une table persistée avant cette
@@ -135,7 +135,7 @@ extrémités du chaînage physique, jamais sur toutes les cartes.
 - Affichage : le Clavier relaie l'UID dans le journal texte USB CDC,
   lisible avec PuTTY sur le port COM du périphérique composite.
 - Procédure complète, décodage et erreurs STATUS :
-  [`tests/can_phase3_uid.md`](../../tests/can_phase3_uid.md).
+  [`tests/historique/can_phase3_uid.md`](../../tests/historique/can_phase3_uid.md).
 
 ## Phase 3b — Auto-test IPROPI et commissioning
 
@@ -413,7 +413,7 @@ Règles :
 - aucune trame existante n'est modifiée : `CAN_PROTO_VERSION` reste `1` ;
 - le payload canonique (54 octets) et le format flash Moteur sont décrits dans
   [`profil-solenoides.md`](profil-solenoides.md) ; l'état détaillé et les tests
-  sont dans [`impact-adr-0023.md`](impact-adr-0023.md).
+  sont dans [`historique/impact-adr-0023.md``](historique/impact-adr-0023.md).
 
 #### `SOLENOID_COMMAND` — ID `0x100`, DLC 5
 
@@ -444,7 +444,7 @@ Règles :
 
 Émetteur : **Moteur** vers le Clavier, sur transition (ADR-0018). Les autres
 cartes l'ignorent : ce n'est pas une commande. Spécification complète :
-[`impact-adr-0018.md`](./impact-adr-0018.md).
+[`historique/impact-adr-0018.md`](./historique/impact-adr-0018.md).
 
 | Octet | Nom | Valeurs / remarques |
 |---|---|---|
@@ -470,7 +470,7 @@ Règles :
 #### `CARD_STATS_REQUEST` — ID `0x403`, DLC 4
 
 Émetteur : **Clavier** vers diffusion (ADR-0020). Spécification complète :
-[`impact-adr-0020.md`](./impact-adr-0020.md).
+[`historique/impact-adr-0020.md`](./historique/impact-adr-0020.md).
 
 | Octet | Nom | Valeurs / remarques |
 |---|---|---|
@@ -508,7 +508,7 @@ balayage.
 Sortie ADR-0025 : `m stats` agrège les compteurs en **une ligne
 `[CARD] pos=N stats …` par carte** plus une ligne `[STATS]`, au lieu d'une ligne
 par compteur. Le format et les règles d'omission sont dans
-[`impact-adr-0025.md`](impact-adr-0025.md). La trame et ses octets ne changent
+[`historique/impact-adr-0025.md``](historique/impact-adr-0025.md). La trame et ses octets ne changent
 pas. Les IDs 0–12 sont immuables ; `CAN_CARD_COUNTER_COUNT` vaut 18 et le
 format/DLC des trames ne change pas.
 
@@ -575,7 +575,7 @@ le plus élevé : voir [`profil-solenoides.md`](profil-solenoides.md) §5.
 
 Le journal se filtre par `l 0|1|2` ; `l t` commute l'horodatage. Contenu des
 niveaux et commandes : [`commandes-putty.md`](commandes-putty.md) ; détail de
-format : [`impact-adr-0025.md`](impact-adr-0025.md).
+format : [`historique/impact-adr-0025.md``](historique/impact-adr-0025.md).
 
 ### Lignes `[STATUS]` (codes `0x20+` d'ADR-0004, `0x31` d'ADR-0009, `0x32+` d'ADR-0013, `0x35+` d'ADR-0016/0017/0018/0020)
 
@@ -859,25 +859,25 @@ cartes plus aiguës. Pour que ce décalage ne soit jamais tacite :
   `CLAVIER_SELFTEST_CALIBRATION` et `CLAVIER_CDC_CONSOLE` sont à **`ON` par
   défaut** pendant le bring-up (`firmware/clavier/CMakeLists.txt:17,19`) ; à
   repasser à `OFF` en configuration finale. Le suivi fichier par fichier reste
-  [`impact-adr-0009.md`](impact-adr-0009.md) ; la **validation au banc** (PROBE,
+  [`historique/impact-adr-0009.md``](historique/impact-adr-0009.md) ; la **validation au banc** (PROBE,
   estimation ohmique, tri des bobines) reste à faire :
-  `tests/bringup_commissioning_provisoire.md`.
+  `tests/historique/bringup_commissioning_provisoire.md`.
 - **Règle d'assignation ascendante (ADR-0010, 2026-10-20) implémentée et
   validée** (2026-10-21) : le comportement réel de `commissioning_build_runtime`
   est ascendant (ancrage sur la touche 1 = `DO2`, positions `0 → 4`) et le Clavier
   pose le motif `ANCHOR_SHIFT` (`0x40`) quand les positions retenues ne forment
   pas `0..K−1`. Tests hôte : 221 vérifications, 0 échec ; suivi fichier par
-  fichier dans [`impact-adr-0010.md`](impact-adr-0010.md).
+  fichier dans [`historique/impact-adr-0010.md``](historique/impact-adr-0010.md).
 
 ## Tests manuels
 
-- Phase 3a (UID) : [`tests/can_phase3_uid.md`](../../tests/can_phase3_uid.md)
+- Phase 3a (UID) : [`tests/historique/can_phase3_uid.md`](../../tests/historique/can_phase3_uid.md)
 - Phase 3b / Livraison 1 :
-  [`tests/ipropi_selftest_phase3b.md`](../../tests/ipropi_selftest_phase3b.md)
+  [`tests/historique/ipropi_selftest_phase3b.md`](../../tests/historique/ipropi_selftest_phase3b.md)
 - Phase 3b / Livraison 2 :
-  [`tests/phase3b_bout_en_bout.md`](../../tests/phase3b_bout_en_bout.md)
+  [`tests/historique/phase3b_bout_en_bout.md`](../../tests/historique/phase3b_bout_en_bout.md)
 - Bring-up commissioning provisoire (ADR-0009) :
-  [`tests/bringup_commissioning_provisoire.md`](../../tests/bringup_commissioning_provisoire.md)
+  [`tests/historique/bringup_commissioning_provisoire.md`](../../tests/historique/bringup_commissioning_provisoire.md)
 
 ## Points non démontrés sans matériel
 
@@ -897,7 +897,7 @@ cartes plus aiguës. Pour que ce décalage ne soit jamais tacite :
 * **motif `ANCHOR_SHIFT` et table `PROVISIONAL` sur banc partiel** : le calcul
   du motif vit dans `firmware/clavier/src/can_link.c`, **non testable sur PC** ;
   il n'est couvert que par les procédures manuelles
-  (`tests/phase3b_bout_en_bout.md`, `tests/bringup_commissioning_provisoire.md`) ;
+  (`tests/historique/phase3b_bout_en_bout.md`, `tests/historique/bringup_commissioning_provisoire.md`) ;
 * **intégrité du bus et comportement électrique** des 6 cartes en chaîne, puis
   d'une carte seule sous 10–12 solénoïdes en activations répétées
-  (`tests/bringup_commissioning_provisoire.md` §5 et §6).
+  (`tests/historique/bringup_commissioning_provisoire.md` §5 et §6).

@@ -2,7 +2,7 @@
 description: "Sous-agent de la chaîne, APRÈS les tests : met la documentation en phase avec ce qui a été réellement implémenté et validé (Detail_architecture.md, procédures de build/test, index des ADR). Documente le réel, pas le prévu."
 mode: all
 model: deepseek/deepseek-flash
-steps: 30
+steps: 20
 permission:
   bash: deny
   edit:
@@ -30,6 +30,9 @@ documentation en phase avec **ce qui est réellement implémenté et validé**.
   de `tests/` : l'arborescence et les comportements décrits doivent
   correspondre au dépôt réel.
 - Consigner la procédure de build/test qui a fonctionné (celle du rapport).
+- Keycode/combo : mettre à jour `docs/usage/keycodes.md` (comportement
+  musical) et `docs/usage/keycodes-software.md` (fonctionnement logiciel). Pas
+  d'ADR, pas de fichier par lot, et aucune position de keycode documentée.
 - Si une ADR a changé de statut ou est amendée : mettre à jour sa ligne dans
   `docs/adr/INDEX.md` (le frontmatter de l'ADR fait foi). Tu ne modifies pas le
   corps d'une ADR.

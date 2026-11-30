@@ -225,7 +225,7 @@ sur le même canal doit être diagnosticable sans console.
   seule la conséquence de l'avortement change.
 * **IMP-006**: Documentaliste : `docs/specs/CAN.md`/`profil-solenoides.md`
   (aucune trame modifiée, mais la ligne `bitmap conserve=` et les motifs),
-  `tests/phase3b_bout_en_bout.md` (cas « auto-test avorté : le clavier continue
+  `tests/historique/phase3b_bout_en_bout.md` (cas « auto-test avorté : le clavier continue
   de jouer les touches déjà validées »), et la procédure de diagnostic :
   **`p send` qui acquitte 2/2 alors que rien ne joue ⇒ regarder la table, pas les
   cartes.**

@@ -340,7 +340,7 @@ T_GlobDown = l’ensemble des notes (N_XX) sont transposée un demi-ton plus bas
 ALTERATION
 A_
 
-Deux modificateurs maintenus (ADR-0026) : A_b (bemol) en position 74 et A_d
+Deux modificateurs maintenus (voir docs/usage/keycodes.md) : A_b (bemol) en position 74 et A_d
 (diese) en position 75.
 
 Appui/relachement d'un modificateur seul : aucune note MIDI, aucun changement

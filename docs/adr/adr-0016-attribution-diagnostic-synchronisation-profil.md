@@ -318,7 +318,7 @@ délai, quel que soit le point d'entrée (trame `0x402`, console, futur bouton).
   `PROFILE_STATUS` de boot (`NO_PROFILE_STATUS` + `0x36`) ; carte refusant
   (`ACK_REJECTED`).
 * **IMP-007**: Documentaliste : mettre à jour `docs/specs/CAN.md` (codes `0x35`,
-  `0x36`, sémantique de `attendus`), la procédure `tests/phase3b_bout_en_bout.md`
+  `0x36`, sémantique de `attendus`), la procédure `tests/historique/phase3b_bout_en_bout.md`
   (cas « carte Moteur non reflashée ») et la fiche d'aide du journal CDC.
 * **IMP-008**: Ne pas modifier les trames `0x420`–`0x423` ni le format du profil ;
   ce chantier est strictement côté Clavier et côté diagnostic.

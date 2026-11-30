@@ -52,7 +52,7 @@ cmake --build build\clavier
 
 Copier ensuite `build\clavier\clavier.uf2` sur le Pico 2.
 
-**Moteur** : suivre `tests/moteur_phase2a.md` pour le flash SWD, puis :
+**Moteur** : suivre `tests/historique/moteur_phase2a.md` pour le flash SWD, puis :
 
 ```powershell
 cmake --build build\moteur

@@ -32,7 +32,7 @@ Les chemins de ligne cités sont ceux **avant** modification (état du
 > **Restent à valider au banc** (aucune validation matérielle acquise) : PROBE
 > 5 ms, estimation ohmique et tri des bobines, table
 > `PROVISIONAL`/`ANCHOR_SHIFT` sur banc partiel, intégrité du bus — voir
-> [`../../tests/bringup_commissioning_provisoire.md`](../../tests/bringup_commissioning_provisoire.md)
+> [`../../tests/historique/bringup_commissioning_provisoire.md`](../../tests/historique/bringup_commissioning_provisoire.md)
 > et « Points non démontrés sans matériel » dans [`CAN.md`](CAN.md).
 >
 > **Erratum à demander à l'Architecte** : la forme générale d'ADR-0009 §5c porte

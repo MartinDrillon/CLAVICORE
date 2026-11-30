@@ -219,7 +219,7 @@ courant. Une cause matérielle n'est affirmée qu'avec ces chiffres.
 * **IMP-006**: Mettre à jour `shared/protocol/can_protocol.[ch]`, les codecs/tests de `0x403`/`0x425`, la table `card_counter_value`, `card_counter_name()` et `m stats`. Les IDs 0 à 12 restent immuables. Une carte qui répond aux compteurs historiques mais pas à un nouvel ID obtient `n/a` dans la ligne agrégée, sans `NO_RESPONSE` pour ce compteur ; `NO_RESPONSE` reste réservé à une carte muette sur tout le balayage.
 * **IMP-007**: Faire lire `CAN_CARD_COUNTER_RX_OVERRUN` au compteur ISR réel et ajouter un test qui échoue si les deux sources divergent à nouveau.
 * **IMP-008**: Banc : journaliser uptime estimé depuis la dernière annonce de boot de chaque carte, notes exécutées/refusées et compteurs. Conserver les logs de build dans des fichiers et n'en extraire que les erreurs et le résultat.
-* **IMP-009**: Documentaliste après acceptation : `docs/specs/CAN.md`, `docs/specs/impact-adr-0020.md`, procédure « notes muettes », `tests/build_clavier_windows.md` et les deux campagnes de validation.
+* **IMP-009**: Documentaliste après acceptation : `docs/specs/CAN.md`, `docs/specs/historique/impact-adr-0020.md`, procédure « notes muettes », `tests/build_clavier_windows.md` et les deux campagnes de validation.
 * **IMP-010**: Ne pas ajouter de watchdog, de reset automatique ou de nouvelle commande de note dans ce chantier. Toute autre cause révélée par les nouveaux compteurs fait l'objet d'une décision distincte.
 
 ### References

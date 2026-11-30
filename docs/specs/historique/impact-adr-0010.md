@@ -128,7 +128,7 @@ une autre position. C'est un signalement, pas une panne.
 2. Build Clavier : `cmake --build "build/clavier"` (procédure
    [`tests/build_clavier_windows.md`](../../tests/build_clavier_windows.md)).
 3. Build Moteur (non touché, mais il lie le module) : `cmake --build "build/moteur"`.
-4. Validation matérielle : [`tests/phase3b_bout_en_bout.md`](../../tests/phase3b_bout_en_bout.md)
+4. Validation matérielle : [`tests/historique/phase3b_bout_en_bout.md`](../../tests/historique/phase3b_bout_en_bout.md)
    (Test 2, résolution de notes) et
-   [`tests/bringup_commissioning_provisoire.md`](../../tests/bringup_commissioning_provisoire.md)
+   [`tests/historique/bringup_commissioning_provisoire.md`](../../tests/historique/bringup_commissioning_provisoire.md)
    (§6 et §7, blocs de touches et motif `ANCHOR_SHIFT`).

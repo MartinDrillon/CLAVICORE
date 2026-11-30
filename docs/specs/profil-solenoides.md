@@ -16,15 +16,15 @@ ADR-0014 du 2026-10-25 supprime les maxima de durée `*_max_us` : format **v3**.
 > d'ADR-0023 et le verrou de réveil d'ADR-0024 sont **implémentés** et
 > **validés par compilation et tests hôte** ; les **validations matérielles**
 > restent à faire. Voir
-> [`validation-adr-0023-25-2026-10-24.md`](./validation-adr-0023-25-2026-10-24.md).
+> [`historique/validation-adr-0023-25-2026-10-24.md`](./historique/validation-adr-0023-25-2026-10-24.md).
 
 Il décrit : le fichier unique de réglage, le format du profil, son cycle de vie,
 son transfert, sa persistance et les règles de contrôle. Les trames CAN
 correspondantes sont dans [`CAN.md`](./CAN.md) ; les listes de fichiers à revoir
-sont dans [`impact-adr-0013.md`](./impact-adr-0013.md),
-[`impact-adr-0019.md`](./impact-adr-0019.md),
-[`impact-adr-0023.md`](./impact-adr-0023.md) et
-[`impact-adr-0024.md`](./impact-adr-0024.md).
+sont dans [`historique/impact-adr-0013.md`](./historique/impact-adr-0013.md),
+[`historique/impact-adr-0019.md`](./historique/impact-adr-0019.md),
+[`historique/impact-adr-0023.md`](./historique/impact-adr-0023.md) et
+[`historique/impact-adr-0024.md`](./historique/impact-adr-0024.md).
 
 ## 1. Propriété et fichier unique
 
@@ -78,7 +78,7 @@ anticipé, y compris l'état FAULT.
 
 Aucun réveil périodique, reset automatique ou rejeu de note n'est associé à ce
 délai. Les valeurs de phases/duty/maxima ne changent pas ; détail :
-[`impact-adr-0024.md`](./impact-adr-0024.md).
+[`historique/impact-adr-0024.md`](./historique/impact-adr-0024.md).
 
 ## 2. Payload canonique v3 (54 octets, little-endian)
 
@@ -277,7 +277,7 @@ Les règles qui doivent rester vraies à chaque tentative :
   de toutes les cartes attendues ; sinon `PROFILE_SYNC_FAILED` et aucun `0x401`.
 
 Le détail de la machine d'état, des compteurs et des logs est dans
-[`impact-adr-0023.md`](./impact-adr-0023.md). Les délais existants (1 000 ms
+[`historique/impact-adr-0023.md`](./historique/impact-adr-0023.md). Les délais existants (1 000 ms
 avant auto-test, 2 000 ms en réglage) et la fenêtre de sonde de 500 ms sont
 conservés ; le scan de présence ajouté au début de chaque synchronisation coûte
 lui aussi ~500 ms.
@@ -404,7 +404,7 @@ Dette et compléments identifiés par la validation (2026-10-21) :
 La synchronisation à trois tentatives et la réconciliation NVM sont en place et
 couvertes par `tests/host/test_profile_sync.c`. La **validation matérielle** de
 la campagne
-[`../../tests/procedure_adr0023_sync_profil.md`](../../tests/procedure_adr0023_sync_profil.md)
+[`../../tests/historique/procedure_adr0023_sync_profil.md`](../../tests/historique/procedure_adr0023_sync_profil.md)
 reste à exécuter.
 
 Pour forcer la recompilation des unités touchées (Ninja affiche sinon

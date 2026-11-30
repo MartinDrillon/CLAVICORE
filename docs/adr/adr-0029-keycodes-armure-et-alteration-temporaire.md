@@ -1,15 +1,15 @@
 ---
 title: "ADR-0029: Keycodes d'armure (CLE_B/CLE_D), d'altération temporaire (TEMP_B/TEMP_D) et nommage court des keycodes"
-status: "Accepted"
+status: "Superseded"
 date: "2026-10-31"
 authors: "Agent Architecte"
 tags: ["architecture", "firmware"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "docs/usage/keycodes.md + docs/usage/keycodes-software.md"
 ---
 
 ### Status
-**Accepted** (validée par l'humain le 2026-10-31)
+Superseded le 2026-11-11 — règle en vigueur portée par `docs/usage/keycodes.md` et `docs/usage/keycodes-software.md`. Conservée pour trace.
 
 ### Context
 
@@ -118,8 +118,15 @@ position de keycode.
    Si `TEMP_B` et `TEMP_D` sont enfoncés ensemble, le dernier pressé encore
    enfoncé gagne — même règle que les modificateurs d'altération.
 
+   **Amendement 2026-11-11 :** la table de 12 hauteurs est remplacée par un
+   décalage uniforme : `TEMP_B` maintenu joue chaque note pressée un demi-ton
+   plus bas, `TEMP_D` un demi-ton plus haut, quelle que soit la touche.
+   Exemples : `TEMP_B` do#→do, fa#→fa, la→lab ; `TEMP_D` do#→ré, fa#→sol,
+   mi→fa. Le reste du point 5 est inchangé. Référence vivante :
+   `docs/usage/keycodes.md` et `docs/usage/keycodes-software.md`.
+
 6. **Ordre de résolution.** Note physique → armure/surcouche `ALT` (par classe)
-   → `TEMP` (table 12 hauteurs) → transposition globale et par côté → bornage
+   → `TEMP` (±1 demi-ton uniforme) → transposition globale et par côté → bornage
    0..127. Aucun autre changement de la chaîne MIDI.
 
 7. **Positions libres.** **La position des keycodes dans le keymap ne doit être
@@ -169,11 +176,11 @@ position de keycode.
 * **IMP-004**: `main.c` — suivre l'état maintenu de `CLE_*` et `TEMP_*` en plus de `ALT_*`, avec la même règle de simultanéité (modificateurs avant notes dans un lot, relâchements après).
 * **IMP-005**: `main.c` — trace diag : tonique + armure posée, et `TEMP` actif + note avant/après. Aucun nouveau niveau ni trame CAN.
 * **IMP-006**: Tests hôte — armures (les 14 lignes de la table, tonique noire ignorée, persistance après relâchement, `UNTRANSPOSE`), surcouche `ALT` sur armure (pose, retrait, retour à l'armure), `TEMP` (naturelles, altérées, enharmonies `fa`/`mi`, relâchement, notes tenues), ordre de résolution, bornes 0/127.
-* **IMP-007**: Migrer `keymap.c`, `keycode.c`, `main.c`, `tests/` et `docs/specs/keycodes.md` vers les noms courts ; `keycodes.md` perd sa colonne « positions » (ou la marque non normative).
+* **IMP-007**: Migrer `keymap.c`, `keycode.c`, `main.c`, `tests/` et `docs/usage/keycodes.md` vers les noms courts ; `docs/usage/keycodes.md` perd sa colonne « positions » (ou la marque non normative).
 * **IMP-008**: Ne fixer aucune position dans ce lot ni dans un doc normatif ; les positions restent celles que l'humain teste. Corriger en conséquence les assertions de position dans `tests/host/test_keycode_alteration.c` : garder les tests de valeur de keycode et de comportement, retirer ceux qui imposent une position précise dans le keymap.
 
 ### References
 * **REF-001**: [./adr-0026-keycode-modificateur-alteration-deux-touches.md](./adr-0026-keycode-modificateur-alteration-deux-touches.md) — modificateurs `ALT_B`/`ALT_D`, §6 déprécié par la présente.
 * **REF-002**: [./adr-0011-untranspose-remise-a-zero-etat-transposition.md](./adr-0011-untranspose-remise-a-zero-etat-transposition.md) — remise à zéro de l'état.
 * **REF-003**: `firmware/clavier/src/keycode.h`, `keycode.c`, `keymap.c`, `main.c` — encodage, résolution, keymap.
-* **REF-004**: `docs/specs/keycodes.md` — référence des keycodes non-note.
+* **REF-004**: `docs/usage/keycodes.md` — référence des keycodes non-note.

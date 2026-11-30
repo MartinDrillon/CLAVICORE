@@ -9,7 +9,7 @@ superseded_by: ""
 ---
 
 ### Status
-**Accepted** — validée par l'humain le 2026-10-22. L'implémentation de `shared/protocol/` et du firmware Moteur peut commencer ; la liste des fichiers à revoir est dans `docs/specs/impact-adr-0019.md`.
+**Accepted** — validée par l'humain le 2026-10-22. L'implémentation de `shared/protocol/` et du firmware Moteur peut commencer ; la liste des fichiers à revoir est dans `docs/specs/historique/impact-adr-0019.md`.
 
 Aucune nouvelle dérogation à un invariant. L'invariant 4 reste dérogé par
 ADR-0014 : les trois nouveaux champs sont des données du profil, sans borne fixe
@@ -311,7 +311,7 @@ le profil v2. Le réglage fin d'IMPACT se fait ensuite uniquement depuis PuTTY.
   (ADR-0015).
 * **IMP-008**: Documentation : `docs/specs/profil-solenoides.md` (§2 champs,
   §3 validation, §5 version flash, diagramme), `docs/specs/CAN.md`
-  (`payload_len` 66, 11 chunks), `docs/procedure-profil-solenoides.md`,
+  (`payload_len` 66, 11 chunks), `docs/usage/procedure-profil-solenoides.md`,
   `docs/specs/Roadmap.md` (diagramme de la Phase 2 et Phase 6) et la doc du
   module Moteur. Le Documentaliste fige les offsets exacts du payload v2.
 * **IMP-009**: Déploiement : reflasher les cinq Moteurs et le Clavier dans la

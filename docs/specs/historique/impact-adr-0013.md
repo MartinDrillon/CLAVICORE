@@ -69,7 +69,7 @@ ils servent de point d'entrée, pas de référence stable. Les fichiers sous
 
 | Fichier | Revue requise |
 |---|---|
-| `src/solenoid_profile_config.h` | **créé** : `k_solenoid_profile`, **seul fichier de réglage**. Modèle dans `docs/procedure-profil-solenoides.md` §2. |
+| `src/solenoid_profile_config.h` | **créé** : `k_solenoid_profile`, **seul fichier de réglage**. Modèle dans `docs/usage/procedure-profil-solenoides.md` §2. |
 | `src/can_link.c` | **modifié** : `start_selftest_request` (`:738`) diffuse le profil (BEGIN + 10 CHUNK + COMMIT) puis attend les `PROFILE_STATUS` **avant** d'émettre `0x401` (`:747`) ; abandon + `PROFILE_SYNC_FAILED` sinon. Traitement de `0x423` dans `handle_frame` (`:1537`) : mémorise tag/source par carte. Au boot (`can_link_init` `:1618`), compare les tags annoncés. |
 | `src/can_link.h` | **modifié** : état par carte (tag, source), helpers. |
 | `src/main.c` | **modifié** : boucle (`:283`) ; éventuelle commande locale de test ; affichage des avertissements de divergence. |
@@ -103,7 +103,7 @@ ils servent de point d'entrée, pas de référence stable. Les fichiers sous
 |---|---|
 | `tests/host/run_host_tests.ps1` | ajouter `shared/protocol/solenoid_profile.c` à la ligne de compilation (`:13-16`). |
 | `tests/host/test_phase3_helpers.c` | ajouter une suite profil : encode/decode v1, longueur, version inconnue, CRC32, `validate` (chaque règle structurelle), `tag`, enregistrement flash (magic/seq/CRC, sélection du slot), codecs `0x420`–`0x423`. |
-| `docs/procedure-profil-solenoides.md` | procédure de réglage/build/test (créée). |
+| `docs/usage/procedure-profil-solenoides.md` | procédure de réglage/build/test (créée). |
 | Campagne manuelle au banc | à créer (`tests/`) : persistance après coupure, survie au flash SWD, sens des polarités, latence d'écriture. Non couvrable en hôte. |
 
 ## 6. Build et tests (procédure)

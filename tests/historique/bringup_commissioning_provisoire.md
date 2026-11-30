@@ -16,8 +16,8 @@ pour les journées d'assemblage. Décisions de référence :
   [ADR-0007](../docs/adr/adr-0007-hold-limite-20s.md) (modes d'activation)
 - [docs/specs/CAN.md](../docs/specs/CAN.md) (trames, lignes de journal et règle
   d'assignation)
-- [docs/specs/impact-adr-0009.md](../docs/specs/impact-adr-0009.md) et
-  [impact-adr-0010.md](../docs/specs/impact-adr-0010.md) (fichiers à revoir)
+- [docs/specs/historique/impact-adr-0009.md](../docs/specs/historique/impact-adr-0009.md) et
+  [impact-adr-0010.md](../docs/specs/historique/impact-adr-0010.md) (fichiers à revoir)
 
 > **Journal (ADR-0025 implémentée, validée hôte 2026-10-24)** : après
 > implémentation, taper `l 2` avant les étapes qui attendent `[SELFTEST_RAW]`.
@@ -97,13 +97,13 @@ Variante utile pour la phase 2 (diagnostic horloge désactivé) :
 ### 3.4 Fichiers à modifier lors de l'implémentation ADR-0009
 
 La liste exhaustive (interface partagée, lignes d'appel, tests à ajouter) est
-dans [`docs/specs/impact-adr-0009.md`](../docs/specs/impact-adr-0009.md).
+dans [`docs/specs/historique/impact-adr-0009.md`](../docs/specs/historique/impact-adr-0009.md).
 Aucune de ces modifications n'est faite par le Documentaliste.
 
 ## 4. Avant de brancher des bobines
 
 1. Remplir `firmware/clavier/src/uid_position.h` : **toutes** les cartes réellement
-   présentes, avec leur UID relevé (`tests/can_phase3_uid.md`) et leur position
+    présentes, avec leur UID relevé (`tests/historique/can_phase3_uid.md`) et leur position
    physique dans le nœud (`position = nœud CAN − 2`).
    - Une carte présente mais absente de ce fichier est **exclue** de la table et
      signalée `UID_NOT_IN_TABLE`.

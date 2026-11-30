@@ -25,7 +25,7 @@
 //   - durées en ms <= 4 000 000 (représentation µs sur 32 bits).
 //
 // Format complet et sémantique : docs/specs/profil-solenoides.md
-// Procédure : docs/procedure-profil-solenoides.md
+// Procédure : docs/usage/procedure-profil-solenoides.md
 #ifndef CLAVIER_SOLENOID_PROFILE_CONFIG_H
 #define CLAVIER_SOLENOID_PROFILE_CONFIG_H
 

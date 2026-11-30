@@ -1,15 +1,15 @@
 ---
 title: "ADR-0030: Transpositions temporaires par côté (demi-ton et octave) maintenues"
-status: "Accepted"
+status: "Superseded"
 date: "2026-11-04"
 authors: "Agent Architecte"
 tags: ["architecture", "firmware"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "docs/usage/keycodes.md + docs/usage/keycodes-software.md"
 ---
 
 ### Status
-**Accepted** (validée par l'humain le 2026-11-04)
+Superseded le 2026-11-11 — règle en vigueur portée par `docs/usage/keycodes.md` et `docs/usage/keycodes-software.md`. Conservée pour trace.
 
 ### Context
 
@@ -114,7 +114,7 @@ pendant l'appui, par demi-ton ou par octave.
 * **IMP-004**: `note_state.c/.h` — appliquer ce delta dans la même étape que la transposition persistante, avant le bornage ; aucun changement de la mémorisation à l'appui.
 * **IMP-005**: Trace `CLAVIER_DIAG_TRACE` : côté, keycode momentané actif, delta appliqué. Aucun nouveau niveau, aucune trame CAN.
 * **IMP-006**: Tests hôte — les huit keycodes (valeur), côté gauche vs droit (positions limites de `keycode_position_is_left`), ±1 et ±12, somme demi-ton + octave (+13), montée/descente simultanées (dernière gagne, relâchement rend la main), somme avec `T_GLOB`/`T_OCT` persistants, note tenue non modifiée et Note Off mémorisé, inertie en maintenance, bornage 0/127, `UNTRANSPOSE` avec keycode momentané encore maintenu.
-* **IMP-007**: `docs/specs/keycodes.md` — ajouter les huit lignes, sans position normative. Aucune modification de `shared/protocol/`.
+* **IMP-007**: `docs/usage/keycodes.md` — ajouter les huit lignes, sans position normative. Aucune modification de `shared/protocol/`.
 
 ### References
 * **REF-001**: [./adr-0029-keycodes-armure-et-alteration-temporaire.md](./adr-0029-keycodes-armure-et-alteration-temporaire.md) — modificateurs momentanés, ordre de résolution, positions non normatives.

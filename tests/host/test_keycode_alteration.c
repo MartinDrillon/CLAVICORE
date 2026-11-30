@@ -237,18 +237,17 @@ static void test_new_armure_clears_overlay(void) {
 }
 
 static void test_temp_delta_table(void) {
-    static const int8_t flat[12] = { -1, +1, -1, +1, -1, -1, +1, -1, +1, -1, +1, -1 };
-
+    // ADR-0029 §5 (amendement) : le delta ne dépend plus du pitch class.
     for (int16_t pc = 0; pc < 12; ++pc) {
-        CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, pc) == flat[pc]);
-        CHECK(keycode_temp_delta(KEYCODE_TEMP_SHARP, pc) == -flat[pc]);
+        CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, pc) == -1);
+        CHECK(keycode_temp_delta(KEYCODE_TEMP_SHARP, pc) == 1);
     }
 
-    // Octaves et note négative (bornage géré plus loin dans note_state).
-    CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, 60) == flat[0]);
-    CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, 71) == flat[11]);
-    CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, -1) == flat[11]);
-    CHECK(keycode_temp_delta(KEYCODE_TEMP_SHARP, 70) == -flat[10]); // sib -> la
+    // Octaves et note négative : toujours ±1, indépendamment de la note.
+    CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, 60) == -1);
+    CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, 71) == -1);
+    CHECK(keycode_temp_delta(KEYCODE_TEMP_FLAT, -1) == -1);
+    CHECK(keycode_temp_delta(KEYCODE_TEMP_SHARP, 70) == 1);
 }
 
 static void test_temp_notes(void) {
@@ -256,25 +255,29 @@ static void test_temp_notes(void) {
     note_state_t notes;
     uint8_t midi_note;
 
-    // TEMP_B : fa->mi, fa#->sol, sol#->la, la->lab (aucune armure).
+    // TEMP_B : fa->mi, fa#->fa, sol#->sol, la->lab, do#->do (aucune armure).
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(note_state_press(&notes, &state, 62u, 65u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 64u); // fa -> mi
     CHECK(note_state_press(&notes, &state, 62u, 66u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
-    CHECK(midi_note == 67u); // fa# -> sol
+    CHECK(midi_note == 65u); // fa# -> fa (touche noire)
     CHECK(note_state_press(&notes, &state, 62u, 68u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
-    CHECK(midi_note == 69u); // sol# -> la
+    CHECK(midi_note == 67u); // sol# -> sol
     CHECK(note_state_press(&notes, &state, 62u, 69u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 68u); // la -> lab
+    CHECK(note_state_press(&notes, &state, 62u, 61u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
+    CHECK(midi_note == 60u); // do# -> do
 
-    // TEMP_D : mi->fa, fa->fa#, sib->la.
+    // TEMP_D : mi->fa, fa->fa#, sib->si, do#->ré.
     CHECK(note_state_press(&notes, &state, 62u, 64u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
     CHECK(midi_note == 65u); // mi -> fa
     CHECK(note_state_press(&notes, &state, 62u, 65u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
     CHECK(midi_note == 66u); // fa -> fa#
     CHECK(note_state_press(&notes, &state, 62u, 70u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
-    CHECK(midi_note == 69u); // sib -> la
+    CHECK(midi_note == 71u); // sib -> si (touche noire)
+    CHECK(note_state_press(&notes, &state, 62u, 61u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
+    CHECK(midi_note == 62u); // do# -> ré
 }
 
 static void test_temp_chain_and_bounds(void) {
@@ -283,13 +286,13 @@ static void test_temp_chain_and_bounds(void) {
     bool applied = false;
     uint8_t midi_note;
 
-    // Armure RE mineur (sib) + TEMP_D sur SI (71) : 71 -> 70 (sib) -> 69 (la).
+    // Armure RE mineur (sib) + TEMP_D sur SI (71) : 71 -> 70 (sib) -> 71 (si).
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(keycode_armure_apply(&state, KEYCODE_CLE_MINOR, 62u, &applied));
     CHECK(applied);
     CHECK(note_state_press(&notes, &state, 62u, 71u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
-    CHECK(midi_note == 69u);
+    CHECK(midi_note == 71u);
 
     // LA (69) + TEMP_B + transposition globale +2 : 69 -> 68 -> 70.
     keycode_state_init(&state);
@@ -297,6 +300,12 @@ static void test_temp_chain_and_bounds(void) {
     state.global_semitones = 2;
     CHECK(note_state_press(&notes, &state, 62u, 69u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 70u);
+
+    // Wrap d'octave : DO2 (36) + TEMP_B -> SI1 (35).
+    keycode_state_init(&state);
+    note_state_init(&notes);
+    CHECK(note_state_press(&notes, &state, 62u, 36u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
+    CHECK(midi_note == 35u);
 
     // Base 0 + TEMP_B : -1 borné à 0.
     keycode_state_init(&state);

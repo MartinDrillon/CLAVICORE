@@ -157,7 +157,7 @@ codec, du firmware Moteur (reflash SWD des cartes) et de
 - IMP-001: fichiers : `firmware/clavier/src/profile_tuning.[ch]`,
   `bringup_console.c`, `usb_log.[ch]`, `can_link.[ch]` ; tests hôte :
   `tests/host/test_phase3_helpers.c` (module), `tests/host/test_console_tuning.c`
-  (console) ; test manuel : `tests/phase3b_profil_tuning.md`.
+  (console) ; test manuel : `tests/historique/phase3b_profil_tuning.md`.
 - IMP-002: la console est désactivable (`CLAVIER_CDC_CONSOLE=OFF`) pour la
   configuration finale ; le réglage disparaît avec elle.
 - IMP-003: PuTTY : « Local echo » = *Force on* et « Local line editing » =

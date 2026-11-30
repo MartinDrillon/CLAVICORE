@@ -4,7 +4,7 @@ Procédure destinée au **Validateur** (et au Codeur pour l'auto-vérification).
 Elle couvre les tests hôte **et** la campagne de banc reproductible de
 [ADR-0023](../docs/adr/adr-0023-synchronisation-profil-reprise-verification-etat.md)
 (`Accepted`) et de
-[`docs/specs/impact-adr-0023.md`](../docs/specs/impact-adr-0023.md).
+[`docs/specs/historique/impact-adr-0023.md`](../docs/specs/historique/impact-adr-0023.md).
 
 > **État au 2026-10-31** : l'implémentation est présente dans
 > `firmware/clavier/src/can_link.c` et le harnais `test_profile_sync` est intégré
@@ -35,7 +35,7 @@ Elle couvre les tests hôte **et** la campagne de banc reproductible de
 * Deux cartes Moteur alimentées, au moins une touche commissionnée par carte,
   scan UID de boot terminé.
 * PuTTY sur le CDC du Clavier avec **Local echo** et **Local line editing**
-  forcés (`tests/phase3b_profil_tuning.md` §2.2).
+  forcés (`tests/historique/phase3b_profil_tuning.md` §2.2).
 * Analyseur CAN facultatif mais requis pour caractériser la perte physique.
 * Journal PuTTY activé vers un fichier, par exemple
   `build/logs/adr0023_putty.log`.

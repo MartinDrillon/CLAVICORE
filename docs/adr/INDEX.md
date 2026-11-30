@@ -4,14 +4,14 @@ Table de recherche rapide : lis cet index **avant** d'ouvrir une ADR, et n'ouvre
 que celles dont le titre, les tags ou le résumé concernent ta tâche. Une ligne
 par ADR, triées par numéro.
 
-**Dernière vérification complète : 2026-10-25**
+**Dernière vérification complète : 2026-11-12**
 
 > Tant que cette date est « jamais », l'index peut être incomplet : liste aussi
 > `docs/adr/` (noms de fichiers) avant de conclure qu'une ADR n'existe pas.
 
 ## Lecture rapide — règles en vigueur
 
-Ne pas ouvrir les 26 ADR pour une tâche courante. Pour l'état consolidé des
+Ne pas ouvrir les 22 ADR pour une tâche courante. Pour l'état consolidé des
 règles actives, de la stack et des interfaces : **`./ARCHITECTURE_CURRENT.md`**
 (une page). L'index ci-dessous sert seulement à retrouver l'ADR d'origine.
 
@@ -23,8 +23,8 @@ règles actives, de la stack et des interfaces : **`./ARCHITECTURE_CURRENT.md`**
 | Diagnostic texte sur CDC (PuTTY) | 0005, 0017, 0025 |
 | Noms d'octaves / notes | 0008 |
 | Mode MAINTENANCE | 0012 |
-| Keycodes, transposition, altérations, armure, MIDI clavier | 0008, 0011, 0026, 0029, 0030 |
-| Combos de positions (N touches → 1 keycode) | 0031 |
+| Keycodes, transposition, altérations, armure, MIDI clavier | `docs/usage/keycodes.md`, `docs/usage/keycodes-software.md` |
+| Combos de positions (N touches → 1 keycode) | `docs/usage/combos.md` |
 | Profil d'activation des solénoïdes (format, transfert, persistance) | 0013, 0014, 0019, 0023 |
 | Réglage à chaud par console | 0015 |
 | Synchronisation du profil, attribution UID, échecs | 0016, 0020, 0023 |
@@ -55,7 +55,6 @@ règles actives, de la stack et des interfaces : **`./ARCHITECTURE_CURRENT.md`**
 | [0008](./adr-0008-convention-nommage-octaves-notation-scientifique.md) | Convention de nommage des octaves — notation scientifique (MIDI 36 = DO2, 84 = DO6) | Accepted | architecture, firmware, protocol, diagnostic | Amende partiellement 0004 (§6), 0005 (nommage) | Notation scientifique C4=60 : MIDI 36 = DO2, 84 = DO6 ; corrige docs et journal CDC, sans changer trames ni table. |
 | [0009](./adr-0009-commissioning-provisoire-bring-up-et-estimation-resistance-bobine.md) | Table de commissioning « provisoire » (bring-up) et estimation de résistance des bobines | Accepted | architecture, firmware, protocol, diagnostic | Amende 0004 ; amendée par 0010, 0021, 0025 | Table persistée à chaque auto-test demandé, état FINAL/PROVISIONAL signalé ; PROBE 5 ms, trame 0x601 ohm_est/i100. |
 | [0010](./adr-0010-ancrage-grave-mapping-commissioning.md) | Ancrage du mapping de commissioning sur la note la plus grave — position 0, canal 0 = DO2 (MIDI 36) | Accepted | architecture, firmware, protocol | Remplace partiellement 0004 ; amende 0009 ; amendée partiellement par 0028 (§1, §5) | Assignation ascendante depuis la touche 1 (DO2) ; position 0, canal occupé le plus haut = DO2 (sens intra-carte : 0028) ; motif 0x40 ANCHOR_SHIFT. |
-| [0011](./adr-0011-untranspose-remise-a-zero-etat-transposition.md) | Sémantique du keycode UNTRANSPOSE — remise à zéro totale de l'état de transposition et d'altération | Accepted | architecture, firmware | — | Remise à zéro absolue de l'état de transposition et d'altération par le keycode UNTRANSPOSE (position 73) ; sans changement d'interface partagée. |
 | [0012](./adr-0012-mode-maintenance-force-inverse-duree-20s.md) | Mode MAINTENANCE — poussée en polarité inverse (REPEL) tenue jusqu'au relâchement, bornée à 20 s | Accepted | architecture, firmware, hardware | Remplace partiellement 0006 (§4) | MAINTENANCE pousse en polarité inverse jusqu'au relâchement, 20 s à budget thermique constant. Dérogation : invariant 4. |
 | [0013](./adr-0013-profil-activation-solenoides-centralise-clavier.md) | Profil d'activation des solénoïdes centralisé sur le Clavier, transféré à l'auto-test IPROPI et persisté côté Moteur | Accepted | architecture, firmware, protocol, hardware | Amendée par 0014, 0023 | Profil unique côté Clavier, transféré en 0x420–0x423, validé structurellement et persisté en flash A/B. |
 | [0014](./adr-0014-limites-activation-pilotees-profil-clavier-derogation-invariant-4.md) | Limites d'activation des solénoïdes entièrement pilotées par le profil Clavier — dérogation à l'invariant 4 | Accepted | architecture, firmware, hardware, protocol | Amende 0013 ; amende 0007 et 0012 ; déroge à l'invariant 4 ; amendée 2026-10-25 | Toutes les limites d'activation sont des données du profil Clavier, sans borne fixe. Dérogation à l'invariant 4, validée par l'humain. |
@@ -69,12 +68,8 @@ règles actives, de la stack et des interfaces : **`./ARCHITECTURE_CURRENT.md`**
 | [0023](./adr-0023-synchronisation-profil-reprise-verification-etat.md) | Synchronisation du profil par reprises bornées et vérification de l'état détenu | Accepted | architecture, firmware, protocol, diagnostic | Remplace 0022 (déc. 1) ; amende 0013/0016/0017/0020 | Reprises complètes bornées puis réconciliation NVM explicite ; aucun changement de trame ni intervention répétée. |
 | [0024](./adr-0024-reveil-solenoides-permanent-diagnostic-refus.md) | Réveil permanent des solénoïdes après tWAKE et refus pilote comptés par cause | Accepted | architecture, firmware, hardware, protocol, diagnostic | Amende 0020 | Réveil tWAKE verrouillé ; refus pilote ventilés (`shared/protocol`, trames inchangées) ; campagnes uptime et 24 h distinctes. |
 | [0025](./adr-0025-journal-diagnostic-niveaux-runtime-agregation.md) | Journal CDC par niveaux d'exécution, verdicts conservés et statistiques agrégées | Accepted | architecture, firmware, diagnostic, protocol | Remplace 0022 ; amende 0004/0005/0009/0017/0018/0020 | Niveaux runtime, verdicts non masquables, statistiques agrégées ; renomme l'événement 0 ; trames CAN inchangées. |
-| [0026](./adr-0026-keycode-modificateur-alteration-deux-touches.md) | Keycode modificateur d'altération à deux touches (Bémol / Dièse) | Accepted | architecture, firmware | — ; amendée par 0029 (§6, IMP-002) | Deux modificateurs maintenus B/D remplacent les cinq altérations par racine ; bascule naturelle/altérée, dernière pression gagne. |
 | [0027](./adr-0027-commande-console-probe-autotest-ipropi.md) | Commande console `probe` — déclenchement de l'auto-test IPROPI depuis PuTTY | Proposed | architecture, firmware, diagnostic | renumérotée 2026-10-25 (ex-0026, numéro en doublon) | Mot `probe` = demande explicite d'auto-test par la console CDC, alias `t` conservé ; aucune trame nouvelle. |
 | [0028](./adr-0028-inversion-canal-touche-intra-carte.md) | Inversion intra-carte du sens canal → touche — canal occupé le plus haut = note la plus grave du bloc | Accepted | architecture, firmware, protocol | Amende partiellement 0010 (§1, §5) | Dans un bloc, canaux parcourus 11 → 0 : canal 11 = touche la plus grave. Inter-cartes et flash v2 inchangés. |
-| [0029](./adr-0029-keycodes-armure-et-alteration-temporaire.md) | Keycodes d'armure (CLE_B/CLE_D), d'altération temporaire (TEMP_B/TEMP_D) et nommage court | Accepted | architecture, firmware | Déprécie 0026 §6/IMP-002 (positions) | Armure mineure/majeure par tonique, altération temporaire, noms courts (ALT_B). Aucune position figée dans une ADR. |
-| [0030](./adr-0030-transpositions-temporaires-par-cote.md) | Transpositions temporaires par côté (demi-ton et octave) maintenues | Accepted | architecture, firmware | Étend 0029 | Huit keycodes momentanés T_TEMP_ST/OCT_L/R : ±1 demi-ton / ±1 octave tant que maintenus, par côté ; note tenue figée. |
-| [0031](./adr-0031-combos-positions.md) | Combos de positions — un keycode pour N touches pressées ensemble | Accepted | architecture, firmware | Étend 0029 | Table de combos dans le keymap, type ZMK ; seules les positions membres subissent la fenêtre ; sortie libre, toujours active. |
 
 ## Historique (conservé pour trace — ne pas ouvrir par défaut)
 
@@ -86,16 +81,22 @@ citée. Elles restent la trace de la décision et de sa justification.
 | [0003](./adr-0003-bringup-can-phase3-lecture-uid-sysex.md) | Protocole de bring-up CAN Phase 3 — lecture UID Moteur et affichage SysEx MIDI | Proposed | Bring-up initial ; §6 (SysEx) remplacé par 0005. Les trames de bring-up restent décrites par `CAN.md`. |
 | [0006](./adr-0006-mode-maintenance-push-only.md) | Mode maintenance push-only pour assemblage des solénoïdes | Accepted | §4 (durée/coupure) remplacé par 0012 ; le mode lui-même est décrit par 0012. Dérogation : invariant 4. |
 | [0007](./adr-0007-hold-limite-20s.md) | Relèvement de la limite de durée de la phase HOLD à 20 s (jeu normal) | Accepted | Valeurs devenues des **défauts de profil** par 0014 ; plus de limite figée dans le firmware. Dérogation : invariant 4. |
+| [0011](./adr-0011-untranspose-remise-a-zero-etat-transposition.md) | Sémantique du keycode UNTRANSPOSE — remise à zéro totale de l'état de transposition et d'altération | Superseded | Remplacée par `docs/usage/keycodes.md` + `docs/usage/keycodes-software.md`. |
 | [0022](./adr-0022-precisions-banc-acquittement-tag-appui-court.md) | Précisions après le premier banc — acquittement répété inconditionnellement, refus de tag non signalé, appui court renommé | Superseded | Remplacée par 0023 (déc. 1) et 0025 (déc. 2–3). |
+| [0026](./adr-0026-keycode-modificateur-alteration-deux-touches.md) | Keycode modificateur d'altération à deux touches (Bémol / Dièse) | Superseded | Remplacée par `docs/usage/keycodes.md` + `docs/usage/keycodes-software.md`. |
+| [0029](./adr-0029-keycodes-armure-et-alteration-temporaire.md) | Keycodes d'armure (CLE_B/CLE_D), d'altération temporaire (TEMP_B/TEMP_D) et nommage court | Superseded | Remplacée par `docs/usage/keycodes.md` + `docs/usage/keycodes-software.md` ; amendée 2026-11-11 (§5 TEMP ±1 uniforme). |
+| [0030](./adr-0030-transpositions-temporaires-par-cote.md) | Transpositions temporaires par côté (demi-ton et octave) maintenues | Superseded | Remplacée par `docs/usage/keycodes.md` + `docs/usage/keycodes-software.md`. |
+| [0031](./adr-0031-combos-positions.md) | Combos de positions — un keycode pour N touches pressées ensemble | Superseded | Remplacée par `docs/usage/combos.md` + `docs/usage/keycodes-software.md`. |
 
 ## Notes d'index
 
 - **Collision 0026 corrigée le 2026-10-25** : l'ADR `probe` (Proposed, jamais
   implémentée — `bringup_console.c` ne connaît que `t`) est devenue **0027**.
    Le 0026 restant est celui des keycodes. Prochain numéro libre : **0032**.
-- Les fichiers `impact-adr-*.md` de `docs/specs/` sont les fiches d'impact
+- **Archivage du 2026-11-11** : les ADR-0011, 0026, 0029, 0030 et 0031 (keycodes, altérations, armure, transpositions temporaires, combos) passent au statut `Superseded` ; la règle en vigueur est portée par `docs/usage/keycodes.md`, `docs/usage/keycodes-software.md` et `docs/usage/combos.md`. Elles restent dans **Historique**, conservées pour trace.
+- Les fichiers `impact-adr-*.md` de `docs/specs/historique/` sont les fiches d'impact
   détaillées ; ils ne sont pas des ADR et ne doivent pas être ajoutés ici.
-  L'état daté de l'implémentation est dans `docs/specs/historique-implementation.md`.
+  L'état daté de l'implémentation est dans `docs/specs/historique/historique-implementation.md`.
 
 <!-- Exemple de ligne :
 | [0000](./adr-0000-exemple.md) | Titre de la décision | Accepted | firmware | — | Résumé en une ligne. |

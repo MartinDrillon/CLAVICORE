@@ -331,7 +331,7 @@ carte, et le Clavier n'émet rien entre le COMMIT et l'acquittement. Les 40 à
 * **IMP-007**: Documentaliste : `docs/specs/CAN.md` (deux trames, tableau des
   compteurs, `COMMAND_IGNORED`), procédure de diagnostic « notes muettes » (lire
   les compteurs avant tout démontage), et mise à jour de
-  `tests/phase3b_profil_tuning.md` §7.
+  `tests/historique/phase3b_profil_tuning.md` §7.
 * **IMP-008**: Rendre la corrélation possible côté Clavier : commande console
   pour basculer `CLAVIER_NOTE_LOG` **à l'exécution** (les lignes `[NOTE]`
   existent déjà, mais la constante vaut 0 par défaut). Sans cela, une note

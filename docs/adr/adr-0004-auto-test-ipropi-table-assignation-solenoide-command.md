@@ -81,7 +81,7 @@ Le Moteur annonce seulement A et B au boot (ADR-0003). L'auto-test et la trame C
 > exemples sont conservés **pour l'historique** et ne doivent pas être
 > implémentés. Références à jour :
 > [ADR-0010](./adr-0010-ancrage-grave-mapping-commissioning.md),
-> `docs/specs/CAN.md`, `docs/specs/impact-adr-0010.md`.
+> `docs/specs/CAN.md`, `docs/specs/historique/impact-adr-0010.md`.
 * Clavecin 49 touches : touche 1 = DO1 (MIDI 36) … touche 49 = DO5 (MIDI 84). `touche = note_midi − 35` ; hors 36..84 ignoré. (Nommage Yamaha C3 = 60.)
 * Les cartes de `uid_position.h` sont parcourues de la position la plus haute vers la plus basse. Chacune reçoit un bloc contigu de touches **en descendant** depuis la touche courante (début = 49), de taille = nombre de canaux occupés. Dans un bloc, les canaux occupés triés par index croissant reçoivent les touches croissantes (canal plus bas = touche plus grave du bloc). Canaux non occupés sautés (trous autorisés).
 * Exemple : carte unique en position 4, canaux 0, 1, 2 occupés → canal 0 = touche 47 (MIDI 82, LA#4/SIb4), canal 1 = touche 48 (MIDI 83, SI4), canal 2 = touche 49 (MIDI 84, DO5). Une carte en position 3 aurait son bloc finissant à la touche 46.
@@ -360,7 +360,7 @@ Vérification effectuée dans le **SDK 2.3.1** et dans le build courant :
 > **Remplacée par ADR-0010 (2026-10-20, `Accepted`).** Le parcours est désormais
 > **ascendant** depuis la touche 1 (`DO2`), positions `0 → 4`. Les exemples
 > ci-dessous (ancrés sur la touche 49) sont **historiques** ; les vecteurs à
-> utiliser sont dans `docs/specs/impact-adr-0010.md`.
+> utiliser sont dans `docs/specs/historique/impact-adr-0010.md`.
 
 * `touche = note_midi - 35`.
 * Seules les notes MIDI `36..84` sont routables ; hors plage : ignorées.

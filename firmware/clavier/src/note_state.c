@@ -29,7 +29,7 @@ bool note_state_press(note_state_t *state, const keycode_state_t *keycode_state,
     }
 
     // ADR-0029 §6 : note physique → armure/surcouche ALT → TEMP → transposition
-    // → bornage. Le delta TEMP porte sur la note déjà résolue (pitch class).
+    // → bornage. Le delta TEMP porte sur la note déjà résolue.
     resolved_note = (int16_t)base_midi_note +
                     keycode_alteration_for_note(keycode_state, base_midi_note);
     if (temp_direction >= 0) {

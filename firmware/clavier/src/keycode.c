@@ -35,11 +35,6 @@ static const uint8_t armure_table[2][KEYCODE_ALTERATION_ROOT_COUNT][KEYCODE_ALTE
     },
 };
 
-// ADR-0029 : delta TEMP_B par pitch class (0..11). TEMP_D est l'opposé exact.
-static const int8_t temp_flat_delta[OCTAVE_SEMITONES] = {
-    -1, +1, -1, +1, -1, -1, +1, -1, +1, -1, +1, -1,
-};
-
 bool keycode_position_is_left(uint8_t position) {
     if (position >= 1u && position <= 60u) {
         return ((position - 1u) % 12u) < 6u;
@@ -221,13 +216,11 @@ static int8_t keycode_alteration_delta(uint8_t state, uint8_t root_pitch_class,
 }
 
 int8_t keycode_temp_delta(keycode_temp_t direction, int16_t resolved_note) {
-    int32_t pitch_class = (int32_t)resolved_note % OCTAVE_SEMITONES;
-    if (pitch_class < 0) {
-        pitch_class += OCTAVE_SEMITONES;
-    }
-
-    const int8_t delta = temp_flat_delta[pitch_class];
-    return (direction == KEYCODE_TEMP_SHARP) ? (int8_t)(-delta) : delta;
+    // ADR-0029 §5 (amendement) : TEMP_D monte d'un demi-ton, TEMP_B descend
+    // d'un demi-ton, quelle que soit la touche (blanche ou noire). Le delta est
+    // ajouté par l'appelant à la note déjà résolue (armure / surcouche ALT).
+    (void)resolved_note;
+    return (direction == KEYCODE_TEMP_SHARP) ? (int8_t)1 : (int8_t)-1;
 }
 
 int8_t keycode_alteration_for_note(const keycode_state_t *state, uint8_t base_midi_note) {

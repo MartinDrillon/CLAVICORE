@@ -38,8 +38,8 @@ incompatibles, décalés d'une octave :
     `N_DO2 = 36`, `N_DO3 = 48`, `N_DO4 = 60`, `N_DO5 = 72`, `N_DO6 = 84`,
     commentaire « Octave 4 (DO4 = MIDI 60) » (l.63-64, 137, 174) ;
   * `firmware/clavier/src/keymap.c` (p. ex. `[8] = N_DO6`) ;
-  * `docs/specs/clavier_keymap.json` (`"36":"N_do2"`, `"84":"N_do6"`) ;
-  * `docs/specs/LAYOUT DE LA MATRICE.txt` (`36=N_do2`, `84=N_do6`).
+  * `docs/usage/clavier_keymap.json` (`"36":"N_do2"`, `"84":"N_do6"`) ;
+  * `docs/usage/LAYOUT DE LA MATRICE.txt` (`36=N_do2`, `84=N_do6`).
 * **En nommage Yamaha (C3 = 60) — à corriger :**
   * ADR-0004 §6 et sa note l.17 (« Nommage Yamaha C3 = 60 ») ;
   * ADR-0005 l.145-146 ;
@@ -73,8 +73,8 @@ que le code applique déjà et celle qui est retenue ici. Le nommage Yamaha
 
 1. **Convention unique et normative : notation scientifique, C4 = MIDI 60.**
    Conséquences : MIDI 36 = **DO2**, MIDI 60 = **DO4**, MIDI 84 = **DO6**. Le
-   nommage de `keycode.h` / `keymap.c` / `clavier_keymap.json` /
-   `LAYOUT DE LA MATRICE.txt` devient la **référence** ; aucun de ces fichiers
+   nommage de `keycode.h` / `keymap.c` / `docs/usage/clavier_keymap.json` /
+   `docs/usage/LAYOUT DE LA MATRICE.txt` devient la **référence** ; aucun de ces fichiers
    n'est modifié.
 2. **Aucune valeur musicale ni aucun mapping ne change.** Touche 1 = MIDI 36,
    touche 49 = MIDI 84, `touche = note_midi − 35`, plage routable `36..84`. La
@@ -106,7 +106,7 @@ que le code applique déjà et celle qui est retenue ici. Le nommage Yamaha
 ### Alternatives Considered
 
 #### Aligner le code sur le nommage Yamaha (C3 = 60)
-* **ALT-001**: **Description**: conserver `DO1 = MIDI 36` et renommer en conséquence `keycode.h` (`N_DO1 = 36` …), `keymap.c`, `clavier_keymap.json` et `LAYOUT DE LA MATRICE.txt`.
+* **ALT-001**: **Description**: conserver `DO1 = MIDI 36` et renommer en conséquence `keycode.h` (`N_DO1 = 36` …), `keymap.c`, `docs/usage/clavier_keymap.json` et `docs/usage/LAYOUT DE LA MATRICE.txt`.
 * **ALT-002**: **Rejection Reason**: contraire à la demande de l'utilisateur, contraire à la convention de fait des outils MIDI, et touche des fichiers corrects et testés (keymap, JSON) pour un gain nul ; multiplie les risques de régression sur le routage des notes.
 
 #### Supprimer le nom de note et n'afficher que le numéro MIDI
@@ -120,7 +120,7 @@ que le code applique déjà et celle qui est retenue ici. Le nommage Yamaha
 ### Implementation Notes
 * **IMP-001**: `firmware/clavier/src/diag_log.c`, `diag_format_note_name_fr()` (l.312-332) : remplacer `octave - 2u` par `octave - 1u` (l.325) et ajuster la garde anti-débordement `octave < 2u` (l.321) en conséquence (`octave < 1u`). Conserver le contrôle de plage `COMMISSIONING_MIDI_NOTE_MIN..MAX` : pour MIDI 36, `36/12 = 3` donc `3 − 1 = 2` → `DO2(36)` ; pour MIDI 84, `84/12 = 7` → `6` → `DO6(84)`. Vérifier `DO4(60)`.
 * **IMP-002**: Ne **rien** modifier dans `shared/protocol/commissioning_table.[ch]` (`MIDI_NOTE_MIN 36`, `MIDI_NOTE_MAX 84`, `MIDI_NOTE_OFFSET 35`), dans `keycode.h` ni dans `keymap.c` : déjà conformes. Confirmer explicitement l'absence de changement de structure partagée.
-* **IMP-003**: Mettre à jour les chaînes attendues dans `tests/host/test_phase3_helpers.c` (l.239, 270-271, 303) et `tests/phase3b_bout_en_bout.md` (l.111, 122, 131, 151) : `DO5(84)` → `DO6(84)`, `LA#4(82)` → `LA#5(82)`, `SI4(83)` → `SI5(83)`.
+* **IMP-003**: Mettre à jour les chaînes attendues dans `tests/host/test_phase3_helpers.c` (l.239, 270-271, 303) et `tests/historique/phase3b_bout_en_bout.md` (l.111, 122, 131, 151) : `DO5(84)` → `DO6(84)`, `LA#4(82)` → `LA#5(82)`, `SI4(83)` → `SI5(83)`.
 * **IMP-004**: Passer un `grep -rn 'DO[0-9]' docs/ firmware/ tests/ shared/` **et** un grep sur les libellés d'altérations (`LA#4`, `SIb4`, `SI4`, `RE#`, `SOL#`) pour ne laisser aucune occurrence de l'ancienne convention ; les seules occurrences légitimes restantes sont celles de `keycode.h` / `keymap.c` / `keycode.c` (scientifiques).
 * **IMP-005**: **Documentaliste** : corriger `docs/specs/CAN.md` (§« Convention musicale figée » l.293-298 et tableau l.314-318) et `docs/specs/Roadmap.md` l.132-133 ; ajouter la ligne ADR-0008 à `docs/adr/INDEX.md` avec la relation d'amendement. Ne **pas** réécrire le corps d'ADR-0004 ni d'ADR-0005 : la note de divergences d'ADR-0004 (l.17) et le renvoi d'ADR-0005 (l.145-146) pointent vers la présente ADR.
 * **IMP-006**: Ne pas introduire de constante d'octave partagée ni de fonction de conversion dans `shared/protocol/` : la conversion reste locale à l'affichage (`diag_log.c`), afin de ne pas créer d'interface partagée pour un simple libellé.
@@ -130,5 +130,5 @@ que le code applique déjà et celle qui est retenue ici. Le nommage Yamaha
 * **REF-001**: [./adr-0004-auto-test-ipropi-table-assignation-solenoide-command.md](./adr-0004-auto-test-ipropi-table-assignation-solenoide-command.md) — §6 (règle d'assignation) et note de divergences l.17, amendés.
 * **REF-002**: [./adr-0005-affichage-diagnostic-serie-cdc-remplace-sysex.md](./adr-0005-affichage-diagnostic-serie-cdc-remplace-sysex.md) — l.145-146, amendées.
 * **REF-003**: `docs/specs/CAN.md` §« Convention musicale figée », `docs/specs/Roadmap.md` l.132-133.
-* **REF-004**: `firmware/clavier/src/diag_log.c` (`diag_format_note_name_fr`), `firmware/clavier/src/keycode.h`, `firmware/clavier/src/keymap.c`, `docs/specs/clavier_keymap.json`, `docs/specs/LAYOUT DE LA MATRICE.txt`, `shared/protocol/commissioning_table.[ch]`.
+* **REF-004**: `firmware/clavier/src/diag_log.c` (`diag_format_note_name_fr`), `firmware/clavier/src/keycode.h`, `firmware/clavier/src/keymap.c`, `docs/usage/clavier_keymap.json`, `docs/usage/LAYOUT DE LA MATRICE.txt`, `shared/protocol/commissioning_table.[ch]`.
 * **REF-005**: Spécification MIDI 1.0 (aucun nom d'octave normalisé) et notation de hauteur scientifique (C4 = MIDI 60), convention de fait des outils MIDI.

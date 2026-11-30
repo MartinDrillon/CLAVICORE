@@ -1,8 +1,13 @@
 # Setup, build et flash — Clavier et Moteur
 
 Commandes de référence pour installer l’environnement, compiler et flasher les
-deux firmwares sous Windows. Sources : `tests/build_clavier_windows.md`,
-`tests/build_moteur_windows.md`, `tests/moteur_phase2a.md`.
+deux firmwares sous Windows. C’est **la procédure canonique** de build et de
+flash (UF2 pour le Clavier, ELF + SWD/OpenOCD pour le Moteur).
+
+Procédures détaillées et historique de validation à l’usage des agents
+(Codeur, Validateur) : `tests/build_clavier_windows.md` (les deux firmwares,
+§1–§6) et `tests/build_moteur_windows.md` (spécificités Moteur). Ne pas
+dupliquer leurs commandes ici.
 
 ## 0. Version de format du profil : dernière version (v3)
 
@@ -135,7 +140,7 @@ Répéter le flash sur **chaque carte Moteur** : un mélange de versions provoqu
 3. `m` → table valide, `selftest=repos`, `calib=ON`.
 4. `p reset` (profil v3 du fichier compilé) ou auto-test :
    attendre `[PROFILE] sync ok … fmt=3`, sans `PROFILE_FALLBACK_IN_USE`.
-5. `t` → auto-test ; si refus, voir `docs/specs/commandes-putty.md` § diagnostic.
+5. `t` → auto-test ; si refus, voir `docs/usage/commandes-putty.md` § diagnostic.
 
 ## 8. Dépannage court
 

@@ -103,7 +103,7 @@ d'émettre la ligne.
 | `firmware/clavier/src/diag_log.h/.c` | **modifié** : `diag_format_table_bitmap_kept_line()` + nom de statut si absent. |
 | `shared/protocol/commissioning_table.h/.c` | **modifié (si helper retenu)** : `commissioning_previous_bitmap()`. |
 | `tests/host/test_phase3_helpers.c` | **modifié** : 4 cas (conservation même UID ; UID différent ; pas d'entrée ; carte absente) + format de la ligne. |
-| `tests/phase3b_bout_en_bout.md` | **modifié** : cas « auto-test avorté : le clavier continue de jouer les touches déjà validées ». |
+| `tests/historique/phase3b_bout_en_bout.md` | **modifié** : cas « auto-test avorté : le clavier continue de jouer les touches déjà validées ». |
 | `docs/specs/CAN.md` | **modifié** : ligne `[TABLE] … bitmap conserve=…` (fait dans ce lot). |
 
 ## 6. Critères d'acceptation

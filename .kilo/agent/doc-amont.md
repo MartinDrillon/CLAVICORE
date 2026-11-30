@@ -43,7 +43,7 @@ du code, délègue à l'Explorateur.
 ## Livrable
 
 Une **fiche de lot**, dans ta réponse (40 lignes au plus). Si le contenu
-dépasse environ une page, écris-le dans `docs/specs/impact-adr-NNNN.md` et
+dépasse environ une page, écris-le dans `docs/specs/historique/impact-adr-NNNN.md` et
 rends seulement le pointeur. La fiche contient :
 
 - ce qui change, en comportement observable (ce que l'humain verra) ;

@@ -1,6 +1,6 @@
 // Tests hôte des règles pures ADR-0023 (reprises, tags, sonde NVM).
 // Le parseur CAN complet reste couvert par la procédure de banc
-// tests/procedure_adr0023_sync_profil.md ; ce harnais verrouille les décisions
+// tests/historique/procedure_adr0023_sync_profil.md ; ce harnais verrouille les décisions
 // qui ne doivent jamais régresser.
 #include <stdio.h>
 

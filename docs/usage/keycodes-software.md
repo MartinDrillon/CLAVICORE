@@ -1,0 +1,147 @@
+# Keycodes — fonctionnement logiciel
+
+Fonctionnement interne des keycodes de la carte Clavier (RP2350) : codage,
+kinds, côtés gauche/droit, ordre de résolution, états et interactions. Pour le
+**comportement musical** de chaque keycode (ce que le musicien obtient), voir
+[keycodes.md](keycodes.md). Pour les combos de positions, voir
+[combos.md](combos.md).
+
+Les keycodes se placent dans la base layer de `firmware/clavier/src/keymap.c`
+par leur nom public, écrits directement (`[n] = ALT_B`) ; les macros
+`KEYCODE_STORAGE_*` du keymap et `KEYCODE_ALTERATION_*` n'existent plus
+(ADR-0029, archivée). **Aucune position de keycode n'est normative**
+(invariant 6 de AGENTS.md) : cette page n'en documente aucune.
+
+## Codage
+
+`keycode_t` = `{ kind, value }`, empaqueté `(kind << 8) | value`
+(`KEYCODE_STORAGE_PACK`, `keycode.h:139-141`). Kinds 0..15
+(`keycode_kind_t`, `keycode.h:7-30`) ; noms publics (`keycode.h:108-132`) :
+
+| Keycode | Code | Kind | Value |
+|---|---|---|---|
+| `NONE` | `0x0000` | 0 | 0 |
+| `N_*` | `(1<<8)\|midi` | 1 | n° MIDI de la note (octave 0 = 12 … octave 8 = 119) ; un bémol est un alias enharmonique du dièse (ex. `N_REB0` = `N_DOD0` = 13) (`keycode.h:134-141, 146-306`) |
+| `T_GLOB_UP` / `T_GLOB_DOWN` | `0x0200` / `0x0300` | 2 / 3 | 0 |
+| `T_OCT_L_UP` / `T_OCT_L_DOWN` | `0x0400` / `0x0500` | 4 / 5 | 0 |
+| `T_OCT_R_UP` / `T_OCT_R_DOWN` | `0x0600` / `0x0700` | 6 / 7 | 0 |
+| `ALT_B` / `ALT_D` | `0x0800` / `0x0801` | 8 | 0 = bémol, 1 = dièse |
+| `GET_UID` | `0x0900` | 9 | 0 |
+| `MAINT` | `0x0A00` | 10 | 0 |
+| `UNTRANSPOSE` | `0x0B00` | 11 | 0 |
+| `CLE_B` / `CLE_D` | `0x0C00` / `0x0C01` | 12 | 0 = mineur, 1 = majeur |
+| `TEMP_B` / `TEMP_D` | `0x0D00` / `0x0D01` | 13 | 0 = bémol, 1 = dièse |
+| `T_TEMP_ST_L_UP`, `T_TEMP_ST_L_DOWN`, `T_TEMP_ST_R_UP`, `T_TEMP_ST_R_DOWN` | `0x0E00`..`0x0E03` | 14 | 0..3 = `L_UP`, `L_DOWN`, `R_UP`, `R_DOWN` |
+| `T_TEMP_OCT_L_UP`, `T_TEMP_OCT_L_DOWN`, `T_TEMP_OCT_R_UP`, `T_TEMP_OCT_R_DOWN` | `0x0F00`..`0x0F03` | 15 | idem |
+
+## Côtés gauche / droit
+
+Matrice 7×12 = **84 positions** (`matrix_scan.h:7-9`).
+`keycode_position_is_left` (`keycode.c:38-44`) : **gauche** = positions 1..60
+avec `(pos−1) % 12 < 6`, plus les positions 62..66 ; tout le reste est **droit**.
+La transposition persistante d'octave et les `T_TEMP_*` s'appliquent par côté
+selon cette règle ; hors 1..84, `keycode_transposition_for_position` retourne 0
+(`keycode.c:183-192`).
+
+## Ordre de résolution d'une note
+
+Appui sur une touche portant une note (`main.c:378-487` →
+`note_state_press`, `note_state.c:21-49`) :
+
+1. `CLE_*` maintenu → pose l'armure sur la note pressée
+   (`keycode_armure_apply`, `main.c:395-412`) ; si la touche est naturelle et
+   l'armure posée, `ALT` est sauté pour cet appui (`skip_alt`) ;
+2. `ALT_*` maintenu → bascule la surcouche
+   (`keycode_alteration_toggle`, `main.c:415-431`) ;
+3. `base + keycode_alteration_for_note(...)` : surcouche `ALT` si non nulle,
+    sinon armure ; « dernier changement gagne » par horodatage
+    (`keycode.c:226-255`) ;
+4. `TEMP_*` maintenu → `keycode_temp_delta` retourne un décalage constant
+   (−1 pour `TEMP_B`, +1 pour `TEMP_D`) appliqué à la note déjà résolue
+   (`keycode.c:218-224`, `note_state.c:35-37`) ;
+5. transposition persistante du côté de la position :
+   `global_semitones + octaves(côté) × 12` (`keycode.c:183-192`,
+   `note_state.c:40`) ;
+6. transposition momentanée du côté : `momentary_delta`
+   (`keycode_momentary_delta`, `keycode.c:99-121`, `note_state.c:41`) ;
+7. bornage 0..127 par **saturation** (pas de rebouclage), `note_state.c:5-13,42`.
+
+La hauteur résolue est **mémorisée à l'appui** (`note_state.c:46`) et le Note
+Off réutilise cette valeur (`note_state.c:51-63`) : une note déjà tenue n'est
+jamais recalculée, même si un modificateur est pressé ou relâché entre-temps.
+
+## États internes
+
+- **Surcouches `ALT`** — `keycode_alteration_toggle` (`keycode.c:312-352`) :
+  7 racines naturelles, pitch classes {0,2,4,5,7,9,11} (`keycode.c:10-12`) ;
+  état par racine : 0 = armure, 1 = dièse, 2 = bémol. Note naturelle pressée →
+  racine = sa classe ; touche noire + `ALT_D` → classe−1 ; noire + `ALT_B` →
+  classe+1. Cible : D = état 1, B = état 2 ; **second appui sur la même racine
+  → état 0** (`keycode.c:345-346`). Delta (`keycode.c:194-216`) : état 1 échange
+  racine et racine+1, état 2 échange racine et racine−1 (toutes octaves confondues).
+  Aucune vérification d'« existence » de la note voisine sur le clavier : le
+  delta s'applique toujours, puis bornage 0..127. Un appui seul du modificateur
+  n'émet rien (`keycode.c:166-170`). Une nouvelle armure remet tous les
+  `alteration_state` à 0 (`keycode.c:302-306`).
+- **Armure** — `keycode_armure_apply` (`keycode.c:280-310`) : table des 14
+  armures `armure_table[mode][tonique][classe]` (`keycode.c:17-36`), classes
+  {DO,RE,MI,FA,SOL,LA,SI}, valeurs 0/1/2 = naturel/dièse/bémol. Mineur :
+  DO {si♭,mi♭,la♭}, RÉ {si♭}, MI {fa#}, FA {si♭,mi♭,la♭,ré♭}, SOL {si♭,mi♭},
+  LA {}, SI {fa#,do#}. Majeur : DO {}, RÉ {fa#,do#}, MI {fa#,do#,sol#,ré#},
+  FA {si♭}, SOL {fa#}, LA {fa#,do#,sol#}, SI {fa#,do#,sol#,ré#,la#}. Toute note
+  naturelle pressée devient la tonique (et sonne nature) ; touche noire →
+  `applied=false`, armure inchangée. Persiste jusqu'à la prochaine armure ou
+  `UNTRANSPOSE`.
+- **`TEMP_*`** — `keycode_temp_delta` (`keycode.c:218-224`) retourne un décalage
+  constant : −1 pour `TEMP_B`, +1 pour `TEMP_D`, ajouté à la note déjà résolue
+  (après armure/`ALT`) puis borné 0..127 (`note_state.c:33-42`). La table
+  `temp_flat_delta` n'existe plus (ADR-0029 §5, archivée ; amendement du
+  2026-11-11).
+- **Transpositions persistantes** — `global_semitones`, `left_octaves`,
+  `right_octaves` : compteurs `int16` non bornés (`keycode.c:141-158`) ; le
+  bornage a lieu au moment de la note.
+- **Modificateurs maintenus** — `keycode_modifiers_update` /
+  `keycode_modifiers_active` (`keycode.c:59-97`) : `held[family][direction]` +
+  horodatage `seq` actualisé à l'appui **et** au relâchement ; parmi les
+  directions encore tenues d'une famille, la plus récente gagne (montée et
+  descente d'un même axe et d'un même côté sont exclusives ; au relâchement de
+  la gagnante, l'autre reprend si elle est tenue, sinon retour à 0).
+  `TEMP_ST` = ±1, `TEMP_OCT` = ±12, **additifs**, uniquement du côté de la
+  position (`keycode_momentary_delta`, `keycode.c:99-121`). En mode
+  maintenance : suivis mais `momentary_delta = 0`, donc sans effet
+  (`main.c:200-203, 358-371`).
+- **`UNTRANSPOSE`** — remet à zéro `keycode_state_t` (`keycode_state_init`,
+  `keycode.c:123`) : `global_semitones`, `left_octaves`, `right_octaves`,
+  `alteration_state`/`alteration_change`, `armure_state`/`armure_change`,
+  `change_counter`. Ne touche pas aux modificateurs encore tenus (état hors
+  `keycode_state_t`, `main.c:36-39`), aux notes actives, au mode maintenance ni
+  aux combos : une transposition temporaire `T_TEMP_*` encore maintenue
+  continue de s'appliquer.
+- **`MAINT`** — appui uniquement (`main.c:507-512`) ; entrée refusée sans table
+  de commissioning valide (`MAINTENANCE_NO_TABLE`) ou auto-test en cours
+  (`BUSY`), sinon coupe notes et combos puis bascule (`main.c:159-176`).
+- **`GET_UID`** — à l'appui : `can_link_request_uid()`, trame CAN
+  `CAN_ID_UID_REQUEST`, résultat journalisé sur CDC (`main.c:495-504`,
+  `can_link.c:2917-2935`). Pas de SysEx.
+- **`NONE`** — aucun effet (`keycode.h:108`, `main.c:300-307`).
+- **Combos** — point de dispatch unique pour keycode physique ou de combo ;
+  une sortie note de combo est émise **littéralement** (sans armure, altération
+  ni transposition) : voir [combos.md](combos.md).
+
+## ADR de référence
+
+ADR d'origine, archivées le 2026-11-11 (section **Historique** de
+`docs/adr/INDEX.md`) : ADR-0011 (`UNTRANSPOSE`), ADR-0026 (`ALT_B`/`ALT_D`),
+ADR-0029 (armure `CLE_*`, `TEMP_*`, noms courts), ADR-0030 (`T_TEMP_*` par
+côté), ADR-0031 (combos). Références vivantes : ce fichier et `keycodes.md` (et
+`combos.md`). ADR encore actives liées : ADR-0008 (nommage des octaves),
+ADR-0006/0012 (mode MAINTENANCE), ADR-0003 (lecture des UID, historique).
+
+## Voir aussi
+
+- [keycodes.md](keycodes.md) — comportement musical de chaque keycode.
+- [combos.md](combos.md) — combos de positions.
+- [Detail_architecture.md](../specs/Detail_architecture.md) — architecture, § keycodes et altérations.
+- Tests hôte : `tests/host/run_host_tests.ps1` — 546 vérifications keycode,
+  0 échec (2026-11-11) ; build Clavier et Moteur selon
+  `tests/build_clavier_windows.md` et `tests/build_moteur_windows.md`.

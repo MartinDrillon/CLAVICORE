@@ -166,7 +166,7 @@ un signalement, pas une panne.
 #### Negative
 * **NEG-001**: Symétrie retournée : si la carte grave est absente, une carte non déclarée ou un trou de position, **toutes** les cartes plus aiguës sont décalées. Signalé (`ANCHOR_SHIFT`), mais effectif — c'est exactement l'objection ALT-008 d'ADR-0004, réduite au statut d'information.
 * **NEG-002**: Une table déjà persistée change de comportement **sans aucune écriture** : la même table joue d'autres notes après mise à jour du Clavier. Elle doit être relue (`[MAP]`) et, en cas de doute, régénérée par un auto-test demandé.
-* **NEG-003**: Beaucoup de documents et de vecteurs de test figent la règle descendante (ADR-0004 §6 et son addendum (5), `docs/specs/CAN.md`, `docs/specs/Roadmap.md`, `tests/phase3b_bout_en_bout.md`, `tests/host/test_phase3_helpers.c`) ; tous doivent être corrigés dans le même cycle, sinon un test « vert » validera l'ancienne règle.
+* **NEG-003**: Beaucoup de documents et de vecteurs de test figent la règle descendante (ADR-0004 §6 et son addendum (5), `docs/specs/CAN.md`, `docs/specs/Roadmap.md`, `tests/historique/phase3b_bout_en_bout.md`, `tests/host/test_phase3_helpers.c`) ; tous doivent être corrigés dans le même cycle, sinon un test « vert » validera l'ancienne règle.
 * **NEG-004**: Avec 49 touches et 5 cartes de 12 canaux, la dernière carte ne peut porter qu'une partie des touches aiguës ; la répartition exacte dépend du nombre de canaux occupés par carte (règle compacte, pas de fenêtre fixe).
 
 ### Alternatives Considered
@@ -193,7 +193,7 @@ un signalement, pas une panne.
 
 ### Implementation Notes
 * **IMP-001**: `shared/protocol/commissioning_table.c:130-195` : inverser la boucle (`position` de 0 à `UID_POSITION_COUNT - 1`) et le sens de remplissage (`current_low` initialisé à `COMMISSIONING_KEY_MIN`, `block_start = current_low`, `current_low = block_end + 1`). Conserver le garde `COMMISSIONING_TOO_MANY_KEYS` (`total_occupied > 49` ou `block_end > COMMISSIONING_KEY_MAX`). Ne toucher ni `commissioning_lookup_midi_note`, ni les encodeurs/décodeurs flash.
-* **IMP-002**: Mettre à jour les vecteurs de test hôte et la procédure `tests/phase3b_bout_en_bout.md` (§5 de la présente ADR) ; ajouter un cas « trou de position » vérifiant `total_occupied`, `position_first_key/last_key` et l'absence de `key` hors 1..49.
+* **IMP-002**: Mettre à jour les vecteurs de test hôte et la procédure `tests/historique/phase3b_bout_en_bout.md` (§5 de la présente ADR) ; ajouter un cas « trou de position » vérifiant `total_occupied`, `position_first_key/last_key` et l'absence de `key` hors 1..49.
 * **IMP-003**: Motif `0x40 ANCHOR_SHIFT` : le définir dans `shared/protocol/commissioning_table.h` à côté des motifs d'ADR-0009 (§3) et le calculer côté Clavier au moment de construire l'état de table, comme les autres motifs (positions présentes ≠ `0..K−1`). Aucune promotion manuelle ; le motif disparaît au premier test conforme.
 * **IMP-004**: `firmware/clavier/src/uid_position.h` : corriger le commentaire (`:10-12`, `:24`) pour décrire l'ancrage grave et le remplissage croissant ; l'utilisateur y déclare la carte grave en position 0 (aujourd'hui vide). Ce fichier reste des données de seed, jamais une source de vérité.
 * **IMP-005**: Documentaliste : `docs/specs/CAN.md` « Règle descendante » → « Règle ascendante » (texte et exemples), `docs/specs/Roadmap.md` l. 127-129 et 164-165, et marquer ADR-0004 §6 / ALT-007-008 / POS-004 / NEG-005 comme remplacés. Aucun schéma KiCad, aucun GPIO, aucune trame à modifier.

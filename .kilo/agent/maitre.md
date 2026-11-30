@@ -109,4 +109,6 @@ En termes concrets :
 - **ADR rédigée** (chemin), à valider par l'humain, si applicable
 
 La mise à jour de la documentation fait partie de la chaîne (`doc-aval`) :
-tu la lances toi-même quand le Validateur rend OK.
+tu la lances toi-même quand le Validateur rend OK. Termine ensuite la session :
+ne la laisse pas ouverte entre deux incidents (le contexte de diagnostic est
+refacturé à chaque tour et le cache expire). Un incident = une session.

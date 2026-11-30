@@ -78,3 +78,11 @@ Les cartes sont fonctionnelles. Les derniers ajustements firmware et de calibrat
 
 
 ![3D Bobine Clavecin](Images/3DBobineClavecin.png)
+
+## Documentation
+
+- **Usage au quotidien** (keymap, banque de keycodes, PuTTY, profil au banc, build/flash) : [`docs/usage/README.md`](docs/usage/README.md)
+- **Développement firmware** (architecture, CAN, protocoles, modules) : [`docs/specs/`](docs/specs/) — état consolidé dans [`docs/adr/ARCHITECTURE_CURRENT.md`](docs/adr/ARCHITECTURE_CURRENT.md)
+- **Décisions d'architecture (ADR) et leur historique** : [`docs/adr/INDEX.md`](docs/adr/INDEX.md)
+- **Méthode de travail des agents IA** : [`docs/harness/README.md`](docs/harness/README.md)
+- **Tests** : [`tests/README.md`](tests/README.md) (tests hôte dans `tests/host/`, campagnes de bring-up dans `tests/historique/`)

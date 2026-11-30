@@ -11,7 +11,7 @@ Procédure manuelle **PuTTY + matériel réel**.
 
 1. Flasher `build\clavier\clavier.uf2` sur le Clavier.
 2. Flasher `build\moteur\moteur.elf` par **SWD** (OpenOCD,
-   `tests/moteur_phase2a.md` §E–F) : aucun `.uf2` Moteur n'existe (carte sans USB).
+   `tests/historique/moteur_phase2a.md` §E–F) : aucun `.uf2` Moteur n'existe (carte sans USB).
 3. Ouvrir **PuTTY** sur le port **CDC** du Clavier.
 4. Vérifier que `uid_position.h` contient les UID attendus.
 5. Taper `l 1` pour le bring-up (boot/UID/table/`[MAP]`/résumés par carte). Pour
@@ -237,7 +237,7 @@ Taper `m stats` au repos.
   `solenoid_reject_sleep/rest/busy/fault/other`.
 * **Après ADR-0025** : **une ligne `[CARD] pos=N stats …` par carte** plus
   `[STATS]`, avec les champs obligatoires, les non-nuls et `ext=n/a` pour une
-  carte ancienne. Format : `docs/specs/impact-adr-0025.md` §4.
+  carte ancienne. Format : `docs/specs/historique/impact-adr-0025.md` §4.
 
 Contrôles :
 - `m stats` pendant un auto-test ou une requête d'UID → **refusé**

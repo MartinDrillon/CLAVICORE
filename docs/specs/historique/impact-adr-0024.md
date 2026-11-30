@@ -245,10 +245,10 @@ occurrences. Aucun message ne doit être ajouté par note.
 | `tests/host/test_solenoid_wake.c` | **créé** : pilote réel W-01 à W-09 avec GPIO/PWM simulés |
 | `tests/host/run_host_tests.ps1` | **modifié** : compilation du harnais driver |
 | `tests/tools/moteur_swd_profile.ps1` | **modifié** : liste des noms de compteurs |
-| `tests/phase3b_bout_en_bout.md` | **modifié** : `m stats` avec 18 IDs et `n/a` |
+| `tests/historique/phase3b_bout_en_bout.md` | **modifié** : `m stats` avec 18 IDs et `n/a` |
 | `docs/specs/CAN.md` | **modifié** : table des compteurs |
-| `docs/specs/impact-adr-0020.md` | **complété** : extension additive |
-| `tests/procedure_adr0024_reveil_uptime.md` | **créé** : campagnes uptime et 24 h |
+| `docs/specs/historique/impact-adr-0020.md` | **complété** : extension additive |
+| `tests/historique/procedure_adr0024_reveil_uptime.md` | **créé** : campagnes uptime et 24 h |
 
 Inchangés : `firmware/moteur/src/main.c` (mêmes appels init/wake/tick),
 `uid_position.h`, les tables de commissioning et le mapping.
@@ -280,7 +280,7 @@ Inchangés : `firmware/moteur/src/main.c` (mêmes appels init/wake/tick),
   commandes CAN ;
 * `RX_OVERRUN` reflète le compteur ISR ;
 * une carte ancienne n'est pas déclarée muette à cause des IDs 13–17 ;
-* toutes les campagnes de `tests/procedure_adr0024_reveil_uptime.md` passent,
+* toutes les campagnes de `tests/historique/procedure_adr0024_reveil_uptime.md` passent,
   y compris la campagne 24 h distincte.
 
 ## 8. Questions ouvertes pour l'Architecte

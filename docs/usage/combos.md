@@ -1,4 +1,4 @@
-# Combos de positions (ADR-0031)
+# Combos de positions
 
 Un **combo** associe un ensemble de positions physiques à un keycode de sortie :
 presser toutes ses positions dans une fenêtre de temps produit le keycode de
@@ -8,7 +8,7 @@ sortie au lieu des keycodes individuels. La table vit dans
 horloge injectée.
 
 **Aucune position n'est normative.** Les positions d'un combo sont des données
-utilisateur, comme les positions du keymap (ADR-0029 §7, invariant 6). Cette
+utilisateur, comme les positions du keymap (invariant 6 de AGENTS.md). Cette
 page ne fixe ni ne documente aucune position particulière.
 
 ## Format de table
@@ -117,3 +117,8 @@ Raisons : `null_positions`, `count_lt_2`, `count_gt_max`, `timeout_zero`,
 binding > 127). Aucune correction ni écriture n'est effectuée : l'entrée
 invalide est seulement signalée. Une table vide (sentinelle seule) ne produit
 aucun message.
+
+## Voir aussi
+
+- [keycodes.md](keycodes.md) — comportement musical des keycodes de sortie.
+- [keycodes-software.md](keycodes-software.md) — fonctionnement logiciel des keycodes.

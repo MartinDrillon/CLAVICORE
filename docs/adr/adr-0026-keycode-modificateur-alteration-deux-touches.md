@@ -1,16 +1,15 @@
 ---
 title: "ADR-0026: Keycode modificateur d'altération à deux touches (Bémol / Dièse)"
-status: "Accepted"
+status: "Superseded"
 date: "2026-10-25"
 authors: "Agent Architecte"
 tags: ["architecture", "firmware"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "docs/usage/keycodes.md + docs/usage/keycodes-software.md"
 ---
 
 ### Status
-**Accepted** — §6 et IMP-002 (positions des keycodes) **dépréciés** le 2026-10-31
-par ADR-0029 §7 : aucune ADR ne fige la position d'un keycode dans le keymap.
+Superseded le 2026-11-11 — règle en vigueur portée par `docs/usage/keycodes.md` et `docs/usage/keycodes-software.md`. Conservée pour trace.
 
 ### Context
 
@@ -43,7 +42,7 @@ Ce mécanisme mobilise cinq positions physiques (74, 75, 81, 82, 83) pour un ré
 > dans aucune ADR. L'humain place et déplace les keycodes à sa guise ; seul le
 > comportement de `B`/`D` reste en vigueur.
 
-7. **Référence des keycodes.** Un fichier `docs/specs/keycodes.md` liste, une ligne par keycode, les keycodes non-note et leur effet, et les positions assignées. Il est tenu à jour à chaque évolution de la base de keycodes (doc-aval).
+7. **Référence des keycodes.** Un fichier `docs/usage/keycodes.md` liste, une ligne par keycode, les keycodes non-note et leur effet, et les positions assignées. Il est tenu à jour à chaque évolution de la base de keycodes (doc-aval).
 
 8. **Mode maintenance inchangé.** Les modificateurs sont ignorés en mode maintenance (aucune bascule d'altération) ; les notes de maintenance gardent l'altération déjà mémorisée, comme aujourd'hui.
 
@@ -53,12 +52,12 @@ Ce mécanisme mobilise cinq positions physiques (74, 75, 81, 82, 83) pour un ré
 * **POS-001**: Deux touches au lieu de cinq, geste unique et mémorisable (maintenir B ou D, jouer la note), sans cycle à trois états à parcourir.
 * **POS-002**: La sémantique d'échange de positions déjà validée (RÉ ↔ RÉ bémol, SI ↔ DO) est conservée ; seul le déclencheur change.
 * **POS-003**: Le panneau central libère trois positions de contrôle, disponibles pour de futurs keycodes.
-* **POS-004**: Le fichier `docs/specs/keycodes.md` donne une vue unique, tenue à jour, de la base de keycodes.
+* **POS-004**: Le fichier `docs/usage/keycodes.md` donne une vue unique, tenue à jour, de la base de keycodes.
 
 #### Negative
 * **NEG-001**: Une note déjà tenue ne profite pas d'un modificateur pressé après elle : il faut relâcher puis rejouer la note (comportement demandé, mais différent d'un « shift » classique).
 * **NEG-002**: Le cycle n'est plus strictement à trois états : B puis D sur la même racine remplace l'état au lieu de le parcourir ; c'est la règle « dernière pression gagne ».
-* **NEG-003**: Le keymap et `docs/specs/clavier_keymap.json` changent ; les anciennes combinaisons A_re/A_mi/A_sol/A_la/A_si ne sont plus disponibles.
+* **NEG-003**: Le keymap et `docs/usage/clavier_keymap.json` changent ; les anciennes combinaisons A_re/A_mi/A_sol/A_la/A_si ne sont plus disponibles.
 
 ### Alternatives Considered
 
@@ -83,10 +82,10 @@ Ce mécanisme mobilise cinq positions physiques (74, 75, 81, 82, 83) pour un ré
 * **IMP-004**: Si les deux modificateurs sont maintenus, le dernier pressé des deux encore enfoncés détermine la direction ; le documenter dans le code.
 * **IMP-005**: Tests — test hôte de la résolution (naturelle/dièse/bémol, touche noire selon la direction, bascule aller-retour, conflit dernière pression, bornes MIDI 0/127, SI ↔ DO) et procédure manuelle USB-MIDI dans `tests/` (Note On/Off identiques, note tenue non modifiée).
 * **IMP-006**: Journal CDC en TRACE sur l'appui d'une note avec modificateur : position, modificateur, racine, nouvel état, note résolue. Aucun nouveau niveau ni nouvelle trame CAN.
-* **IMP-007**: `docs/specs/keycodes.md` — une ligne par keycode non-note (effet + positions), créé et maintenu par doc-aval ; mettre à jour `docs/specs/clavier_keymap.json` (section `alteration`) et `docs/specs/LAYOUT DE LA MATRICE.txt` (A_fa/A_do obsolètes, 74/75 renommés).
+* **IMP-007**: `docs/usage/keycodes.md` — une ligne par keycode non-note (effet + positions), créé et maintenu par doc-aval ; mettre à jour `docs/usage/clavier_keymap.json` (section `alteration`) et `docs/usage/LAYOUT DE LA MATRICE.txt` (A_fa/A_do obsolètes, 74/75 renommés).
 
 ### References
 * **REF-001**: [./adr-0011-untranspose-remise-a-zero-etat-transposition.md](./adr-0011-untranspose-remise-a-zero-etat-transposition.md) — UNTRANSPOSE remet à zéro l'état d'altération.
 * **REF-002**: `firmware/clavier/src/keycode.c` — `keycode_alteration_delta`, `keycode_alteration_for_note`.
 * **REF-003**: `firmware/clavier/src/keymap.c` — base layer, positions 73–84.
-* **REF-004**: `docs/specs/clavier_keymap.json` — section `alteration` (règles de cycle à remplacer).
+* **REF-004**: `docs/usage/clavier_keymap.json` — section `alteration` (règles de cycle à remplacer).
