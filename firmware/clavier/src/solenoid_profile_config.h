@@ -44,15 +44,15 @@ enum {
 
 static const solenoid_profile_t k_solenoid_profile = {
     .pwm_freq_hz = 20000u,          // porteuse PWM, au-dessus du domaine audible
-    .impact_duration_us = 2000u,     // IMPACT : impulsion 100 % très courte (ADR-0019)
+    .impact_duration_us = 800u,     // IMPACT : impulsion 100 % très courte (ADR-0019)
     .impact_duty_pct = 100u,
     .pull_duration_us = 12000u,     // PULL : attraction, très court
-    .pull_duty_pct = 100u,
+    .pull_duty_pct = 70u,
     .hold_duty_pct = K_PROFILE_HOLD_DUTY_PCT,  // HOLD : maintien jusqu'au note off
     .hold_duty_max_pct = K_PROFILE_HOLD_DUTY_MAX_PCT,
     .hold_max_ms = 20000u,          // coupure de sécurité du HOLD
-    .release_duration_us = 5000u,   // RELEASE : polarité inversée, court
-    .release_duty_pct = 30u,
+    .release_duration_us = 500u,   // RELEASE : polarité inversée, court
+    .release_duty_pct = 100u,
     .probe_duration_us = 5000u,     // PROBE : impulsion de l'auto-test IPROPI
     .probe_duty_pct = K_PROFILE_PROBE_DUTY_PCT,
     .probe_duty_max_pct = K_PROFILE_PROBE_DUTY_MAX_PCT,
