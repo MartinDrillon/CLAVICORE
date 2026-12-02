@@ -1,6 +1,6 @@
 # Architecture courante — Clavicore
 
-**État au 2026-11-04.** Une page, à lire avant `Detail_architecture.md`.
+**État au 2026-11-30.** Une page, à lire avant `Detail_architecture.md`.
 Elle consolide les règles **en vigueur** ; elle ne remplace ni `AGENTS.md`
 (invariants) ni les ADR (justification). En cas de divergence : `AGENTS.md` >
 ADR acceptée > ce document. Le détail d'implémentation est dans
@@ -133,9 +133,12 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   `T_OCT_L_UP`/`T_OCT_L_DOWN`, `T_OCT_R_UP`/`T_OCT_R_DOWN`, `ALT_B`/`ALT_D`
   modificateurs **maintenus** d'altération, `CLE_B` (armure mineure) / `CLE_D`
   (armure majeure), `TEMP_B`/`TEMP_D` altérations temporaires maintenues,
-  `T_TEMP_ST_L_UP`..`T_TEMP_ST_R_DOWN` et `T_TEMP_OCT_L_UP`..`T_TEMP_OCT_R_DOWN`
-  transpositions temporaires maintenues par côté (kinds 14/15, `0x0E00`.. et
-  `0x0F00`..), `UNTRANSPOSE`, `MAINT`, `GET_UID`, `NONE`, `N_*`. Les positions
+   `T_TEMP_ST_L_UP`..`T_TEMP_ST_R_DOWN` et `T_TEMP_OCT_L_UP`..`T_TEMP_OCT_R_DOWN`
+   transpositions temporaires maintenues par côté (kinds 14/15, `0x0E00`.. et
+   `0x0F00`..), `UNTRANSPOSE`, `MAINT`, `GET_UID`, `NONE`, `N_*`, et les
+   commandes MIDI ADR-0032 (kinds 16..22 : `ONOFF_SOLENOID`, `ONOFF_USB_OUT`,
+   `ONOFF_DIN_OUT`, `ONOFF_USB_IN_SOLENOID`, `ONOFF_DIN_IN_SOLENOID`,
+   `MIDI_LISTEN_1..16`, `MIDI_SEND_1..16`). Les positions
   dans le keymap sont **libres et non normatives** (invariant 6 de `AGENTS.md`).
   Liste tenue à jour : `docs/usage/keycodes.md` et
   `docs/usage/keycodes-software.md` (ADR-0026, ADR-0029, ADR-0030).
@@ -153,9 +156,21 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   les surcouches d'altération (ADR-0011, ADR-0029) ; il n'annule pas une
   transposition temporaire encore maintenue (ADR-0030).
 - Notation scientifique : MIDI 36 = DO2, 84 = DO6 (ADR-0008).
-- Ordre de boucle principale : anneau RX CAN, puis MIDI ; `PIO0_IRQ_0` garde la
-  priorité la plus haute.
-- MIDI : USB + DIN en sortie ; MIDI IN interprété puis transmis au Moteur.
+- Ordre de boucle principale : scan matrice + commandes CAN, service CAN,
+  réception MIDI IN bornée, tâches secondaires ; `PIO0_IRQ_0` garde la
+  priorité la plus haute (0).
+- MIDI (ADR-0032, Accepted 2026-11-30) : USB Device composite MIDI+CDC
+  conservé avec **MIDI IN + OUT** ; **DIN IN + OUT** sur UART1 (GPIO4 TX /
+  GPIO5 RX, 31 250 bauds 8N1, strictement non bloquant). Arbitre
+  multi-sources `LOCAL`/`USB_IN`/`DIN_IN` sur MIDI 36..84 (Note On CAN à la
+  transition 0→≥1, Note Off à ≥1→0). Routage et canaux en **RAM** (défauts
+  au boot : solénoïdes ON, USB OUT ON, DIN OUT OFF, USB IN ON, DIN IN ON,
+  canaux RX/TX 1), commandés par keycodes (kinds 16..22, positions non
+  normatives) ; purges anti-notes-collées (coupure de source, changement de
+  canal RX, déconnexion USB, entrée/sortie MAINTENANCE) ; le Note Off part sur
+  le canal et les sorties mémorisés au Note On. Pas de pont USB↔DIN (DIN
+  THRU matérielle). Détails : `docs/usage/keycodes.md`,
+  `docs/usage/keycodes-software.md`.
 
 ### 4.7 CAN
 - IDs et DLC définis **uniquement** dans `shared/protocol/can_protocol.h` ;
@@ -196,6 +211,14 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 
 ## 6. Validation acquise / non acquise
 
+- **Acquis (2026-11-30, ADR-0032)** : `powershell -File
+  tests\host\run_host_tests.ps1` → **2 045 vérifications, 0 échec**
+  (`test_midi_parse` 432, `test_midi_router` 137, `test_midi_keycodes` 138) ;
+  build Clavier (cible `pico2`) **0 erreur / 0 warning** (text 101 104 o, bss
+  12 216 o, `clavier.uf2` 194 560 o) et Moteur (cible `moteur_rp2354b`)
+  inchangé, 0 erreur / 0 warning. Validation **matérielle** N2 non acquise :
+  USB IN (Ableton + jeu simultané + PuTTY), DIN IN/OUT sur carte (polarité
+  UART1), anti-notes-collées, MAINTENANCE.
 - **Acquis (2026-11-04, ADR-0031)** : `powershell -File
   tests\host\run_host_tests.ps1` → **1312 vérifications, 0 échec** (dont
   `test_combo` **183**) ; builds Clavier (cible `pico2`) et Moteur (cible

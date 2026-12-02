@@ -65,3 +65,70 @@ bool note_state_release(note_state_t *state, uint8_t position, uint8_t *midi_not
 bool note_state_any_active(const note_state_t *state) {
     return state != NULL && state->active_count > 0u;
 }
+
+static bool note_state_position_valid(uint8_t position) {
+    return position <= KEYMAP_POSITION_COUNT;
+}
+
+void note_state_set_local_contribute(note_state_t *state, uint8_t position, bool contributes) {
+    if (state == NULL || !note_state_position_valid(position)) {
+        return;
+    }
+    state->local_contribute[position] = contributes;
+}
+
+bool note_state_local_contributes(const note_state_t *state, uint8_t position) {
+    if (state == NULL || !note_state_position_valid(position)) {
+        return false;
+    }
+    return state->local_contribute[position];
+}
+
+void note_state_clear_local_contribute_all(note_state_t *state) {
+    uint8_t position;
+
+    if (state == NULL) {
+        return;
+    }
+    for (position = 0u; position <= KEYMAP_POSITION_COUNT; ++position) {
+        state->local_contribute[position] = false;
+    }
+}
+
+void note_state_set_tx(note_state_t *state, uint8_t position, uint8_t note,
+                       uint8_t channel, bool sent_usb, bool sent_din) {
+    if (state == NULL || !note_state_position_valid(position)) {
+        return;
+    }
+    state->tx_valid[position] = true;
+    state->tx_note[position] = note;
+    state->tx_channel[position] = channel;
+    state->tx_sent_usb[position] = sent_usb;
+    state->tx_sent_din[position] = sent_din;
+}
+
+bool note_state_get_tx(const note_state_t *state, uint8_t position, uint8_t *note,
+                       uint8_t *channel, bool *sent_usb, bool *sent_din) {
+    if (state == NULL || note == NULL || channel == NULL || sent_usb == NULL ||
+        sent_din == NULL || !note_state_position_valid(position) ||
+        !state->tx_valid[position]) {
+        return false;
+    }
+
+    *note = state->tx_note[position];
+    *channel = state->tx_channel[position];
+    *sent_usb = state->tx_sent_usb[position];
+    *sent_din = state->tx_sent_din[position];
+    return true;
+}
+
+void note_state_clear_tx(note_state_t *state, uint8_t position) {
+    if (state == NULL || !note_state_position_valid(position)) {
+        return;
+    }
+    state->tx_valid[position] = false;
+    state->tx_note[position] = 0u;
+    state->tx_channel[position] = 0u;
+    state->tx_sent_usb[position] = false;
+    state->tx_sent_din[position] = false;
+}

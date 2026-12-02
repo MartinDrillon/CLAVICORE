@@ -19,7 +19,6 @@ permission:
     "chaine": allow
   task:
     "*": deny
-    "doc-amont": allow
     "doc-aval": allow
     "codeur": allow
     "validateur": allow

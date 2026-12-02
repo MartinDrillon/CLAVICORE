@@ -27,6 +27,15 @@ typedef enum {
     // décaler aucune valeur empaquetée existante.
     KEYCODE_TEMP_TRANSPOSE_ST = 14,
     KEYCODE_TEMP_TRANSPOSE_OCT = 15,
+    // ADR-0032 : commandes MIDI (routage et canaux), ajoutées EN FIN pour ne
+    // décaler aucune valeur empaquetée existante (0..15 restent inchangés).
+    KEYCODE_ONOFF_SOLENOID = 16,
+    KEYCODE_ONOFF_USB_OUT = 17,
+    KEYCODE_ONOFF_DIN_OUT = 18,
+    KEYCODE_ONOFF_USB_IN_SOLENOID = 19,
+    KEYCODE_ONOFF_DIN_IN_SOLENOID = 20,
+    KEYCODE_MIDI_LISTEN = 21,
+    KEYCODE_MIDI_SEND = 22,
 } keycode_kind_t;
 
 // ADR-0026 : deux directions d'altération, portées par des modificateurs
@@ -130,6 +139,48 @@ typedef struct {
 #define T_TEMP_OCT_L_DOWN 0x0F01u
 #define T_TEMP_OCT_R_UP 0x0F02u
 #define T_TEMP_OCT_R_DOWN 0x0F03u
+
+// ADR-0032 : commandes MIDI. Un appui bascule l'état pour les ONOFF, ou
+// sélectionne le canal 1..16 (valeur 0..15) pour LISTEN/SEND.
+#define ONOFF_SOLENOID 0x1000u
+#define ONOFF_USB_OUT 0x1100u
+#define ONOFF_DIN_OUT 0x1200u
+#define ONOFF_USB_IN_SOLENOID 0x1300u
+#define ONOFF_DIN_IN_SOLENOID 0x1400u
+
+#define MIDI_LISTEN_1 0x1500u
+#define MIDI_LISTEN_2 0x1501u
+#define MIDI_LISTEN_3 0x1502u
+#define MIDI_LISTEN_4 0x1503u
+#define MIDI_LISTEN_5 0x1504u
+#define MIDI_LISTEN_6 0x1505u
+#define MIDI_LISTEN_7 0x1506u
+#define MIDI_LISTEN_8 0x1507u
+#define MIDI_LISTEN_9 0x1508u
+#define MIDI_LISTEN_10 0x1509u
+#define MIDI_LISTEN_11 0x150Au
+#define MIDI_LISTEN_12 0x150Bu
+#define MIDI_LISTEN_13 0x150Cu
+#define MIDI_LISTEN_14 0x150Du
+#define MIDI_LISTEN_15 0x150Eu
+#define MIDI_LISTEN_16 0x150Fu
+
+#define MIDI_SEND_1 0x1600u
+#define MIDI_SEND_2 0x1601u
+#define MIDI_SEND_3 0x1602u
+#define MIDI_SEND_4 0x1603u
+#define MIDI_SEND_5 0x1604u
+#define MIDI_SEND_6 0x1605u
+#define MIDI_SEND_7 0x1606u
+#define MIDI_SEND_8 0x1607u
+#define MIDI_SEND_9 0x1608u
+#define MIDI_SEND_10 0x1609u
+#define MIDI_SEND_11 0x160Au
+#define MIDI_SEND_12 0x160Bu
+#define MIDI_SEND_13 0x160Cu
+#define MIDI_SEND_14 0x160Du
+#define MIDI_SEND_15 0x160Eu
+#define MIDI_SEND_16 0x160Fu
 
 #define KEYCODE_NOTE_VALUE(midi_note) ((keycode_t){KEYCODE_NOTE, (midi_note)})
 #define KEYCODE_BEHAVIOR(kind_value) ((keycode_t){(kind_value), 0u})

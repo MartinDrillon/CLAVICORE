@@ -81,6 +81,50 @@ sont suivis mais **sans effet**. Une note déjà tenue n'est pas modifiée.
 | `MAINT` | Appui simple : bascule le **mode maintenance** (assemblage / entretien des solénoïdes). Refusé si aucune table de commissioning valide ou si un auto-test est en cours. |
 | `GET_UID` | Appui simple : demande aux cartes Moteur connectées leur identifiant (UID) et affiche la réponse sur le port série (PuTTY). |
 
+## Routage et canaux MIDI (ADR-0032)
+
+Keycodes de commande du MIDI **bidirectionnel** (USB + DIN). Comme `MAINT` ou
+`GET_UID`, ils agissent **à l'appui simple** (pas de maintien) : un appui
+bascule l'état pour les `ONOFF_*`, ou sélectionne le canal pour
+`MIDI_LISTEN_*` / `MIDI_SEND_*`. Ils n'émettent aucune note et fonctionnent
+aussi en sortie de [combo](combos.md). L'état de routage vit **en RAM
+uniquement** : il revient aux défauts à chaque boot et n'est jamais persisté ;
+`UNTRANSPOSE` ne le touche pas. En mode **maintenance**, ils sont ignorés.
+Chaque changement effectif est journalisé sur CDC (PuTTY) :
+`[MIDI] sol=… usb_out=… din_out=… usb_in=… din_in=… listen=… send=…`.
+
+| Keycode | Comportement | Défaut au boot |
+|---|---|---|
+| `ONOFF_SOLENOID` | Bascule le chemin **clavier physique + combos → solénoïdes** (CAN). À la coupure, toutes les notes tenues en local sont relâchées immédiatement (anti-note-collée). | ON |
+| `ONOFF_USB_OUT` | Bascule l'émission **USB MIDI OUT**. | ON |
+| `ONOFF_DIN_OUT` | Bascule l'émission **DIN MIDI OUT** (UART1 : GPIO4 TX / GPIO5 RX, 31 250 bauds). | OFF |
+| `ONOFF_USB_IN_SOLENOID` | Bascule **USB MIDI IN → solénoïdes**. À la coupure, les notes tenues par USB IN sont relâchées. | ON |
+| `ONOFF_DIN_IN_SOLENOID` | Idem pour **DIN MIDI IN → solénoïdes**. | ON |
+| `MIDI_LISTEN_1` … `MIDI_LISTEN_16` | Sélectionne le **canal de réception** (1..16), commun à USB IN et DIN IN. Tout changement relâche immédiatement les notes tenues par USB IN / DIN IN. | canal 1 |
+| `MIDI_SEND_1` … `MIDI_SEND_16` | Sélectionne le **canal d'émission** (1..16), commun à USB OUT et DIN OUT. | canal 1 |
+
+Règles de jeu associées :
+
+- **Jeu simultané.** Les solénoïdes des 49 notes (MIDI 36..84) sont arbitrés
+  entre trois sources : `LOCAL` (clavier physique + combos), `USB IN`,
+  `DIN IN`. Une note ne s'allume qu'à la **première** source qui la tient et
+  ne s'éteint qu'au relâchement de la **dernière**.
+- **Notes entrantes brutes.** Ce qui arrive en USB IN / DIN IN ne subit ni
+  transposition, ni armure, ni altération ; une note hors 36..84 est ignorée ;
+  seul le canal `MIDI_LISTEN` est écouté ; la vélocité transmise aux
+  solénoïdes reste fixe (100 — c'est le profil Moteur qui règle la force).
+  `CC 120` (*All Sound Off*) et `CC 123` (*All Notes Off*) relâchent toutes
+  les notes de la source concernée.
+- **Note Off fidèle.** Le Note Off d'une note jouée localement part exactement
+  sur le canal et les sorties (USB / DIN) mémorisés à son Note On, même si
+  `MIDI_SEND` ou `ONOFF_USB_OUT` / `ONOFF_DIN_OUT` ont changé entre-temps.
+- **Anti-notes-collées.** Coupure d'une source (`ONOFF_*`), changement de
+  `MIDI_LISTEN`, déconnexion du câble USB, entrée ou sortie du mode
+  maintenance : les notes tenues par la source concernée sont relâchées
+  immédiatement.
+- **Pas de pont USB ↔ DIN.** USB IN et DIN IN ne pilotent que les solénoïdes ;
+  la prise DIN THRU est câblée matériellement.
+
 ## Voir aussi
 
 - [keycodes-software.md](keycodes-software.md) — fonctionnement logiciel des keycodes (codage, kinds, ordre de résolution, états internes).

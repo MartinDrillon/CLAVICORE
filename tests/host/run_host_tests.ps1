@@ -99,3 +99,39 @@ if ($LASTEXITCODE -ne 0) { throw "Compilation hote (combo) en echec" }
 
 & $exe7
 if ($LASTEXITCODE -ne 0) { throw "Tests hote (combo) en echec" }
+
+# Decodeurs MIDI purs (ADR-0032) : flux DIN et paquets USB-MIDI.
+$exe8 = Join-Path $out "test_midi_parse.exe"
+& gcc -std=c11 -Wall -Wextra -Werror -pedantic `
+    -I (Join-Path $root "firmware\clavier\src") `
+    (Join-Path $PSScriptRoot "test_midi_parse.c") `
+    (Join-Path $root "firmware\clavier\src\midi_parse.c") `
+    -o $exe8
+if ($LASTEXITCODE -ne 0) { throw "Compilation hote (midi_parse) en echec" }
+
+& $exe8
+if ($LASTEXITCODE -ne 0) { throw "Tests hote (midi_parse) en echec" }
+
+# Arbitre multi-sources solenoides et routage MIDI (ADR-0032).
+$exe9 = Join-Path $out "test_midi_router.exe"
+& gcc -std=c11 -Wall -Wextra -Werror -pedantic `
+    -I (Join-Path $root "firmware\clavier\src") `
+    (Join-Path $PSScriptRoot "test_midi_router.c") `
+    (Join-Path $root "firmware\clavier\src\midi_router.c") `
+    -o $exe9
+if ($LASTEXITCODE -ne 0) { throw "Compilation hote (midi_router) en echec" }
+
+& $exe9
+if ($LASTEXITCODE -ne 0) { throw "Tests hote (midi_router) en echec" }
+
+# Keycodes de commande MIDI (ADR-0032).
+$exe10 = Join-Path $out "test_midi_keycodes.exe"
+& gcc -std=c11 -Wall -Wextra -Werror -pedantic `
+    -I (Join-Path $root "firmware\clavier\src") `
+    (Join-Path $PSScriptRoot "test_midi_keycodes.c") `
+    (Join-Path $root "firmware\clavier\src\keycode.c") `
+    -o $exe10
+if ($LASTEXITCODE -ne 0) { throw "Compilation hote (midi_keycodes) en echec" }
+
+& $exe10
+if ($LASTEXITCODE -ne 0) { throw "Tests hote (midi_keycodes) en echec" }

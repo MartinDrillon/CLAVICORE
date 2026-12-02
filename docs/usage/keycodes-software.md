@@ -15,13 +15,14 @@ par leur nom public, écrits directement (`[n] = ALT_B`) ; les macros
 ## Codage
 
 `keycode_t` = `{ kind, value }`, empaqueté `(kind << 8) | value`
-(`KEYCODE_STORAGE_PACK`, `keycode.h:139-141`). Kinds 0..15
-(`keycode_kind_t`, `keycode.h:7-30`) ; noms publics (`keycode.h:108-132`) :
+(`KEYCODE_STORAGE_PACK`, `keycode.h:190-192`). Kinds 0..22
+(`keycode_kind_t`, `keycode.h:7-39` ; ADR-0032 a ajouté les kinds 16..22 **en
+fin d'enum**, 0..15 inchangés) ; noms publics (`keycode.h:117-183`) :
 
 | Keycode | Code | Kind | Value |
 |---|---|---|---|
 | `NONE` | `0x0000` | 0 | 0 |
-| `N_*` | `(1<<8)\|midi` | 1 | n° MIDI de la note (octave 0 = 12 … octave 8 = 119) ; un bémol est un alias enharmonique du dièse (ex. `N_REB0` = `N_DOD0` = 13) (`keycode.h:134-141, 146-306`) |
+| `N_*` | `(1<<8)\|midi` | 1 | n° MIDI de la note (octave 0 = 12 … octave 8 = 119) ; un bémol est un alias enharmonique du dièse (ex. `N_REB0` = `N_DOD0` = 13) (`keycode.h:197-357`) |
 | `T_GLOB_UP` / `T_GLOB_DOWN` | `0x0200` / `0x0300` | 2 / 3 | 0 |
 | `T_OCT_L_UP` / `T_OCT_L_DOWN` | `0x0400` / `0x0500` | 4 / 5 | 0 |
 | `T_OCT_R_UP` / `T_OCT_R_DOWN` | `0x0600` / `0x0700` | 6 / 7 | 0 |
@@ -33,6 +34,13 @@ par leur nom public, écrits directement (`[n] = ALT_B`) ; les macros
 | `TEMP_B` / `TEMP_D` | `0x0D00` / `0x0D01` | 13 | 0 = bémol, 1 = dièse |
 | `T_TEMP_ST_L_UP`, `T_TEMP_ST_L_DOWN`, `T_TEMP_ST_R_UP`, `T_TEMP_ST_R_DOWN` | `0x0E00`..`0x0E03` | 14 | 0..3 = `L_UP`, `L_DOWN`, `R_UP`, `R_DOWN` |
 | `T_TEMP_OCT_L_UP`, `T_TEMP_OCT_L_DOWN`, `T_TEMP_OCT_R_UP`, `T_TEMP_OCT_R_DOWN` | `0x0F00`..`0x0F03` | 15 | idem |
+| `ONOFF_SOLENOID` | `0x1000` | 16 | 0 — bascule à l'appui (clavier + combos → solénoïdes) |
+| `ONOFF_USB_OUT` | `0x1100` | 17 | 0 — bascule à l'appui (émission USB MIDI OUT) |
+| `ONOFF_DIN_OUT` | `0x1200` | 18 | 0 — bascule à l'appui (émission DIN MIDI OUT) |
+| `ONOFF_USB_IN_SOLENOID` | `0x1300` | 19 | 0 — bascule à l'appui (USB MIDI IN → solénoïdes) |
+| `ONOFF_DIN_IN_SOLENOID` | `0x1400` | 20 | 0 — bascule à l'appui (DIN MIDI IN → solénoïdes) |
+| `MIDI_LISTEN_1`..`MIDI_LISTEN_16` | `0x1500`..`0x150F` | 21 | 0..15 = canal MIDI − 1 (canal RX écouté) |
+| `MIDI_SEND_1`..`MIDI_SEND_16` | `0x1600`..`0x160F` | 22 | 0..15 = canal MIDI − 1 (canal TX émis) |
 
 ## Côtés gauche / droit
 
@@ -45,14 +53,14 @@ selon cette règle ; hors 1..84, `keycode_transposition_for_position` retourne 0
 
 ## Ordre de résolution d'une note
 
-Appui sur une touche portant une note (`main.c:378-487` →
-`note_state_press`, `note_state.c:21-49`) :
+Appui sur une touche portant une note (`main.c:541-646` →
+`note_state_press` `main.c:633`, `note_state.c:21-49`) :
 
 1. `CLE_*` maintenu → pose l'armure sur la note pressée
-   (`keycode_armure_apply`, `main.c:395-412`) ; si la touche est naturelle et
+   (`keycode_armure_apply`, `main.c:558-575`) ; si la touche est naturelle et
    l'armure posée, `ALT` est sauté pour cet appui (`skip_alt`) ;
 2. `ALT_*` maintenu → bascule la surcouche
-   (`keycode_alteration_toggle`, `main.c:415-431`) ;
+   (`keycode_alteration_toggle`, `main.c:577-594`) ;
 3. `base + keycode_alteration_for_note(...)` : surcouche `ALT` si non nulle,
     sinon armure ; « dernier changement gagne » par horodatage
     (`keycode.c:226-255`) ;
@@ -106,27 +114,80 @@ jamais recalculée, même si un modificateur est pressé ou relâché entre-temp
   directions encore tenues d'une famille, la plus récente gagne (montée et
   descente d'un même axe et d'un même côté sont exclusives ; au relâchement de
   la gagnante, l'autre reprend si elle est tenue, sinon retour à 0).
-  `TEMP_ST` = ±1, `TEMP_OCT` = ±12, **additifs**, uniquement du côté de la
-  position (`keycode_momentary_delta`, `keycode.c:99-121`). En mode
-  maintenance : suivis mais `momentary_delta = 0`, donc sans effet
-  (`main.c:200-203, 358-371`).
+   `TEMP_ST` = ±1, `TEMP_OCT` = ±12, **additifs**, uniquement du côté de la
+   position (`keycode_momentary_delta`, `keycode.c:99-121`). En mode
+   maintenance : suivis mais `momentary_delta = 0`, donc sans effet
+   (`main.c:279-337`).
 - **`UNTRANSPOSE`** — remet à zéro `keycode_state_t` (`keycode_state_init`,
   `keycode.c:123`) : `global_semitones`, `left_octaves`, `right_octaves`,
   `alteration_state`/`alteration_change`, `armure_state`/`armure_change`,
-  `change_counter`. Ne touche pas aux modificateurs encore tenus (état hors
-  `keycode_state_t`, `main.c:36-39`), aux notes actives, au mode maintenance ni
-  aux combos : une transposition temporaire `T_TEMP_*` encore maintenue
-  continue de s'appliquer.
-- **`MAINT`** — appui uniquement (`main.c:507-512`) ; entrée refusée sans table
-  de commissioning valide (`MAINTENANCE_NO_TABLE`) ou auto-test en cours
-  (`BUSY`), sinon coupe notes et combos puis bascule (`main.c:159-176`).
-- **`GET_UID`** — à l'appui : `can_link_request_uid()`, trame CAN
-  `CAN_ID_UID_REQUEST`, résultat journalisé sur CDC (`main.c:495-504`,
-  `can_link.c:2917-2935`). Pas de SysEx.
-- **`NONE`** — aucun effet (`keycode.h:108`, `main.c:300-307`).
-- **Combos** — point de dispatch unique pour keycode physique ou de combo ;
-  une sortie note de combo est émise **littéralement** (sans armure, altération
-  ni transposition) : voir [combos.md](combos.md).
+   `change_counter`. Ne touche pas aux modificateurs encore tenus (état hors
+   `keycode_state_t`, `main.c:38-44`), aux notes actives, au mode maintenance,
+   aux combos ni à l'état de routage MIDI (ADR-0032, dans `midi_router_t`) :
+   une transposition temporaire `T_TEMP_*` encore maintenue continue de
+   s'appliquer.
+ - **`MAINT`** — appui uniquement (`main.c:659-665`) ; entrée refusée sans table
+   de commissioning valide (`MAINTENANCE_NO_TABLE`) ou auto-test en cours
+   (`BUSY`), sinon coupe notes et combos puis bascule (`main.c:230-243`).
+ - **`GET_UID`** — à l'appui : `can_link_request_uid()`, trame CAN
+   `CAN_ID_UID_REQUEST`, résultat journalisé sur CDC (`main.c:648-657`,
+   `can_link.c:2917-2935`). Pas de SysEx.
+ - **`NONE`** — aucun effet (`keycode.h:117`, `main.c:467-473`).
+ - **Combos** — point de dispatch unique pour keycode physique ou de combo ;
+   une sortie note de combo est émise **littéralement** (sans armure, altération
+   ni transposition) : voir [combos.md](combos.md).
+ - **Keycodes MIDI (ADR-0032, kinds 16..22)** — dispatch dans `main.c` :
+   `is_midi_keycode` (`main.c:394-396`) repère les kinds 16..22 ;
+   `dispatch_keycode` les traite **à l'appui seul**, y compris en sortie de
+   combo (position 0), et les écarte **en mode maintenance**
+   (`main.c:527-539`) ; `keycode_press` les ignore (`keycode.c:176-179`,
+   `default:`), donc `UNTRANSPOSE` ne les annule pas. `handle_midi_keycode`
+   (`main.c:414-456`) applique la bascule / le canal via `midi_router_set_*`
+   et journalise `[MIDI] sol=… usb_out=… din_out=… usb_in=… din_in=…
+   listen=… send=…` (`main.c:398-412`) si la valeur a effectivement changé.
+   - **État de routage en RAM** — `midi_router_t` (`midi_router.h:31-47`) :
+     `local_solenoids`, `usb_out`, `din_out`, `usb_in`, `din_in`,
+     `rx_channel` / `tx_channel` (0..15 = canal−1), plus l'arbitre par note
+     `local_count[49]`, `usb_in_active[49]`, `din_in_active[49]` indexés
+     `note − 36` (`MIDI_ROUTER_BASE_NOTE=36`, `MIDI_ROUTER_NOTE_COUNT=49`,
+     `midi_router.h:16-17`). Défauts au boot (`midi_router_init`,
+     `midi_router.c:33-50`) : solénoïdes ON, USB OUT ON, DIN OUT OFF,
+     USB IN ON, DIN IN ON, RX = TX = canal 1 ; **jamais persistés**.
+   - **Arbitre multi-sources** (`midi_router.c`) : callbacks `note_on` /
+     `note_off` vers CAN (`main.c:84-99`), émis uniquement sur les
+     transitions 0→≥1 et ≥1→0 sources actives sur la note
+     (`midi_router.c:16-31, 52-94, 148-201`) ; `CC 120`/`CC 123` purge la
+     source concernée (`midi_router.c:189-196`).
+   - **Purges anti-notes-collées** : `midi_router_purge_source` / `_rx` /
+     `_all` (`midi_router.c:96-135`) ; coupure d'une source ou changement de
+     `rx_channel` purge immédiatement (`midi_router.c:203-260`) ;
+     déconnexion USB → purge de USB IN (`midi.c:14-31`, `main.c:876-878`) ;
+     entrée / sortie maintenance → `purge_all` (`main.c:238, 254`) ; en
+     maintenance, USB/DIN IN sont drainés sans rien activer
+     (`main.c:900-905`, refus dans `midi_router.c:155`).
+   - **Mémorisation TX au Note On** — `note_state_set_tx` / `get_tx` /
+     `clear_tx` (`note_state.c:98-134`, champs `note_state.h:20-25`,
+     position 0 = sortie de combo `note_state.h:10-12`) : note, canal TX et
+     sorties effectivement utilisées (`tx_sent_usb`, `tx_sent_din`)
+     mémorisés au Note On (`main.c:113-131`) ; le Note Off réutilise
+     exactement ces valeurs (`main.c:136-164`). `local_contribute`
+     (`note_state.h:17-19`, `note_state.c:73-96`) mémorise si la position
+     contribue à la source LOCAL ; invalidé en masse à la coupure
+     `ONOFF_SOLENOID` (`main.c:425-429`).
+   - **Boucle principale** (`main.c:854-912`) : 1. scan matrice + commandes
+     solénoïdes CAN, 2. `can_link_set_note_activity` (union de toutes les
+     sources) + `can_link_poll`, 3. `midi_task()` + purge déconnexion, puis
+     réception USB/DIN bornée à `MIDI_RX_EVENTS_PER_LOOP` = 8 événements par
+     itération (`main.c:62, 879-905`), 4. tâches secondaires dont
+     `midi_din_task()`. `PIO0_IRQ_0` (CAN) reste à la priorité 0. Transports :
+     USB Device composite MIDI+CDC, émission best-effort non bloquante
+     (`midi.c:33-55`), réception bornée (`midi_usb_receive`,
+     `midi.c:65-86`) ; DIN sur UART1, 31 250 bauds 8N1, GPIO4 TX / GPIO5 RX,
+     RX ≤ 16 o et ≤ 8 événements par appel, TX anneau 256 o vidé
+     ≤ 32 o/appel, message de 3 o admis ou abandonné en entier
+     (`midi_din.c:9-12, 37-64, 100-118`). Parseurs purs (Running Status,
+     Note On vélocité 0 → Note Off, octets Real-Time tolérés, SysEx consommé
+     sans désynchronisation) : `midi_parse.[ch]`.
 
 ## ADR de référence
 
@@ -134,7 +195,9 @@ ADR d'origine, archivées le 2026-11-11 (section **Historique** de
 `docs/adr/INDEX.md`) : ADR-0011 (`UNTRANSPOSE`), ADR-0026 (`ALT_B`/`ALT_D`),
 ADR-0029 (armure `CLE_*`, `TEMP_*`, noms courts), ADR-0030 (`T_TEMP_*` par
 côté), ADR-0031 (combos). Références vivantes : ce fichier et `keycodes.md` (et
-`combos.md`). ADR encore actives liées : ADR-0008 (nommage des octaves),
+`combos.md`). ADR-0032 (MIDI bidirectionnel USB/DIN, arbitre multi-sources,
+routage et canaux — Accepted 2026-11-30) porte les keycodes MIDI kinds 16..22.
+ADR encore actives liées : ADR-0008 (nommage des octaves),
 ADR-0006/0012 (mode MAINTENANCE), ADR-0003 (lecture des UID, historique).
 
 ## Voir aussi
@@ -142,6 +205,7 @@ ADR-0006/0012 (mode MAINTENANCE), ADR-0003 (lecture des UID, historique).
 - [keycodes.md](keycodes.md) — comportement musical de chaque keycode.
 - [combos.md](combos.md) — combos de positions.
 - [Detail_architecture.md](../specs/Detail_architecture.md) — architecture, § keycodes et altérations.
-- Tests hôte : `tests/host/run_host_tests.ps1` — 546 vérifications keycode,
-  0 échec (2026-11-11) ; build Clavier et Moteur selon
+- Tests hôte : `tests/host/run_host_tests.ps1` — **2 045 vérifications, 0 échec
+  (2026-11-30)**, dont `test_midi_parse` 432, `test_midi_router` 137,
+  `test_midi_keycodes` 138 (ADR-0032) ; build Clavier et Moteur selon
   `tests/build_clavier_windows.md` et `tests/build_moteur_windows.md`.

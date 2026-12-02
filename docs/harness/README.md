@@ -27,7 +27,7 @@ renvoie-y (source unique).
 ## Où sont les sources uniques
 
 - **Invariants, rôles, workflow** : `AGENTS.md`.
-- **Procédure de chaîne** (doc-amont → codeur → validateur → doc-aval) :
+- **Procédure de chaîne** (codeur → validateur → doc-aval) :
   `.kilo/skill/chaine/SKILL.md`.
 - **Grille de validation** : `docs/harness/niveaux-validation.md`.
 - **Gabarit d'ADR** : `docs/harness/adr-template.md`.

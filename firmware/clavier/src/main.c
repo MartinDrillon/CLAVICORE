@@ -14,6 +14,8 @@
 #include "keymap.h"
 #include "matrix_scan.h"
 #include "midi.h"
+#include "midi_din.h"
+#include "midi_router.h"
 #include "note_state.h"
 #include "can_protocol.h"
 #include "usb_log.h"
@@ -42,6 +44,8 @@ typedef struct {
     uint8_t matrix_event_count;
     // ADR-0031 : état du moteur de combos de positions.
     combo_state_t combo;
+    // ADR-0032 : arbitre multi-sources des solénoïdes et routage MIDI (RAM).
+    midi_router_t router;
 } clavier_state_t;
 
 static void dispatch_keycode(clavier_state_t *state, uint8_t position,
@@ -52,6 +56,10 @@ static void dispatch_keycode(clavier_state_t *state, uint8_t position,
 // rester inférieure ou égale à cette borne locale, qui est la dernière barrière
 // du driver.
 #define MAINTENANCE_TIMEOUT_MS 20000u
+
+// ADR-0032 §5 : réception MIDI bornée par itération pour qu'un flot ou un
+// SysEx ne retarde jamais le scan matriciel ni le CAN.
+#define MIDI_RX_EVENTS_PER_LOOP 8u
 
 static void emit_diag_line(size_t (*formatter)(char *, size_t, bool), bool value) {
     char line[DIAG_LOG_LINE_MAX];
@@ -73,17 +81,106 @@ static void emit_mode(bool maintenance_enabled) {
     emit_diag_line(diag_format_mode_line, maintenance_enabled);
 }
 
+// ADR-0032 : les callbacks de l'arbitre émettent les commandes CAN. Ils sont
+// appelés uniquement sur transition d'état, donc jamais de doublon ON/OFF.
+static void router_solenoid_note_on(uint8_t note, void *context) {
+    (void)context;
+    (void)can_link_note_on(note, MIDI_NOTE_VELOCITY);
+}
+
+static void router_solenoid_note_off(uint8_t note, void *context) {
+    (void)context;
+    (void)can_link_note_off(note);
+}
+
+static const midi_router_callbacks_t k_router_callbacks = {
+    router_solenoid_note_on,
+    router_solenoid_note_off,
+    NULL,
+};
+
+// Priorité stricte (ADR-0032 §5) : d'abord l'arbitre solénoïde/CAN, puis les
+// sorties MIDI USB et DIN, toutes deux non bloquantes.
+static void local_note_on(clavier_state_t *state, uint8_t position, uint8_t note) {
+    uint8_t channel;
+    bool sent_usb = false;
+    bool sent_din = false;
+
+    if (state == NULL) {
+        return;
+    }
+
+    if (!note_state_local_contributes(&state->notes, position)) {
+        const bool contributes = midi_router_local_press(&state->router, note);
+        note_state_set_local_contribute(&state->notes, position, contributes);
+    }
+
+    channel = state->router.tx_channel;
+    if (state->router.usb_out) {
+        sent_usb = midi_usb_note_on(channel, note, MIDI_NOTE_VELOCITY);
+        if (!sent_usb) {
+            diag_out_printf_class(
+                DIAG_CLASS_ALWAYS,
+                "[KEY] pos=%u note=%u state=pressed usb_midi=unavailable\n",
+                position, note);
+        }
+    }
+    if (state->router.din_out) {
+        sent_din = midi_din_note_on(channel, note, MIDI_NOTE_VELOCITY);
+    }
+    note_state_set_tx(&state->notes, position, note, channel, sent_usb, sent_din);
+}
+
+// Le Note Off emprunte exactement la route/canal mémorisés au Note On, même si
+// usb_out/din_out/tx_channel ont changé depuis. Aucun retry bloquant.
+static void local_note_off(clavier_state_t *state, uint8_t position, uint8_t released_note) {
+    uint8_t tx_note = 0u;
+    uint8_t tx_channel = 0u;
+    bool sent_usb = false;
+    bool sent_din = false;
+    bool contributes;
+    bool had_tx;
+
+    if (state == NULL) {
+        return;
+    }
+
+    contributes = note_state_local_contributes(&state->notes, position);
+    had_tx = note_state_get_tx(&state->notes, position, &tx_note, &tx_channel,
+                               &sent_usb, &sent_din);
+
+    // Solénoïdes d'abord : le compteur de la source LOCAL ne doit être
+    // décrémenté que si cette position y contribuait réellement.
+    if (contributes) {
+        (void)midi_router_local_release(&state->router, released_note);
+    }
+    if (had_tx) {
+        if (sent_usb) {
+            (void)midi_usb_note_off(tx_channel, tx_note);
+        }
+        if (sent_din) {
+            (void)midi_din_note_off(tx_channel, tx_note);
+        }
+    }
+
+    note_state_clear_tx(&state->notes, position);
+    note_state_set_local_contribute(&state->notes, position, false);
+}
+
 static void silence_play_notes(clavier_state_t *state) {
     if (state == NULL) {
         return;
     }
 
     for (uint8_t position = 1u; position <= KEYMAP_POSITION_COUNT; ++position) {
+        uint8_t released_note = 0u;
+
         if (!state->notes.active[position]) {
             continue;
         }
-        (void)can_link_note_off(state->notes.midi_note[position]);
-        (void)midi_note_off(state->notes.midi_note[position]);
+        if (note_state_release(&state->notes, position, &released_note)) {
+            local_note_off(state, position, released_note);
+        }
     }
     note_state_init(&state->notes);
 }
@@ -137,6 +234,8 @@ static void enter_maintenance(clavier_state_t *state) {
     release_combo_output(state);
     combo_reset(&state->combo);
     silence_play_notes(state);
+    // ADR-0032 : couper proprement les trois sources de l'arbitre solénoïde.
+    midi_router_purge_all(&state->router);
     stop_maintenance_push(state, false, false);
     reset_maintenance_state(state);
     state->maintenance_mode = true;
@@ -151,6 +250,8 @@ static void leave_maintenance(clavier_state_t *state) {
     release_combo_output(state);
     combo_reset(&state->combo);
     silence_play_notes(state);
+    // ADR-0032 : rien ne doit rester tenu à la sortie du mode maintenance.
+    midi_router_purge_all(&state->router);
     reset_maintenance_state(state);
     state->maintenance_mode = false;
     emit_mode(false);
@@ -288,6 +389,72 @@ static bool keycode_modifier_family(keycode_kind_t kind, uint8_t *family) {
     }
 }
 
+// ADR-0032 : commandes de routage/canal MIDI. Actives à l'appui seulement,
+// ignorées en mode MAINTENANCE (le dispatch les écarte avant cet appel).
+static bool is_midi_keycode(keycode_kind_t kind) {
+    return kind >= KEYCODE_ONOFF_SOLENOID && kind <= KEYCODE_MIDI_SEND;
+}
+
+static void log_midi_route_state(const clavier_state_t *state) {
+    if (state == NULL) {
+        return;
+    }
+    diag_out_printf_class(
+        DIAG_CLASS_ALWAYS,
+        "[MIDI] sol=%d usb_out=%d din_out=%d usb_in=%d din_in=%d listen=%u send=%u\n",
+        state->router.local_solenoids ? 1 : 0,
+        state->router.usb_out ? 1 : 0,
+        state->router.din_out ? 1 : 0,
+        state->router.usb_in ? 1 : 0,
+        state->router.din_in ? 1 : 0,
+        (unsigned)(state->router.rx_channel + 1u),
+        (unsigned)(state->router.tx_channel + 1u));
+}
+
+static void handle_midi_keycode(clavier_state_t *state, keycode_t keycode) {
+    bool changed = false;
+
+    if (state == NULL) {
+        return;
+    }
+
+    switch (keycode.kind) {
+        case KEYCODE_ONOFF_SOLENOID:
+            changed = midi_router_set_local_solenoids(&state->router,
+                                                      !state->router.local_solenoids);
+            if (changed && !state->router.local_solenoids) {
+                // Invalide les contributions mémorisées : un relâchement
+                // ultérieur ne décrémentera pas le compteur d'une autre touche.
+                note_state_clear_local_contribute_all(&state->notes);
+            }
+            break;
+        case KEYCODE_ONOFF_USB_OUT:
+            changed = midi_router_set_usb_out(&state->router, !state->router.usb_out);
+            break;
+        case KEYCODE_ONOFF_DIN_OUT:
+            changed = midi_router_set_din_out(&state->router, !state->router.din_out);
+            break;
+        case KEYCODE_ONOFF_USB_IN_SOLENOID:
+            changed = midi_router_set_usb_in(&state->router, !state->router.usb_in);
+            break;
+        case KEYCODE_ONOFF_DIN_IN_SOLENOID:
+            changed = midi_router_set_din_in(&state->router, !state->router.din_in);
+            break;
+        case KEYCODE_MIDI_LISTEN:
+            changed = midi_router_set_rx_channel(&state->router, keycode.value);
+            break;
+        case KEYCODE_MIDI_SEND:
+            changed = midi_router_set_tx_channel(&state->router, keycode.value);
+            break;
+        default:
+            break;
+    }
+
+    if (changed) {
+        log_midi_route_state(state);
+    }
+}
+
 // ADR-0031 : point de dispatch unique d'un keycode (événement physique ou
 // action de combo). `position == 0` identifie une sortie de combo, sans
 // position physique.
@@ -311,24 +478,11 @@ static void dispatch_keycode(clavier_state_t *state, uint8_t position,
     // maintenance comme une note physique, mais sans note_state (position 0).
     if (position == 0u && keycode.kind == KEYCODE_NOTE) {
         if (!state->maintenance_mode) {
+            state->last_note_event_ms = to_ms_since_boot(get_absolute_time());
             if (pressed) {
-                state->last_note_event_ms = to_ms_since_boot(get_absolute_time());
-                (void)can_link_note_on(keycode.value, MIDI_NOTE_VELOCITY);
-                if (!midi_note_on(keycode.value, MIDI_NOTE_VELOCITY)) {
-                    diag_out_printf_class(
-                        DIAG_CLASS_ALWAYS,
-                        "[KEY] pos=0 note=%u state=pressed usb_midi=unavailable\n",
-                        keycode.value);
-                }
+                local_note_on(state, 0u, keycode.value);
             } else {
-                state->last_note_event_ms = to_ms_since_boot(get_absolute_time());
-                (void)can_link_note_off(keycode.value);
-                if (!midi_note_off(keycode.value)) {
-                    diag_out_printf_class(
-                        DIAG_CLASS_ALWAYS,
-                        "[KEY] pos=0 note=%u state=released usb_midi=unavailable\n",
-                        keycode.value);
-                }
+                local_note_off(state, 0u, keycode.value);
             }
             return;
         }
@@ -372,6 +526,15 @@ static void dispatch_keycode(clavier_state_t *state, uint8_t position,
 
     if (state->maintenance_mode) {
         handle_maintenance_transition(state, position, pressed, keycode);
+        return;
+    }
+
+    // ADR-0032 : bascules et canaux MIDI, actifs à l'appui seulement (y
+    // compris en sortie de combo, position 0).
+    if (is_midi_keycode(keycode.kind)) {
+        if (pressed) {
+            handle_midi_keycode(state, keycode);
+        }
         return;
     }
 
@@ -474,20 +637,10 @@ static void dispatch_keycode(clavier_state_t *state, uint8_t position,
                 return;
             }
             state->last_note_event_ms = to_ms_since_boot(get_absolute_time());
-            (void)can_link_note_on(midi_note, MIDI_NOTE_VELOCITY);
-            if (!midi_note_on(midi_note, MIDI_NOTE_VELOCITY)) {
-                diag_out_printf_class(DIAG_CLASS_ALWAYS,
-                                      "[KEY] pos=%u note=%u state=pressed usb_midi=unavailable\n",
-                                      position, midi_note);
-            }
+            local_note_on(state, position, midi_note);
         } else if (note_state_release(&state->notes, position, &midi_note)) {
             state->last_note_event_ms = to_ms_since_boot(get_absolute_time());
-            (void)can_link_note_off(midi_note);
-            if (!midi_note_off(midi_note)) {
-                diag_out_printf_class(DIAG_CLASS_ALWAYS,
-                                      "[KEY] pos=%u note=%u state=released usb_midi=unavailable\n",
-                                      position, midi_note);
-            }
+            local_note_off(state, position, midi_note);
         }
         return;
     }
@@ -691,7 +844,9 @@ int main(void) {
     keycode_state_init(&state.keycode);
     note_state_init(&state.notes);
     combo_init(&state.combo, keymap_combo_at(0u), keymap_combo_count());
+    midi_router_init(&state.router, &k_router_callbacks);
     validate_combo_table();
+    midi_din_init();
     midi_init();
     can_link_init();
     bringup_console_init();
@@ -699,22 +854,60 @@ int main(void) {
     while (true) {
         const uint32_t now_ms = to_ms_since_boot(get_absolute_time());
 
+        // 1. Scan matriciel et commandes solénoïdes CAN en premier.
         if (state.maintenance_mode && state.maintenance_active && !state.maintenance_timed_out &&
             (uint32_t)(now_ms - state.maintenance_started_ms) >= MAINTENANCE_TIMEOUT_MS) {
             (void)can_link_maintenance_push_stop(state.maintenance_midi_note, true);
             state.maintenance_timed_out = true;
             state.last_note_event_ms = now_ms;
         }
-        // CAN et diagnostic texte avant le service USB/MIDI.
-        can_link_set_note_activity(
-            note_state_any_active(&state.notes) || state.combo.output_note_active,
-            state.last_note_event_ms);
-        can_link_poll();
-        bringup_console_poll();
-        midi_task();
-        usb_log_task();
         matrix_scan_poll(handle_matrix_transition, &state);
         process_event_queue(&state, now_ms);
+
+        // 2. Activité CAN (union de toutes les sources) puis service CAN.
+        can_link_set_note_activity(
+            note_state_any_active(&state.notes) || state.combo.output_note_active ||
+                midi_router_any_active(&state.router) || state.maintenance_active,
+            state.last_note_event_ms);
+        can_link_poll();
+
+        // 3. USB (service + déconnexion) puis réception MIDI IN bornée.
+        midi_task();
+        if (midi_usb_take_disconnect()) {
+            midi_router_purge_source(&state.router, MIDI_ROUTE_SOURCE_USB_IN);
+        }
+        if (!state.maintenance_mode) {
+            midi_event_t usb_events[MIDI_RX_EVENTS_PER_LOOP];
+            midi_event_t din_events[MIDI_RX_EVENTS_PER_LOOP];
+            uint8_t count;
+            uint8_t index;
+
+            count = midi_usb_receive(usb_events, (uint8_t)MIDI_RX_EVENTS_PER_LOOP);
+            for (index = 0u; index < count; ++index) {
+                if (midi_router_handle_event(&state.router, MIDI_ROUTE_SOURCE_USB_IN,
+                                             &usb_events[index], false)) {
+                    state.last_note_event_ms = now_ms;
+                }
+            }
+
+            count = midi_din_receive(din_events, (uint8_t)MIDI_RX_EVENTS_PER_LOOP);
+            for (index = 0u; index < count; ++index) {
+                if (midi_router_handle_event(&state.router, MIDI_ROUTE_SOURCE_DIN_IN,
+                                             &din_events[index], false)) {
+                    state.last_note_event_ms = now_ms;
+                }
+            }
+        } else {
+            // En maintenance, drainer sans rien activer.
+            midi_event_t discarded[MIDI_RX_EVENTS_PER_LOOP];
+            (void)midi_usb_receive(discarded, (uint8_t)MIDI_RX_EVENTS_PER_LOOP);
+            (void)midi_din_receive(discarded, (uint8_t)MIDI_RX_EVENTS_PER_LOOP);
+        }
+
+        // 4. Tâches secondaires non temps réel.
+        bringup_console_poll();
+        usb_log_task();
+        midi_din_task();
         sleep_us(215);
     }
 }

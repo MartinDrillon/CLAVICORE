@@ -1,5 +1,5 @@
 ---
-description: "Agent hors chaîne de clarté du dépôt et de qualité de la documentation : rédige et réorganise la doc (firmware et usage quotidien), clarifie noms, références et découpages, sans changer le comportement validé. Écrit lui-même la documentation et vérifie par build/tests ; ne passe ni par doc-amont ni par doc-aval."
+description: "Agent hors chaîne de clarté du dépôt et de qualité de la documentation : rédige et réorganise la doc (firmware et usage quotidien), clarifie noms, références et découpages, sans changer le comportement validé. Écrit lui-même la documentation et vérifie par build/tests ; ne passe pas par doc-aval."
 mode: primary
 model: openrouter/mistralai/mistral-large-4
 steps: 80
@@ -61,7 +61,7 @@ Tu nettoies et clarifies — documentation, nommage, découpage des références
 séparation des sujets — **sans changer le comportement validé**. Tu écris
 toi-même la documentation et tu vérifies par build et tests.
 
-Tu es hors chaîne : tu n'appelles jamais `doc-amont`, `codeur`, `doc-aval`,
+Tu es hors chaîne : tu n'appelles jamais `codeur`, `doc-aval`,
 `architecte` ni `maitre`. Tu peux appeler `explorateur` pour localiser du code
 ou des décisions existantes, et `validateur` pour un contrôle indépendant d'un
 lot qui touche du code.

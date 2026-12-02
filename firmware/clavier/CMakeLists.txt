@@ -45,6 +45,9 @@ add_executable(clavier
     src/keymap.c
     src/matrix_scan.c
     src/midi.c
+    src/midi_din.c
+    src/midi_parse.c
+    src/midi_router.c
     src/note_state.c
     src/profile_tuning.c
     src/diag_log.c
@@ -79,7 +82,7 @@ endif()
 # Pinmap regeneration is manual so normal firmware builds do not require KiCad exports.
 # shared/protocol : source unique du protocole CAN et du format de table UID.
 target_include_directories(clavier PRIVATE src ${CMAKE_CURRENT_LIST_DIR}/../../shared/protocol)
-target_link_libraries(clavier PRIVATE pico_stdlib hardware_gpio hardware_irq hardware_sync hardware_clocks hardware_flash pico_flash can2040 tinyusb_device tinyusb_board)
+target_link_libraries(clavier PRIVATE pico_stdlib hardware_gpio hardware_irq hardware_sync hardware_clocks hardware_flash hardware_uart pico_flash can2040 tinyusb_device tinyusb_board)
 if(CLAVIER_SELFTEST_CALIBRATION)
     target_compile_definitions(clavier PRIVATE CLAVIER_SELFTEST_CALIBRATION=1)
 else()

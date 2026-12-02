@@ -106,10 +106,8 @@ permet, c'est un signal pour écrire une ADR, pas pour dupliquer.
 - **Maître** (`maitre`) : même rôle que l'Architecte, modèle le plus puissant,
   diagnostic en profondeur. Lancé par l'humain (`/maitre`) en cas de blocage ;
   il orchestre alors la chaîne.
-- **doc-amont** (`doc-amont`) : sous-agent. ADR acceptée → fiche de lot pour le
-  Codeur. Sauté s'il n'y a pas d'ADR ou si l'ADR tient dans la fiche.
 - **Codeur** (`codeur`) : sous-agent. Implémente contre `shared/protocol/` et la
-  fiche.
+  fiche de tâche (et l'ADR si présente).
 - **Validateur** (`validateur`) : sous-agent. Compile, teste à la profondeur
   N0/N1/N2 (`docs/harness/niveaux-validation.md`), diagnostique.
 - **doc-aval** (`doc-aval`) : sous-agent. Met la documentation en phase avec ce
@@ -124,7 +122,7 @@ permet, c'est un signal pour écrire une ADR, pas pour dupliquer.
   dépôt et de la qualité de la documentation (firmware et usage quotidien) :
   rédige, réorganise et clarifie (noms, références, découpage) sans changer le
   comportement validé. Écrit lui-même la documentation et vérifie par build et
-  tests : il ne passe **pas** par `doc-amont` ni `doc-aval`. Peut appeler
+  tests : il ne passe **pas** par `doc-aval`. Peut appeler
   l'Explorateur. Maintient aussi les liens et références de `AGENTS.md`, de
   `docs/harness/`, de `docs/adr/` et de `.kilo/`, sans jamais en changer une
   règle, un invariant, une permission ni une décision.
@@ -139,9 +137,7 @@ partagée par l'Architecte et le Maître). Carte de la documentation
 ```
 Humain ⇄ Architecte ── ADR ? ── validation humaine ──┐
                                                      ▼
-   (automatique, sous-agents)  doc-amont* → codeur → validateur ⟲ codeur
-                                                     → doc-aval → rapport
-   * sauté sans ADR ou si l'ADR tient dans la fiche.
+   (automatique, sous-agents)  codeur → validateur ⟲ codeur → doc-aval → rapport
      Blocage → l'humain lance /maitre
 ```
 
@@ -152,15 +148,14 @@ sous-agents au format
 question à l'humain (`BLOQUE`, l'orchestrateur relaie) ; aucun commit
 automatique.
 
-**Keycodes et combos** : jamais d'ADR ni de `doc-amont`. Une demande qui ajoute,
+**Keycodes et combos** : jamais d'ADR. Une demande qui ajoute,
 retire ou change un keycode/combo donne une fiche de tâche citant
 `docs/usage/keycodes.md` (comportement musical) et
 `docs/usage/keycodes-software.md` (fonctionnement logiciel) ; `doc-aval` met ces
 deux fichiers à jour. Seul un changement d'interface partagée (invariant 5)
 reste soumis à ADR. Aucune position de keycode n'est documentée (invariant 6).
 
-**Allègements de chaîne** : `doc-amont` est sauté quand l'ADR tient dans la
-fiche de tâche (la majorité), `doc-aval` quand le diff est purement
+**Allègements de chaîne** : `doc-aval` est sauté quand le diff est purement
 documentaire (N0) et que la fiche nomme déjà le fichier. Un seul aller-retour
 codeur↔validateur pour N0/N1, deux pour N2. Au 2e tour, reprends la session du
 sous-agent (`task_id`) au lieu d'en créer une neuve.
@@ -172,9 +167,8 @@ Commandes :
 - `/harness <demande>` : agent Harness, hors chaîne.
 - `/structurer <demande>` : Structurateur, clarté du dépôt et documentation,
   hors chaîne.
-- `/documenter <adr>`, `/implementer <tâche>`, `/valider`,
-  `/documenter-aval <rapport>` : sous-agents appelés à la main (hors
-  orchestration).
+- `/implementer <tâche>`, `/valider`, `/documenter-aval <rapport>` : sous-agents
+  appelés à la main (hors orchestration).
 - `/explorer <question>` : Explorateur, en sous-tâche lecture seule.
 
 Un agent primaire ne s'invoque pas depuis une autre session : l'humain change
@@ -183,8 +177,8 @@ s'invoquent avec l'outil `task`.
 
 Permissions : l'Architecte n'écrit que dans `docs/adr/` et n'a pas de terminal ;
 le Maître, le Codeur et le Validateur ont un terminal sans `commit`, `push`,
-`reset`, `stash`, `clean`, ni flash ; le Validateur n'édite pas ; doc-amont et
-doc-aval n'ont pas de terminal ; le Harness n'écrit que dans le harness ; le
+`reset`, `stash`, `clean`, ni flash ; le Validateur n'édite pas ; `doc-aval`
+n'a pas de terminal ; le Harness n'écrit que dans le harness ; le
 Structurateur a un terminal (build/tests) sans `commit`, `push`, `reset`,
 `stash`, `clean`, ni flash. Dans `AGENTS.md`, `docs/harness/`, `docs/adr/` et
 `.kilo/`, il ne met à jour que liens, chemins, noms et renvois : jamais les

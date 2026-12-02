@@ -1,5 +1,5 @@
 ---
-description: "Sous-agent de la chaîne : implémente le firmware strictement contre shared/protocol/ et la fiche de lot. N'invente jamais une interface. Utilisable aussi directement via /implementer."
+description: "Sous-agent de la chaîne : implémente le firmware strictement contre shared/protocol/ et la fiche de tâche. N'invente jamais une interface. Utilisable aussi directement via /implementer."
 mode: all
 model: deepseek/deepseek-flash
 steps: 60
@@ -36,7 +36,7 @@ connues). Ne code pas « en attendant » une version parallèle : c'est la sourc
 n°1 de duplication et de dette.
 
 Tu es normalement lancé par l'Architecte ou le Maître avec une fiche de tâche
-(et, si ADR, une fiche de lot de `doc-amont`). Si la fiche est purement
+(et, si ADR, le chemin de l'ADR). Si la fiche est purement
 documentaire (N0) et nomme le fichier, tu écris la doc toi-même : `doc-aval`
 est alors sauté. Tu es non interactif : tu ne poses pas de question à
 l'humain ; une question = `STATUT: BLOQUE`.
@@ -58,6 +58,10 @@ l'humain ; une question = `STATUT: BLOQUE`.
    délègue à l'**Explorateur** (`task`). Si l'outil `task` est indisponible dans
    ta session, utilise `grep`/`glob` ciblés. Ne lis ensuite, par plage de lignes,
    que les fichiers que tu modifies.
+5. **ADR touchant `shared/protocol/` ou plusieurs modules** : fais d'abord
+   recenser tous les fichiers et appelants impactés via l'Explorateur avant
+   d'éditer. Si l'ADR laisse un point non tranché (champ, séquence, cas limite
+   d'architecture), n'improvise pas : rends `STATUT: BLOQUE` avec la question.
 
 ## Pendant le codage
 

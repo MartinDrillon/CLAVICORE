@@ -351,6 +351,22 @@ bool keycode_alteration_toggle(keycode_state_t *state, uint8_t direction,
     return true;
 }
 
+// ADR-0032 : noms des canaux MIDI 1..16. Chaînes statiques : aucun tampon
+// local, donc aucun débordement possible.
+static const char *const k_midi_listen_names[16] = {
+    "MIDI_LISTEN_1",  "MIDI_LISTEN_2",  "MIDI_LISTEN_3",  "MIDI_LISTEN_4",
+    "MIDI_LISTEN_5",  "MIDI_LISTEN_6",  "MIDI_LISTEN_7",  "MIDI_LISTEN_8",
+    "MIDI_LISTEN_9",  "MIDI_LISTEN_10", "MIDI_LISTEN_11", "MIDI_LISTEN_12",
+    "MIDI_LISTEN_13", "MIDI_LISTEN_14", "MIDI_LISTEN_15", "MIDI_LISTEN_16",
+};
+
+static const char *const k_midi_send_names[16] = {
+    "MIDI_SEND_1",  "MIDI_SEND_2",  "MIDI_SEND_3",  "MIDI_SEND_4",
+    "MIDI_SEND_5",  "MIDI_SEND_6",  "MIDI_SEND_7",  "MIDI_SEND_8",
+    "MIDI_SEND_9",  "MIDI_SEND_10", "MIDI_SEND_11", "MIDI_SEND_12",
+    "MIDI_SEND_13", "MIDI_SEND_14", "MIDI_SEND_15", "MIDI_SEND_16",
+};
+
 const char *keycode_name(keycode_t keycode) {
     switch (keycode.kind) {
         case KEYCODE_NONE:
@@ -422,6 +438,22 @@ const char *keycode_name(keycode_t keycode) {
                 default:
                     return "T_TEMP_OCT_invalid";
             }
+        case KEYCODE_ONOFF_SOLENOID:
+            return "ONOFF_SOLENOID";
+        case KEYCODE_ONOFF_USB_OUT:
+            return "ONOFF_USB_OUT";
+        case KEYCODE_ONOFF_DIN_OUT:
+            return "ONOFF_DIN_OUT";
+        case KEYCODE_ONOFF_USB_IN_SOLENOID:
+            return "ONOFF_USB_IN_SOLENOID";
+        case KEYCODE_ONOFF_DIN_IN_SOLENOID:
+            return "ONOFF_DIN_IN_SOLENOID";
+        case KEYCODE_MIDI_LISTEN:
+            return (keycode.value < 16u) ? k_midi_listen_names[keycode.value]
+                                         : "MIDI_LISTEN_invalid";
+        case KEYCODE_MIDI_SEND:
+            return (keycode.value < 16u) ? k_midi_send_names[keycode.value]
+                                         : "MIDI_SEND_invalid";
         case KEYCODE_GET_UID:
             return "GET_UID";
         case KEYCODE_MAINTENANCE_TOGGLE:

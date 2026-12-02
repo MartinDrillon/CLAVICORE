@@ -1,6 +1,6 @@
 ---
 name: chaine
-description: Procédure d'orchestration de la chaîne automatique doc-amont → codeur → validateur → doc-aval par sous-agents. À charger par l'Architecte ou le Maître dès qu'une décision (ADR acceptée ou fiche de tâche) doit être réalisée.
+description: Procédure d'orchestration de la chaîne automatique codeur → validateur → doc-aval par sous-agents. À charger par l'Architecte ou le Maître dès qu'une décision (ADR acceptée ou fiche de tâche) doit être réalisée.
 ---
 
 # Chaîne automatique de réalisation
@@ -12,14 +12,15 @@ ils ne peuvent **pas** poser de question à l'humain.
 ## 1. Quand lancer la chaîne
 
 - **Avec ADR** : l'humain a passé l'ADR en `Accepted` (ou dit explicitement
-  « go » sur l'ADR). Étapes : doc-amont* → codeur → validateur → doc-aval.
-  * `doc-amont` seulement si l'ADR est large ou touche `shared/protocol` ou
-  plusieurs modules ; sinon l'orchestrateur écrit lui-même la fiche de lot.
+  « go » sur l'ADR). Étapes : codeur → validateur → doc-aval.
+  Si l'ADR est large ou touche `shared/protocol/` ou plusieurs modules,
+  l'orchestrateur inclut directement la liste des fichiers et appelants
+  impactés dans la fiche de tâche (via `explorateur`).
 - **Sans ADR** (constante, log, retouche de comportement, correction, ajout ou
   modification de keycode/combo) : une **fiche de tâche** suffit. Étapes :
-  codeur → validateur → doc-aval*. `doc-amont` est sauté. * `doc-aval` est
-  sauté si le diff est purement documentaire (N0) et que la fiche nomme déjà le
-  fichier : le Codeur écrit la doc.
+  codeur → validateur → doc-aval*. * `doc-aval` est sauté si le diff est
+  purement documentaire (N0) et que la fiche nomme déjà le fichier : le Codeur
+  écrit la doc.
 - Avant tout lancement : l'humain a validé (ADR acceptée ou « go » sur la
   fiche). Une dérogation à un invariant de `AGENTS.md` exige une validation
   humaine explicite, sans exception.
@@ -30,10 +31,10 @@ Dans le prompt du premier sous-agent, pas dans un fichier :
 
 ```
 OBJECTIF   : <1-2 phrases, comportement attendu pour l'humain>
-PÉRIMÈTRE  : <fichiers / module ; clavier | moteur | shared>
+PÉRIMÈTRE  : <fichiers / module ; clavier | moteur | shared ; appelants impactés si ADR large ou multi-modules>
 ADR        : <chemin ou « aucune »>
-RÉFÉRENCE  : <ADR, fiche d'impact, `docs/usage/keycodes.md` +
-              `docs/usage/keycodes-software.md` ; « aucune »>
+RÉFÉRENCE  : <ADR, `docs/usage/keycodes.md` + `docs/usage/keycodes-software.md`,
+              ou « aucune »>
 NIVEAU MIN : N0 | N1 | N2   (grille : docs/harness/niveaux-validation.md)
 HORS PÉRIMÈTRE : <ce qu'on ne touche pas>
 TEST HUMAIN ATTENDU : <le plus petit test banc utile, ou « aucun »>
@@ -45,23 +46,21 @@ Chaque sous-agent est lancé avec un prompt **autosuffisant** (fiche + chemins �
 lire + rapport du précédent), sans recopier l'historique. Au premier appel son
 contexte est vierge ; au 2e tour, reprends la session existante (`task_id`).
 
-1. `doc-amont` (si ADR **et** nécessaire) : produit la fiche de lot pour le
-   Codeur.
-2. `codeur` : implémente, rend la liste des fichiers modifiés ;
+1. `codeur` : implémente, rend la liste des fichiers modifiés ;
    l'orchestrateur conserve le `task_id` rendu par l'outil.
-3. `validateur` : applique le niveau (plancher de la fiche, relevé par la
+2. `validateur` : applique le niveau (plancher de la fiche, relevé par la
    grille), rend OK ou ÉCHEC.
-4. Si ÉCHEC de code : **reprends la session du Codeur** (`task_id`) avec le
+3. Si ÉCHEC de code : **reprends la session du Codeur** (`task_id`) avec le
    rapport, puis **reprends la session du Validateur** au lieu d'en créer une
    neuve. **Un aller-retour pour N0/N1, deux pour N2 au plus.**
-5. Si OK : `doc-aval` (sauf diff purement documentaire N0, déjà écrit par le
+4. Si OK : `doc-aval` (sauf diff purement documentaire N0, déjà écrit par le
    Codeur) avec le rapport du validateur.
 
 ## 4. Format de retour des sous-agents (obligatoire, 30 lignes max)
 
-Première ligne : `STATUT: OK | ECHEC | BLOQUE`. Taille : 30 lignes au plus (40
-pour la fiche de lot de `doc-amont`). Puis : résultat, fichiers
-concernés, détails dans un fichier si besoin (pas dans la réponse).
+Première ligne : `STATUT: OK | ECHEC | BLOQUE`. Taille : 30 lignes au plus.
+Puis : résultat, fichiers concernés, détails dans un fichier si besoin (pas
+dans la réponse).
 `BLOQUE` = question que le sous-agent ne peut pas trancher (interface
 manquante, décision d'architecture, doute de sécurité, information
 indisponible) ; le sous-agent écrit la question en une phrase.

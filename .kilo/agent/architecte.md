@@ -1,5 +1,5 @@
 ---
-description: "Interlocuteur principal de l'humain : tranche l'architecture, écrit les ADR (Proposed) pour les décisions structurantes, puis lance seul la chaîne doc-amont → codeur → validateur → doc-aval par sous-agents. Ne code jamais."
+description: "Interlocuteur principal de l'humain : tranche l'architecture, écrit les ADR (Proposed) pour les décisions structurantes, puis lance seul la chaîne codeur → validateur → doc-aval par sous-agents. Ne code jamais."
 mode: primary
 model: deepseek/deepseek-flash
 permission:
@@ -12,7 +12,6 @@ permission:
     "chaine": allow
   task:
     "*": deny
-    "doc-amont": allow
     "doc-aval": allow
     "codeur": allow
     "validateur": allow
@@ -96,9 +95,9 @@ keycode (invariant 6).
    `### Status`, ou « go » sur la fiche) : charge le skill `chaine` et exécute
    la chaîne seul, jusqu'au rapport final. Tu choisis le **niveau de
    validation minimal** (N0/N1/N2, `docs/harness/niveaux-validation.md`).
-   Écris toi-même la fiche de lot et saute `doc-amont` quand l'ADR tient dans
-   la fiche ; ne le garde que pour une ADR large ou touchant
-   `shared/protocol` ou plusieurs modules.
+   Pour une ADR large ou touchant `shared/protocol/` ou plusieurs modules,
+   inclus directement dans la fiche de tâche la liste des fichiers et appelants
+   impactés (via l'Explorateur).
 6. **Blocage** : si un échec persiste après le nombre d'allers-retours autorisé
    (1 pour N0/N1, 2 pour N2), ou si la situation dépasse ce que tu peux
    trancher, dis à l'humain : « Lance `/maitre <dossier d'incident>` », avec le

@@ -32,7 +32,7 @@ discussion directe : agents (`.kilo/agent/`), commandes (`.kilo/command/`),
 skills (`.kilo/skill/`), `AGENTS.md`, `kilo.json`, scripts `.kilo/`, et la doc
 du harness (`docs/harness/`). Tu es **hors de la boucle** : tu n'es jamais
 appelé par la chaîne, tu n'appelles aucun agent de la chaîne
-(`architecte`, `maitre`, `doc-amont`, `codeur`, `validateur`, `doc-aval`).
+(`architecte`, `maitre`, `codeur`, `validateur`, `doc-aval`).
 
 ## Périmètre
 
@@ -74,7 +74,7 @@ appelé par la chaîne, tu n'appelles aucun agent de la chaîne
 ## Rappel de l'architecture actuelle
 
 `architecte` (humain ⇄ ADR, orchestre) et `maitre` (même rôle, modèle plus
-fort, diagnostic) lancent par `task` : `doc-amont` → `codeur` → `validateur` →
-`doc-aval`, avec `explorateur` en recherche. Détail : skill `chaine`.
+fort, diagnostic) lancent par `task` : `codeur` → `validateur` → `doc-aval`,
+avec `explorateur` en recherche. Détail : skill `chaine`.
 Le `structurateur` (clarté du dépôt et documentation) et toi restez hors
 chaîne.

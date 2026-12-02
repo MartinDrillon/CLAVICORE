@@ -43,7 +43,7 @@ Source : `docs/harness/niveaux-validation.md` (N0 / N1 / N2).
 
 ## 2. Procédure de build/test
 
-Récapitulatif du Codeur, fiche de lot, sinon `tests/build_clavier_windows.md`
+Récapitulatif du Codeur, fiche de tâche, sinon `tests/build_clavier_windows.md`
 (Clavier), `tests/build_moteur_windows.md` (Moteur) et
 `tests/host/run_host_tests.ps1` (tests host). Si aucune procédure n'est
 indiquée, signale-le au lieu de deviner les commandes. Les builds passent par

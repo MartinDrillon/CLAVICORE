@@ -1,7 +1,7 @@
 ---
 description: "Sous-agent de la chaîne, APRÈS les tests : met la documentation en phase avec ce qui a été réellement implémenté et validé (Detail_architecture.md, procédures de build/test, index des ADR). Documente le réel, pas le prévu."
 mode: all
-model: deepseek/deepseek-flash
+model: openrouter/mistralai/mistral-large-4-0
 steps: 20
 permission:
   bash: deny
