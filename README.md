@@ -57,32 +57,29 @@ Les solénoïdes sont les éléments centraux du montage. Ils doivent être réa
 
 Le mandrin est imprimé en 3D avec une résine industrielle résistante à de hautes températures. Sa section est ovoïde pour permettre le mouvement de l’aimant (qui n’est pas parfaitement vertical, la touche s’enfonçant avec un angle) tout en minimisant l’écart avec les spires. La paroi intérieure ne fait que 0,8mm d’épaisseur. Ce prototype tire environ 3,1 ampères pour 12 couches et un fil de 0,35mm. 
 
-La force max estimée est de 3N, soit environ le double de ce qui est nécessaire au pincement d’une corde. Cette marge permet de garantir la réactivité du système et de compenser la perte de puissance causée par l’échauffement. La force exacte appliquée est controllé en PWM (par exemple 100% pour le pincement, puis très limité pour le maintien de la corde). Ces éléments sont en cours de calibration.
+La force max estimée est de 3N, soit environ le double de ce qui est nécessaire au pincement d’une corde. Cette marge permet de garantir la réactivité du système et de compenser la perte de puissance causée par l’échauffement. La force exacte appliquée est controllé en PWM, configurable en direct par ligne de commande. Actuellement, 100% PMW pendant 8ms, puis 70% PWM pendant 12ms   
+
+
+ (par exemple 100% pour le pincement, puis très limité pour le maintien de la corde). Ces éléments sont en cours de calibration.
 
 ![Évaluation de la force](Images/Graph_bobine.png)
 
 
 ## L’état d’avancement 
 
-Les cartes sont fonctionnelles. Les derniers ajustements firmware et de calibration des solénoïdes sont en cours avant l’assemblage de l’ensemble de l’instrument. Les résultats obtenus sur les premières touches assemblées sont très satisfaisants. 
+Le système est assemblée dans l’instument et est fonctionnel. Une présentation plus détaillée est à venir. 
 
 - [X] Génération d’un script Magpylib pour réaliser un premier dimensionnement des solénoïdes 
 - [X] Modélisation 3D de l’instrument
 - [X] Conception et impression 3D du corps de la bobine intégré sous les touches
-- [X] Premier test concluant avec un fil de 0,4 mm - 2 ampères - 24 volts
-- [X] Conception et assemblage des cartes de pilotage pour l’ensemble du clavecin 
+- [X] Premier test concluant avec un fil de 0,35 mm - 3 ampères - 24 volts
+- [X] Conception et assemblage des cartes de pilotage 
 - [X] Conception et assemblage du clavier ergonomique 
-- [ ] Programmation de l’ensemble *en cours*
-- [ ] Calibration du profil d’activation des solénoïdes *en cours*
-- [ ] Réalisation artisanale de 50 bobines homogènes et installation du système ! *en cours*
+- [X] Programmation de l’ensemble et installation du système dans le corps de l’instrument
+- [X] Calibration du profil d’activation des solénoïdes
+- [X] Réalisation artisanale de 50 bobines homogènes 
+- [X] Installation des solénoides sous chaque touche ! *en cours*
+- [ ] Développement d’une fonction "enregistrement" lorsque le clavecin est joué *en cours*
 
 
 ![3D Bobine Clavecin](Images/3DBobineClavecin.png)
-
-## Documentation
-
-- **Usage au quotidien** (keymap, banque de keycodes, PuTTY, profil au banc, build/flash) : [`docs/usage/README.md`](docs/usage/README.md)
-- **Développement firmware** (architecture, CAN, protocoles, modules) : [`docs/specs/`](docs/specs/) — état consolidé dans [`docs/adr/ARCHITECTURE_CURRENT.md`](docs/adr/ARCHITECTURE_CURRENT.md)
-- **Décisions d'architecture (ADR) et leur historique** : [`docs/adr/INDEX.md`](docs/adr/INDEX.md)
-- **Méthode de travail des agents IA** : [`docs/harness/README.md`](docs/harness/README.md)
-- **Tests** : [`tests/README.md`](tests/README.md) (tests hôte dans `tests/host/`, campagnes de bring-up dans `tests/historique/`)
