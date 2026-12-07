@@ -24,6 +24,22 @@ static const uint16_t base_layer[KEYMAP_POSITION_COUNT + 1u] = {
 //                   [62] = N_SOLD2,  [63] = N_FAD2,  [64] = N_MI2,   [65] = N_RE2,   [66] = N_DO2,                [67] = N_DO4,      [68] = N_RE4,   [69] = N_MI4,   [70] = N_FAD4,  [71] = N_SOLD4,    
 
 
+
+//v4
+//  [1] = T_OCT_L_DOWN, [2] = N_RE4,    [3] = N_DO4,    [4] = N_SI3,   [5] = N_MI3,    [6] = T_OCT_L_UP,                           [7] = T_OCT_R_UP,  [8] = N_LA5,    [9] = N_SI5,   [10] = N_DO6,   [11] = N_RE6,   [12] = T_OCT_R_DOWN, 
+//  [13] = N_RED4,      [14] = N_RE4,   [15] = N_DO4,   [16] = N_SI3,  [17] = N_LA3,   [18] = N_LAD3,                              [19] = N_LAD5,     [20] = N_LA5,   [21] = N_SI5,  [22] = N_DO6,   [23] = N_RE6,   [24] = N_RED5, 
+//  [25] = N_SOLD3,     [26] = N_SOL3,  [27] = N_FA3,   [28] = N_MI3,  [29] = N_RE3,   [30] = N_RED3,                              [31] = N_RED5,     [32] = N_RE5,   [33] = N_MI5,  [34] = N_FA5,   [35] = N_SOL5,  [36] = N_SOLD5,
+//  [37] = N_DOD3,      [38] = N_DO3,   [39] = N_SI2,   [40] = N_LA2,  [41] = N_SOL2,  [42] = N_SOLD2,                             [43] = N_SOLD4,    [44] = N_SOL4,  [45] = N_LA4,  [46] = N_SI4,   [47] = N_DO5,   [48] = N_DOD5,
+//  [49] = N_FAD2,      [50] = N_FA2,   [51] = N_MI2,   [52] = N_RE2,  [53] = N_DO2,   [54] = N_DOD2,                              [55] = N_DOD4,     [56] = N_DO4,   [57] = N_RE4,  [58] = N_MI4,   [59] = N_FA4,   [60] = N_FAD4,
+//                                      [62] = N_LAD1,  [63] = N_SI1,  [64] = N_LA1,   [65] = N_SOL1, [66] = N_FA1,  [67] = N_FA3, [68] = N_SOL3,     [69] = N_LA3,   [70] = N_SI3,  [71] = N_LAD4,    
+
+
+//    [78] = N_FA3,
+//    [77] = N_LAD2,
+   
+//    [79] = N_FA5,
+//    [80] = N_LAD4,    
+
                    
 //v4
   [1] = T_OCT_L_DOWN, [2] = N_RE4,    [3] = N_DO4,    [4] = N_SI3,   [5] = N_MI3,    [6] = T_OCT_L_UP,                           [7] = T_OCT_R_UP,  [8] = N_LA5,    [9] = N_SI5,   [10] = N_DO6,   [11] = N_RE6,   [12] = T_OCT_R_DOWN, 
