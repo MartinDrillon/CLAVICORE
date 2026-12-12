@@ -128,7 +128,30 @@ Règles de jeu associées :
   maintenance : les notes tenues par la source concernée sont relâchées
   immédiatement.
 - **Pas de pont USB ↔ DIN.** USB IN et DIN IN ne pilotent que les solénoïdes ;
-  la prise DIN THRU est câblée matériellement.
+   la prise DIN THRU est câblée matériellement.
+
+## Pont USB Raw HID et mode Clavier PC (ADR-0033)
+
+Le Clavier expose une **troisième interface USB** dédiée, Raw HID, à côté de
+MIDI USB et du port série CDC : un compagnon logiciel sur PC y échange des
+événements de position de matrice (`1..84`) en paquets binaires de 64 octets,
+sans entrer en conflit avec PuTTY ni avec un logiciel MIDI. Détail du
+protocole : [keycodes-software.md](keycodes-software.md).
+
+| Keycode | Comportement | Défaut au boot |
+|---|---|---|
+| `host_kbd` | Appui simple : bascule le **mode « Clavier PC »**. En mode, les appuis/relâchements **physiques** des touches sont transmis tels quels au compagnon PC (qui injecte les frappes dans l'OS) et la sortie musicale locale est suspendue ; seul ce keycode reste actif pour quitter le mode. L'entrée est refusée si le câble USB est débranché ou si le mode maintenance est actif ; la maintenance coupe le mode. Chaque changement est journalisé sur CDC : `[BRIDGE] host_kbd=ON` / `OFF` (et `refused` en cas de refus). | OFF |
+
+Règles associées :
+
+- **État en RAM uniquement** : comme les `onoff_*`/`midi_*`, `host_kbd` n'est
+  **jamais persisté** (OFF à chaque boot) et `untranspose` ne le touche pas.
+- **En mode maintenance**, `host_kbd` est ignoré (le mode maintenance a
+  priorité et coupe `host_kbd` s'il était actif).
+- **Anti-notes-collées** : déconnexion du câble USB, entrée en maintenance ou
+  en mode Clavier PC relâchent immédiatement les positions virtuelles injectées
+  depuis le PC et les notes locales concernées.
+- Aucune position de `host_kbd` n'est imposée (invariant 6).
 
 ## Voir aussi
 

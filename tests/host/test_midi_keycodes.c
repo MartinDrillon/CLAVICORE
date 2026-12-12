@@ -63,6 +63,29 @@ static void test_enum_values_preserved(void) {
     CHECK(KEYCODE_ONOFF_DIN_IN_SOLENOID == 20);
     CHECK(KEYCODE_MIDI_LISTEN == 21);
     CHECK(KEYCODE_MIDI_SEND == 22);
+
+    // ADR-0033 : mode Clavier PC, ajouté en fin d'enum.
+    CHECK(KEYCODE_HOST_KBD == 23);
+}
+
+static void test_host_kbd_keycode(void) {
+    keycode_state_t state;
+
+    CHECK(host_kbd == 0x1700u);
+    CHECK(((host_kbd >> 8u) & 0xFFu) == (uint16_t)KEYCODE_HOST_KBD);
+    CHECK((host_kbd & 0xFFu) == 0u);
+    CHECK(strcmp(keycode_name(KEYCODE_BEHAVIOR(KEYCODE_HOST_KBD)),
+                 "HOST_KBD") == 0);
+    CHECK(keycode_is_behavior(KEYCODE_BEHAVIOR(KEYCODE_HOST_KBD)));
+
+    // keycode_press reste inerte : la bascule vit dans main.c.
+    keycode_state_init(&state);
+    keycode_press(&state, KEYCODE_BEHAVIOR(KEYCODE_HOST_KBD));
+    CHECK(state.global_semitones == 0);
+    CHECK(state.left_octaves == 0);
+    CHECK(state.right_octaves == 0);
+    CHECK(state.change_counter == 0u);
+    CHECK(state.armure_change == 0u);
 }
 
 static void test_toggle_macros(void) {
@@ -152,6 +175,7 @@ int main(void) {
     test_channel_macros();
     test_names();
     test_behavior_and_press_inert();
+    test_host_kbd_keycode();
 
     printf("test_midi_keycodes: %d verifications, %d echecs\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

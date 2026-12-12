@@ -1,10 +1,13 @@
 #include "tusb.h"
 
+#include "bridge_proto.h"
+
 enum {
     ITF_NUM_MIDI = 0,
     ITF_NUM_MIDI_STREAMING,
     ITF_NUM_CDC,
     ITF_NUM_CDC_DATA,
+    ITF_NUM_HID,
     ITF_NUM_TOTAL,
 };
 
@@ -12,7 +15,29 @@ enum {
 #define EPNUM_CDC_NOTIF 0x82u
 #define EPNUM_CDC_OUT 0x03u
 #define EPNUM_CDC_IN 0x83u
-#define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + TUD_MIDI_DESC_LEN + TUD_CDC_DESC_LEN)
+#define EPNUM_HID 0x04u
+#define HID_STRING_INDEX 5u
+#define CONFIG_TOTAL_LEN \
+    (TUD_CONFIG_DESC_LEN + TUD_MIDI_DESC_LEN + TUD_CDC_DESC_LEN + TUD_HID_INOUT_DESC_LEN)
+
+// ADR-0033 : Usage Page vendeur 0xFF60 explicite (2 octets), Usage 0x61,
+// rapports IN et OUT fixes de 64 octets. Ne pas utiliser
+// TUD_HID_REPORT_DESC_GENERIC_INOUT, qui déclare 0xFF00.
+static const uint8_t hid_report_descriptor[] = {
+    HID_USAGE_PAGE_N(0xFF60, 2),
+    HID_USAGE(0x61),
+    HID_COLLECTION(HID_COLLECTION_APPLICATION),
+    HID_LOGICAL_MIN(0),
+    HID_LOGICAL_MAX_N(0xFF, 2),
+    HID_REPORT_SIZE(8),
+    HID_REPORT_COUNT(BRIDGE_REPORT_SIZE),
+    HID_USAGE(0x62),
+    HID_INPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE),
+    HID_USAGE(0x63),
+    HID_REPORT_COUNT(BRIDGE_REPORT_SIZE),
+    HID_OUTPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE),
+    HID_COLLECTION_END,
+};
 
 static const tusb_desc_device_t device_descriptor = {
     .bLength = sizeof(tusb_desc_device_t),
@@ -23,7 +48,7 @@ static const tusb_desc_device_t device_descriptor = {
     .bDeviceProtocol = MISC_PROTOCOL_IAD,
     .bMaxPacketSize0 = CFG_TUD_ENDPOINT0_SIZE,
     .idVendor = 0xCAFE,
-    .idProduct = 0x4011,
+    .idProduct = 0x4012,
     .bcdDevice = 0x0100,
     .iManufacturer = 0x01,
     .iProduct = 0x02,
@@ -36,6 +61,9 @@ static const uint8_t configuration_descriptor[] = {
                           TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
     TUD_MIDI_DESCRIPTOR(ITF_NUM_MIDI, 0, EPNUM_MIDI, 0x80u | EPNUM_MIDI, 64),
     TUD_CDC_DESCRIPTOR(ITF_NUM_CDC, 4, EPNUM_CDC_NOTIF, 8, EPNUM_CDC_OUT, EPNUM_CDC_IN, 64),
+    TUD_HID_INOUT_DESCRIPTOR(ITF_NUM_HID, HID_STRING_INDEX, 0,
+                             sizeof(hid_report_descriptor), EPNUM_HID,
+                             0x80u | EPNUM_HID, BRIDGE_REPORT_SIZE, 1),
 };
 
 const uint8_t *tud_descriptor_device_cb(void) {
@@ -47,12 +75,19 @@ const uint8_t *tud_descriptor_configuration_cb(uint8_t index) {
     return configuration_descriptor;
 }
 
+// ADR-0033 : descripteur de rapport de l'interface Raw HID (ITF_NUM_HID).
+const uint8_t *tud_hid_descriptor_report_cb(uint8_t instance) {
+    (void)instance;
+    return hid_report_descriptor;
+}
+
 static const char *const string_descriptors[] = {
     (const char[]){0x09, 0x04},
     "Clavicore",
     "Clavicore Keyboard",
     "Clavicore-001",
     "Clavicore Log",
+    "Clavicore Bridge",
 };
 
 const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t language_id) {

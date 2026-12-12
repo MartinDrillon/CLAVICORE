@@ -17,5 +17,8 @@
 #define CFG_TUD_MIDI 1
 #define CFG_TUD_MIDI_RX_BUFSIZE 64
 #define CFG_TUD_MIDI_TX_BUFSIZE 64
+// ADR-0033 : troisième interface Raw HID, rapports fixes de 64 octets.
+#define CFG_TUD_HID 1
+#define CFG_TUD_HID_EP_BUFSIZE 64
 
 #endif

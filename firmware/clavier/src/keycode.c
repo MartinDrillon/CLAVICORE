@@ -173,6 +173,10 @@ void keycode_press(keycode_state_t *state, keycode_t keycode) {
             // ADR-0030 : transpositions temporaires suivies dans main.c hors
             // de cet état (untranspose ne les annule pas) ; inertes ici.
             break;
+        case KEYCODE_HOST_KBD:
+            // ADR-0033 : la bascule du mode Clavier PC est traitée par main.c
+            // (hors keycode_state_t) ; un appui seul n'a ici aucun effet.
+            break;
         case KEYCODE_NONE:
         case KEYCODE_NOTE:
         default:
@@ -454,6 +458,8 @@ const char *keycode_name(keycode_t keycode) {
         case KEYCODE_MIDI_SEND:
             return (keycode.value < 16u) ? k_midi_send_names[keycode.value]
                                          : "MIDI_SEND_invalid";
+        case KEYCODE_HOST_KBD:
+            return "HOST_KBD";
         case KEYCODE_GET_UID:
             return "GET_UID";
         case KEYCODE_MAINTENANCE_TOGGLE:

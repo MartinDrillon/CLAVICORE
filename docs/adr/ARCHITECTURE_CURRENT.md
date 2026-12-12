@@ -1,6 +1,6 @@
 # Architecture courante — Clavicore
 
-**État au 2026-11-30.** Une page, à lire avant `Detail_architecture.md`.
+**État au 2026-12-12.** Une page, à lire avant `Detail_architecture.md`.
 Elle consolide les règles **en vigueur** ; elle ne remplace ni `AGENTS.md`
 (invariants) ni les ADR (justification). En cas de divergence : `AGENTS.md` >
 ADR acceptée > ce document. Le détail d'implémentation est dans
@@ -11,7 +11,7 @@ ADR acceptée > ce document. Le détail d'implémentation est dans
 | Élément | Choix |
 |---|---|
 | Langage | C (Pico SDK). Pas de C++ sans ADR. |
-| Carte Clavier | Pico 2 / RP2350. Matrice 80 touches, dont 8 switchs de contrôle ; 30 LED RGB ; USB composite (MIDI USB + CDC) + MIDI DIN ; maître CAN. |
+| Carte Clavier | Pico 2 / RP2350. Matrice 80 touches, dont 8 switchs de contrôle ; 30 LED RGB ; USB composite (MIDI USB + CDC + Raw HID) + MIDI DIN ; maître CAN. |
 | Cartes Moteur | RP2354B, jusqu'à 5 cartes × 12 solénoïdes (49 au total : 4×10 + 1×9). |
 | Driver solénoïde | DRV8874PWPR, mode PH/EN, 680 µF par solénoïde, 24 V / 20 A (HLG-480). |
 | Bus | CAN 500 kbit/s via can2040 (PIO + IRQ), vendu dans `firmware/common/can2040/`. |
@@ -138,8 +138,8 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
    `0x0F00`..), `UNTRANSPOSE`, `MAINT`, `GET_UID`, `NONE`, `N_*`, et les
    commandes MIDI ADR-0032 (kinds 16..22 : `ONOFF_SOLENOID`, `ONOFF_USB_OUT`,
    `ONOFF_DIN_OUT`, `ONOFF_USB_IN_SOLENOID`, `ONOFF_DIN_IN_SOLENOID`,
-   `MIDI_LISTEN_1..16`, `MIDI_SEND_1..16`). Les positions
-  dans le keymap sont **libres et non normatives** (invariant 6 de `AGENTS.md`).
+    `MIDI_LISTEN_1..16`, `MIDI_SEND_1..16`) et `host_kbd` (kind 23, ADR-0033). Les
+   positions dans le keymap sont **libres et non normatives** (invariant 6 de `AGENTS.md`).
   Liste tenue à jour : `docs/usage/keycodes.md` et
   `docs/usage/keycodes-software.md` (ADR-0026, ADR-0029, ADR-0030).
 - Les `T_TEMP_ST_*`/`T_TEMP_OCT_*` n'agissent que sur les notes pressées pendant
@@ -169,8 +169,29 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   normatives) ; purges anti-notes-collées (coupure de source, changement de
   canal RX, déconnexion USB, entrée/sortie MAINTENANCE) ; le Note Off part sur
   le canal et les sorties mémorisés au Note On. Pas de pont USB↔DIN (DIN
-  THRU matérielle). Détails : `docs/usage/keycodes.md`,
-  `docs/usage/keycodes-software.md`.
+   THRU matérielle). Détails : `docs/usage/keycodes.md`,
+   `docs/usage/keycodes-software.md`.
+- Pont USB Raw HID (ADR-0033, Accepted 2026-12-12) : troisième interface du
+   composite USB **MIDI + CDC + Raw HID** (`idProduct` `0x4012`, Usage Page
+   vendeur `0xFF60` / Usage `0x61`, rapports fixes 64 o IN/OUT, endpoints
+   `0x04`/`0x84`, polling 1 ms) — PuTTY (CDC), les logiciels MIDI et le
+   compagnon PC cohabitent sans conflit. Protocole binaire v1 en paquets de
+   64 o : OUT `0x01` `VIRT_KEY_EVENTS`, `0x02` `VIRT_RELEASE_ALL`, `0x03`
+   `GET_STATUS`, `0x04` `SET_HOST_KBD` ; IN `0x81` `PHYS_KEY_EVENTS` (scan
+   physique uniquement, jamais les virtuelles → pas d'écho), `0x82` `STATUS`,
+   `0x83` `PROTOCOL_ERROR` (raisons 1..5). Arbitre de positions
+   `effective = phys || virt` sur 1..84 (transitions émises seulement sur
+   changement réel d'état effectif) ; purges anti-notes-collées de `virt_held`
+   sur déconnexion USB, `VIRT_RELEASE_ALL`, entrée MAINTENANCE / HOST_KBD.
+   Mode « Clavier PC » (`host_kbd`, kind 23, `0x1700`, non assigné dans
+   `keymap.c`, OFF au boot, non persisté, ignoré en maintenance, non touché
+   par `untranspose`) : en mode, seuls les événements physiques partent vers
+   le PC et seul le keycode `host_kbd` reste actif côté moteur musical ;
+   `VIRT_KEY_EVENTS`/`SET_HOST_KBD(1)` sont refusés en maintenance ; journal
+   `[BRIDGE]` sur CDC. Modules : `bridge_proto.[ch]`, `position_arbiter.[ch]`,
+   `usb_bridge.[ch]` (transport non bloquant, drainage RX borné 4
+   rapports/tour). Détails : `docs/usage/keycodes.md`,
+   `docs/usage/keycodes-software.md`.
 
 ### 4.7 CAN
 - IDs et DLC définis **uniquement** dans `shared/protocol/can_protocol.h` ;
@@ -211,6 +232,14 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 
 ## 6. Validation acquise / non acquise
 
+- **Acquis (2026-12-12, ADR-0033)** : `powershell -File
+   tests\host\run_host_tests.ps1` → **2 256 vérifications, 0 échec**
+   (`test_bridge_proto` 138, `test_position_arbiter` 62, `test_midi_keycodes`
+   149) ; build Clavier (cible `pico2`) **0 erreur / 0 warning** (`clavier.uf2`
+   204 800 o, `clavier.elf` text 106 080 / bss 13 960) et build Moteur (cible
+   `moteur_rp2354b`) **0 erreur / 0 warning** (`moteur.elf` text 39 396 /
+   bss 6 680). Niveau N2 OK. Validation **matérielle** du pont Raw HID et du
+   mode `host_kbd` non acquise.
 - **Acquis (2026-11-30, ADR-0032)** : `powershell -File
   tests\host\run_host_tests.ps1` → **2 045 vérifications, 0 échec**
   (`test_midi_parse` 432, `test_midi_router` 137, `test_midi_keycodes` 138) ;

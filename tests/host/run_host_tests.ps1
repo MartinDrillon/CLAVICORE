@@ -135,3 +135,27 @@ if ($LASTEXITCODE -ne 0) { throw "Compilation hote (midi_keycodes) en echec" }
 
 & $exe10
 if ($LASTEXITCODE -ne 0) { throw "Tests hote (midi_keycodes) en echec" }
+
+# Protocole Raw HID v1 (ADR-0033) : encodage/decodage des trames de 64 octets.
+$exe11 = Join-Path $out "test_bridge_proto.exe"
+& gcc -std=c11 -Wall -Wextra -Werror -pedantic `
+    -I (Join-Path $root "firmware\clavier\src") `
+    (Join-Path $PSScriptRoot "test_bridge_proto.c") `
+    (Join-Path $root "firmware\clavier\src\bridge_proto.c") `
+    -o $exe11
+if ($LASTEXITCODE -ne 0) { throw "Compilation hote (bridge_proto) en echec" }
+
+& $exe11
+if ($LASTEXITCODE -ne 0) { throw "Tests hote (bridge_proto) en echec" }
+
+# Arbitre phys/virt des positions 1..84 (ADR-0033).
+$exe12 = Join-Path $out "test_position_arbiter.exe"
+& gcc -std=c11 -Wall -Wextra -Werror -pedantic `
+    -I (Join-Path $root "firmware\clavier\src") `
+    (Join-Path $PSScriptRoot "test_position_arbiter.c") `
+    (Join-Path $root "firmware\clavier\src\position_arbiter.c") `
+    -o $exe12
+if ($LASTEXITCODE -ne 0) { throw "Compilation hote (position_arbiter) en echec" }
+
+& $exe12
+if ($LASTEXITCODE -ne 0) { throw "Tests hote (position_arbiter) en echec" }

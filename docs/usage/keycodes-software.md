@@ -20,9 +20,10 @@ de diagnostic, pas les noms à écrire dans le keymap.
 ## Codage
 
 `keycode_t` = `{ kind, value }`, empaqueté `(kind << 8) | value`
-(`KEYCODE_STORAGE_PACK`, `keycode.h:190-192`). Kinds 0..22
-(`keycode_kind_t`, `keycode.h:7-39` ; ADR-0032 a ajouté les kinds 16..22 **en
-fin d'enum**, 0..15 inchangés) ; noms publics (`keycode.h:117-183`) :
+(`KEYCODE_STORAGE_PACK`, `keycode.h:190-192`). Kinds 0..23
+(`keycode_kind_t`, `keycode.h:7-42` ; ADR-0032 a ajouté les kinds 16..22 et
+ADR-0033 le kind 23, tous **en fin d'enum**, 0..15 inchangés) ; noms publics
+(`keycode.h:117-189`) :
 
 | Keycode | Code | Kind | Value |
 |---|---|---|---|
@@ -46,6 +47,7 @@ fin d'enum**, 0..15 inchangés) ; noms publics (`keycode.h:117-183`) :
 | `onoff_din_in_solenoid` | `0x1400` | 20 | 0 — bascule à l'appui (DIN MIDI IN → solénoïdes) |
 | `midi_listen_1`..`midi_listen_16` | `0x1500`..`0x150F` | 21 | 0..15 = canal MIDI − 1 (canal RX écouté) |
 | `midi_send_1`..`midi_send_16` | `0x1600`..`0x160F` | 22 | 0..15 = canal MIDI − 1 (canal TX émis) |
+| `host_kbd` | `0x1700` | 23 | 0 — bascule le mode « Clavier PC » à l'appui (ADR-0033) |
 
 ## Côtés gauche / droit
 
@@ -192,7 +194,49 @@ jamais recalculée, même si un modificateur est pressé ou relâché entre-temp
      ≤ 32 o/appel, message de 3 o admis ou abandonné en entier
      (`midi_din.c:9-12, 37-64, 100-118`). Parseurs purs (Running Status,
      Note On vélocité 0 → Note Off, octets Real-Time tolérés, SysEx consommé
-     sans désynchronisation) : `midi_parse.[ch]`.
+      sans désynchronisation) : `midi_parse.[ch]`.
+    - **Keycode `host_kbd` et pont Raw HID (ADR-0033, kind 23)** — dispatch
+      dans `main.c` **à l'appui seul**, direct ou en sortie de combo
+      (`main.c:726-736`) : bascule le mode « Clavier PC » ; l'entrée est
+      refusée si USB non monté ou `MAINTENANCE` actif
+      (`[BRIDGE] host_kbd=refused reason=usb|maintenance`), la maintenance
+      coupe le mode (`[BRIDGE] host_kbd=OFF`) ; en mode `HOST_KBD`, tout
+      autre keycode physique est ignoré côté moteur musical. `keycode_press`
+      le traite comme inerte (`keycode.c:176-179`, `default:`), donc
+      `untranspose` ne l'annule pas ; état **en RAM**, OFF au boot, jamais
+      persisté. Transitions journalisées `[BRIDGE] host_kbd=ON|OFF`
+      (`DIAG_CLASS_ALWAYS`). En mode `HOST_KBD`, les événements **physiques**
+      partent en `PHYS_KEY_EVENTS` dès le scan matriciel (sans latence de
+      combo).
+    - **Arbitre de positions `phys || virt`** — `position_arbiter.[ch]`
+      (module C pur, testé hôte) tient `phys_held[85]` et `virt_held[85]`
+      sur les positions `1..84` ; l'état effectif injecté dans la file
+      d'événements de `main.c` est `effective[pos] = phys_held[pos] ||
+      virt_held[pos]`, avec émission uniquement sur changement réel d'état
+      effectif (protection de `note_state` et `combo` contre double appui /
+      relâchement prématuré). Purges anti-notes-collées de `virt_held` :
+      déconnexion USB (`tud_mounted()` true→false), `VIRT_RELEASE_ALL`, entrée
+      `MAINTENANCE` / `HOST_KBD` (`release_all_virt`).
+    - **Pont Raw HID** — `usb_bridge.[ch]` (transport TinyUSB non bloquant :
+      anneau RX 16 rapports, file TX 8 rapports vidée dans la boucle
+      principale) + `bridge_proto.[ch]` (protocole binaire v1, paquets 64 o
+      zéro-paddés : `byte[0]=0x01` version, `byte[1]=msg_type`, `byte[2]=len`)
+      sur la 3e interface du composite USB (`usb_descriptors.c` : Usage Page
+      `0xFF60` / Usage `0x61`, EP `0x04` OUT / `0x84` IN, polling 1 ms, chaîne
+      « Clavicore Bridge », `idProduct` `0x4011`→`0x4012` ; `CFG_TUD_HID=1`).
+      Messages OUT (PC→Clavicore) : `0x01` `VIRT_KEY_EVENTS` (paires
+      `[pos,pressed]`, 1..30), `0x02` `VIRT_RELEASE_ALL`, `0x03`
+      `GET_STATUS`, `0x04` `SET_HOST_KBD` ; IN (Clavicore→PC) : `0x81`
+      `PHYS_KEY_EVENTS` (scan physique uniquement → pas de boucle d'écho),
+      `0x82` `STATUS` (flags bit0=`host_kbd`, bit1=maintenance,
+      bit2=solénoïdes locaux, bit3=USB MIDI OUT ; émis sur `GET_STATUS` et à
+      chaque transition), `0x83` `PROTOCOL_ERROR` (`[type, reason]`,
+      raisons 1..5 : `bad_version`, `unknown_type`, `bad_length`,
+      `bad_position`, `rejected_in_mode`). Drainage RX borné à
+      `BRIDGE_RX_REPORTS_PER_LOOP` = 4 rapports/tour. `VIRT_KEY_EVENTS` et
+      `SET_HOST_KBD(1)` sont refusés en `MAINTENANCE`/`HOST_KBD`
+      (`rejected_in_mode`). `firmware/moteur/`, `shared/protocol/` et
+      `keymap.c` inchangés.
 
 ## ADR de référence
 
@@ -202,6 +246,8 @@ ADR-0029 (armure `cle_*`, `temp_*`, noms courts), ADR-0030 (`t_temp_*` par
 côté), ADR-0031 (combos). Références vivantes : ce fichier et `keycodes.md` (et
 `combos.md`). ADR-0032 (MIDI bidirectionnel USB/DIN, arbitre multi-sources,
 routage et canaux — Accepted 2026-11-30) porte les keycodes MIDI kinds 16..22.
+ADR-0033 (pont USB Raw HID d'événements de position 1..84, arbitre phys/virt
+et mode Clavier PC `host_kbd` — Accepted 2026-12-12) porte le kind 23.
 ADR encore actives liées : ADR-0008 (nommage des octaves),
 ADR-0006/0012 (mode MAINTENANCE), ADR-0003 (lecture des UID, historique).
 
@@ -210,7 +256,9 @@ ADR-0006/0012 (mode MAINTENANCE), ADR-0003 (lecture des UID, historique).
 - [keycodes.md](keycodes.md) — comportement musical de chaque keycode.
 - [combos.md](combos.md) — combos de positions.
 - [Detail_architecture.md](../specs/Detail_architecture.md) — architecture, § keycodes et altérations.
-- Tests hôte : `tests/host/run_host_tests.ps1` — **2 045 vérifications, 0 échec
-  (2026-11-30)**, dont `test_midi_parse` 432, `test_midi_router` 137,
-  `test_midi_keycodes` 138 (ADR-0032) ; build Clavier et Moteur selon
-  `tests/build_clavier_windows.md` et `tests/build_moteur_windows.md`.
+- Tests hôte : `tests/host/run_host_tests.ps1` — **2 256 vérifications, 0 échec
+  (2026-12-12)**, dont `test_bridge_proto` 138, `test_position_arbiter` 62,
+  `test_midi_keycodes` 149 (ADR-0033), `test_midi_parse` 432,
+  `test_midi_router` 137 (ADR-0032) ; build Clavier (`clavier.uf2` 204 800 o) et
+  Moteur selon `tests/build_clavier_windows.md` et
+  `tests/build_moteur_windows.md` : 0 erreur / 0 warning (2026-12-12).

@@ -7,6 +7,7 @@
 
 #include "can_link.h"
 #include "bringup_console.h"
+#include "bridge_proto.h"
 #include "combo.h"
 #include "diag_log.h"
 #include "diag_out.h"
@@ -17,13 +18,26 @@
 #include "midi_din.h"
 #include "midi_router.h"
 #include "note_state.h"
+#include "position_arbiter.h"
 #include "can_protocol.h"
+#include "usb_bridge.h"
 #include "usb_log.h"
 
 typedef struct {
     uint8_t position;
     bool pressed;
 } matrix_event_t;
+
+// ADR-0033 : un lot de scan physique (≤ MATRIX_KEY_COUNT transitions) et un lot
+// virtuel (≤ BRIDGE_MAX_PAIRS) doivent pouvoir cohabiter dans la même itération
+// sans perte silencieuse. Toute insertion au-delà de cette capacité est
+// journalisée par enqueue_matrix_event().
+#define MATRIX_EVENT_QUEUE_CAPACITY (MATRIX_KEY_COUNT + BRIDGE_MAX_PAIRS)
+_Static_assert(MATRIX_EVENT_QUEUE_CAPACITY <= 255u,
+               "matrix event queue count must fit in uint8_t");
+
+// ADR-0033 : drainage RX borné par tour, comme MIDI_RX_EVENTS_PER_LOOP.
+#define BRIDGE_RX_REPORTS_PER_LOOP 4u
 
 typedef struct {
     keycode_state_t keycode;
@@ -39,13 +53,19 @@ typedef struct {
     // TEMP_ST/TEMP_OCT, hors keycode_state_t (que untranspose remet à zéro).
     // La dernière direction encore enfoncée gagne, par famille et par côté.
     keycode_modifiers_t modifiers;
-    // File d'un lot de scan, vidée après le poll (≤ MATRIX_KEY_COUNT).
-    matrix_event_t matrix_events[MATRIX_KEY_COUNT];
+    // File d'un lot de scan, vidée après le poll (≤ capacité ci-dessus).
+    matrix_event_t matrix_events[MATRIX_EVENT_QUEUE_CAPACITY];
     uint8_t matrix_event_count;
     // ADR-0031 : état du moteur de combos de positions.
     combo_state_t combo;
     // ADR-0032 : arbitre multi-sources des solénoïdes et routage MIDI (RAM).
     midi_router_t router;
+    // ADR-0033 : arbitre phys/virt des positions 1..84 et mode Clavier PC.
+    position_arbiter_t arbiter;
+    bool host_kbd_mode;
+    // Lot de transitions physiques brutes à émettre en PHYS_KEY_EVENTS.
+    bridge_key_event_t phys_batch[BRIDGE_MAX_PAIRS];
+    uint8_t phys_batch_count;
 } clavier_state_t;
 
 static void dispatch_keycode(clavier_state_t *state, uint8_t position,
@@ -79,6 +99,100 @@ static void emit_status(diag_status_code_t code) {
 
 static void emit_mode(bool maintenance_enabled) {
     emit_diag_line(diag_format_mode_line, maintenance_enabled);
+}
+
+// ADR-0033 : met une transition effective dans la file du lot courant. Une
+// saturation est une erreur explicite, jamais une perte silencieuse.
+static void enqueue_matrix_event(clavier_state_t *state, uint8_t position, bool pressed) {
+    if (state == NULL) {
+        return;
+    }
+    if (state->matrix_event_count >= MATRIX_EVENT_QUEUE_CAPACITY) {
+        diag_out_printf_class(DIAG_CLASS_ALWAYS,
+                              "[BRIDGE] error=queue_full pos=%u state=%s\n",
+                              position, pressed ? "pressed" : "released");
+        return;
+    }
+
+    state->matrix_events[state->matrix_event_count].position = position;
+    state->matrix_events[state->matrix_event_count].pressed = pressed;
+    ++state->matrix_event_count;
+}
+
+// ADR-0033 : trame STATUS (flags, 84, compteurs virt/phys). Aucune trame n'est
+// empilée avant énumération USB : le compagnon peut toujours demander GET_STATUS.
+static void bridge_emit_status(const clavier_state_t *state) {
+    uint8_t report[BRIDGE_REPORT_SIZE];
+
+    if (state == NULL || !usb_bridge_mounted()) {
+        return;
+    }
+
+    if (!bridge_encode_status(report, sizeof(report),
+                              state->host_kbd_mode, state->maintenance_mode,
+                              state->router.local_solenoids, state->router.usb_out,
+                              (uint8_t)KEYMAP_POSITION_COUNT,
+                              position_arbiter_virt_held_count(&state->arbiter),
+                              position_arbiter_phys_held_count(&state->arbiter))) {
+        return;
+    }
+    if (!usb_bridge_send_report(report, sizeof(report))) {
+        diag_out_printf_class(DIAG_CLASS_ALWAYS, "[BRIDGE] error=tx_full msg=status\n");
+    }
+}
+
+static void bridge_send_error(const clavier_state_t *state, uint8_t rejected_type,
+                              uint8_t reason) {
+    uint8_t report[BRIDGE_REPORT_SIZE];
+
+    if (state == NULL || !usb_bridge_mounted()) {
+        return;
+    }
+
+    if (bridge_encode_protocol_error(report, sizeof(report), rejected_type, reason) &&
+        !usb_bridge_send_report(report, sizeof(report))) {
+        diag_out_printf_class(DIAG_CLASS_ALWAYS, "[BRIDGE] error=tx_full msg=error\n");
+    }
+    diag_out_printf_class(DIAG_CLASS_ALWAYS,
+                          "[BRIDGE] protocol_error type=%u reason=%u\n",
+                          (unsigned)rejected_type, (unsigned)reason);
+}
+
+// Purge des positions virtuelles : les relâchements effectifs (positions non
+// tenues physiquement) rejoignent la file du lot, traitée ensuite par
+// process_event_queue().
+static void purge_virtual_positions(clavier_state_t *state) {
+    position_arbiter_event_t events[POSITION_ARBITER_POSITION_COUNT];
+    uint8_t count;
+
+    if (state == NULL) {
+        return;
+    }
+
+    count = position_arbiter_release_all_virt(&state->arbiter, events,
+                                              (uint8_t)POSITION_ARBITER_POSITION_COUNT);
+    for (uint8_t index = 0u; index < count; ++index) {
+        enqueue_matrix_event(state, events[index].position, events[index].pressed);
+    }
+}
+
+// ADR-0033 : PHYS_KEY_EVENTS ne contient que des transitions du scan matriciel
+// réel, jamais des positions virtuelles (boucle d'écho impossible).
+static void flush_phys_batch(clavier_state_t *state) {
+    uint8_t report[BRIDGE_REPORT_SIZE];
+
+    if (state == NULL || state->phys_batch_count == 0u) {
+        return;
+    }
+
+    if (usb_bridge_mounted() &&
+        bridge_encode_key_events(report, sizeof(report), BRIDGE_MSG_PHYS_KEY_EVENTS,
+                                 state->phys_batch, state->phys_batch_count)) {
+        if (!usb_bridge_send_report(report, sizeof(report))) {
+            diag_out_printf_class(DIAG_CLASS_ALWAYS, "[BRIDGE] error=tx_full msg=phys\n");
+        }
+    }
+    state->phys_batch_count = 0u;
 }
 
 // ADR-0032 : les callbacks de l'arbitre émettent les commandes CAN. Ils sont
@@ -227,19 +341,144 @@ static void release_combo_output(clavier_state_t *state) {
     }
 }
 
-static void enter_maintenance(clavier_state_t *state) {
+// ADR-0033 : purge anti-notes-collées commune à l'entrée et à la sortie du mode
+// Clavier PC. Les positions virtuelles sont relâchées sans événement : les
+// notes locales viennent d'être libérées par silence_play_notes().
+static void purge_host_kbd_state(clavier_state_t *state) {
     if (state == NULL) {
         return;
     }
     release_combo_output(state);
     combo_reset(&state->combo);
     silence_play_notes(state);
+    keycode_modifiers_init(&state->modifiers);
+    (void)position_arbiter_release_all_virt(&state->arbiter, NULL, 0u);
+}
+
+static void set_host_kbd(clavier_state_t *state, bool enabled, bool emit_status) {
+    if (state == NULL || state->host_kbd_mode == enabled) {
+        return;
+    }
+
+    // À l'entrée, le drapeau reste bas pendant la purge pour que les
+    // relâchements de combo/notes soient encore dispatchés normalement ; à la
+    // sortie il est déjà bas. Le mode n'est armé qu'après la purge.
+    if (!enabled) {
+        state->host_kbd_mode = false;
+    }
+    purge_host_kbd_state(state);
+    if (enabled) {
+        state->host_kbd_mode = true;
+    }
+    if (emit_status) {
+        bridge_emit_status(state);
+    }
+    diag_out_printf_class(DIAG_CLASS_ALWAYS, "[BRIDGE] host_kbd=%s\n",
+                          enabled ? "ON" : "OFF");
+}
+
+// ADR-0033 : entrée en HOST_KBD refusée si USB non monté ou en MAINTENANCE.
+static bool request_host_kbd(clavier_state_t *state, bool enabled) {
+    if (state == NULL) {
+        return false;
+    }
+    if (enabled && (state->maintenance_mode || !usb_bridge_mounted())) {
+        return false;
+    }
+
+    set_host_kbd(state, enabled, true);
+    return true;
+}
+
+static void handle_host_kbd_toggle(clavier_state_t *state) {
+    if (state == NULL) {
+        return;
+    }
+    if (state->host_kbd_mode) {
+        (void)request_host_kbd(state, false);
+        return;
+    }
+    if (!request_host_kbd(state, true)) {
+        diag_out_printf_class(DIAG_CLASS_ALWAYS,
+                              "[BRIDGE] host_kbd=refused reason=%s\n",
+                              state->maintenance_mode ? "maintenance" : "usb");
+    }
+}
+
+// ADR-0033 : dispatch d'une trame OUT Raw HID décodée.
+static void bridge_process_report(clavier_state_t *state, const uint8_t *report,
+                                  size_t length) {
+    bridge_message_t message;
+    bridge_error_t error;
+
+    if (state == NULL || report == NULL) {
+        return;
+    }
+
+    if (!bridge_decode_out(report, length, &message, &error)) {
+        bridge_send_error(state, error.rejected_type, error.reason);
+        return;
+    }
+
+    switch (message.type) {
+        case BRIDGE_MSG_VIRT_KEY_EVENTS:
+            if (state->maintenance_mode || state->host_kbd_mode) {
+                bridge_send_error(state, message.type, BRIDGE_REASON_REJECTED_IN_MODE);
+                return;
+            }
+            for (uint8_t index = 0u; index < message.key_count; ++index) {
+                position_arbiter_event_t effective;
+
+                if (position_arbiter_apply_virt(&state->arbiter,
+                                                message.keys[index].position,
+                                                message.keys[index].pressed,
+                                                &effective)) {
+                    enqueue_matrix_event(state, effective.position, effective.pressed);
+                }
+            }
+            break;
+        case BRIDGE_MSG_VIRT_RELEASE_ALL:
+            purge_virtual_positions(state);
+            break;
+        case BRIDGE_MSG_GET_STATUS:
+            bridge_emit_status(state);
+            break;
+        case BRIDGE_MSG_SET_HOST_KBD:
+            if (message.host_kbd_enabled) {
+                if (!request_host_kbd(state, true)) {
+                    bridge_send_error(state, message.type,
+                                      BRIDGE_REASON_REJECTED_IN_MODE);
+                }
+            } else if (state->host_kbd_mode) {
+                (void)request_host_kbd(state, false);
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+static void enter_maintenance(clavier_state_t *state) {
+    if (state == NULL) {
+        return;
+    }
+    // ADR-0033 : la maintenance coupe HOST_KBD et purge les positions
+    // virtuelles avant de couper les sources locales.
+    if (state->host_kbd_mode) {
+        state->host_kbd_mode = false;
+        diag_out_printf_class(DIAG_CLASS_ALWAYS, "[BRIDGE] host_kbd=OFF\n");
+    }
+    release_combo_output(state);
+    combo_reset(&state->combo);
+    silence_play_notes(state);
+    (void)position_arbiter_release_all_virt(&state->arbiter, NULL, 0u);
     // ADR-0032 : couper proprement les trois sources de l'arbitre solénoïde.
     midi_router_purge_all(&state->router);
     stop_maintenance_push(state, false, false);
     reset_maintenance_state(state);
     state->maintenance_mode = true;
     emit_mode(true);
+    bridge_emit_status(state);
 }
 
 static void leave_maintenance(clavier_state_t *state) {
@@ -255,6 +494,7 @@ static void leave_maintenance(clavier_state_t *state) {
     reset_maintenance_state(state);
     state->maintenance_mode = false;
     emit_mode(false);
+    bridge_emit_status(state);
 }
 
 static void handle_maintenance_toggle(clavier_state_t *state) {
@@ -340,16 +580,26 @@ static void handle_maintenance_transition(clavier_state_t *state, uint8_t positi
 // ADR-0026 : le handler matriciel ne fait que mettre l'événement en file. Le
 // contrat matrix_scan_event_handler_t reste inchangé ; le lot est traité après
 // le poll dans un ordre déterministe (voir process_event_queue).
+// ADR-0033 : chaque transition brute part aussi en PHYS_KEY_EVENTS ; l'arbitre
+// phys/virt ne met en file qu'un changement réel d'état effectif.
 static void handle_matrix_transition(uint8_t position, bool pressed, void *context) {
     clavier_state_t *state = context;
+    position_arbiter_event_t effective;
 
-    if (state == NULL || state->matrix_event_count >= MATRIX_KEY_COUNT) {
+    if (state == NULL || position < 1u || position > KEYMAP_POSITION_COUNT) {
         return;
     }
 
-    state->matrix_events[state->matrix_event_count].position = position;
-    state->matrix_events[state->matrix_event_count].pressed = pressed;
-    ++state->matrix_event_count;
+    if (state->phys_batch_count >= BRIDGE_MAX_PAIRS) {
+        flush_phys_batch(state);
+    }
+    state->phys_batch[state->phys_batch_count].position = position;
+    state->phys_batch[state->phys_batch_count].pressed = pressed;
+    ++state->phys_batch_count;
+
+    if (position_arbiter_apply_phys(&state->arbiter, position, pressed, &effective)) {
+        enqueue_matrix_event(state, effective.position, effective.pressed);
+    }
 }
 
 // Direction active d'une famille à deux directions (ALT/CLE/TEMP).
@@ -470,6 +720,19 @@ static void dispatch_keycode(clavier_state_t *state, uint8_t position,
                               "[KEY] pos=%u behavior=unused state=%s\n", position,
                               pressed ? "pressed" : "released");
 #endif
+        return;
+    }
+
+    // ADR-0033 : bascule du mode Clavier PC, à l'appui simple, directe ou en
+    // sortie de combo. En mode HOST_KBD, seul ce keycode garde un effet côté
+    // moteur musical ; tout autre keycode est ignoré.
+    if (keycode.kind == KEYCODE_HOST_KBD) {
+        if (pressed) {
+            handle_host_kbd_toggle(state);
+        }
+        return;
+    }
+    if (state->host_kbd_mode) {
         return;
     }
 
@@ -840,11 +1103,13 @@ int main(void) {
 
     usb_log_init();
     diag_out_init();
+    usb_bridge_init();
     matrix_scan_init();
     keycode_state_init(&state.keycode);
     note_state_init(&state.notes);
     combo_init(&state.combo, keymap_combo_at(0u), keymap_combo_count());
     midi_router_init(&state.router, &k_router_callbacks);
+    position_arbiter_init(&state.arbiter);
     validate_combo_table();
     midi_din_init();
     midi_init();
@@ -862,6 +1127,7 @@ int main(void) {
             state.last_note_event_ms = now_ms;
         }
         matrix_scan_poll(handle_matrix_transition, &state);
+        flush_phys_batch(&state);
         process_event_queue(&state, now_ms);
 
         // 2. Activité CAN (union de toutes les sources) puis service CAN.
@@ -871,10 +1137,39 @@ int main(void) {
             state.last_note_event_ms);
         can_link_poll();
 
-        // 3. USB (service + déconnexion) puis réception MIDI IN bornée.
+        // 3. USB (service + déconnexion), Raw HID puis réception MIDI IN bornée.
         midi_task();
+        usb_bridge_task();
         if (midi_usb_take_disconnect()) {
             midi_router_purge_source(&state.router, MIDI_ROUTE_SOURCE_USB_IN);
+            // ADR-0033 : aucune trame Raw HID périmée. Quitter HOST_KBD sans
+            // purger virt ici : purge_virtual_positions() doit produire les
+            // relâchements effectifs et les faire passer par process_event_queue.
+            usb_bridge_reset();
+            if (state.host_kbd_mode) {
+                state.host_kbd_mode = false;
+                release_combo_output(&state);
+                combo_reset(&state.combo);
+                diag_out_printf_class(DIAG_CLASS_ALWAYS, "[BRIDGE] host_kbd=OFF\n");
+            }
+            purge_virtual_positions(&state);
+            if (state.matrix_event_count > 0u) {
+                process_event_queue(&state, now_ms);
+            }
+        }
+        {
+            uint8_t reports[BRIDGE_RX_REPORTS_PER_LOOP][BRIDGE_REPORT_SIZE];
+            const uint8_t report_count = usb_bridge_receive(
+                &reports[0][0], (uint8_t)BRIDGE_RX_REPORTS_PER_LOOP);
+
+            // Chaque rapport est un lot de scan distinct : il est traité avant
+            // le suivant pour que l'ordre relâchement puis appui reste correct.
+            for (uint8_t index = 0u; index < report_count; ++index) {
+                bridge_process_report(&state, reports[index], BRIDGE_REPORT_SIZE);
+                if (state.matrix_event_count > 0u) {
+                    process_event_queue(&state, now_ms);
+                }
+            }
         }
         if (!state.maintenance_mode) {
             midi_event_t usb_events[MIDI_RX_EVENTS_PER_LOOP];

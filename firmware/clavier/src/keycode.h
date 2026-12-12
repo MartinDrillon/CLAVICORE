@@ -36,6 +36,9 @@ typedef enum {
     KEYCODE_ONOFF_DIN_IN_SOLENOID = 20,
     KEYCODE_MIDI_LISTEN = 21,
     KEYCODE_MIDI_SEND = 22,
+    // ADR-0033 : mode « Clavier PC », ajouté EN FIN pour ne décaler aucune
+    // valeur empaquetée existante. Jamais assigné dans keymap.c (invariant 6).
+    KEYCODE_HOST_KBD = 23,
 } keycode_kind_t;
 
 // ADR-0026 : deux directions d'altération, portées par des modificateurs
@@ -181,6 +184,9 @@ typedef struct {
 #define midi_send_14 0x160Du
 #define midi_send_15 0x160Eu
 #define midi_send_16 0x160Fu
+
+// ADR-0033 : bascule du mode « Clavier PC » à l'appui simple.
+#define host_kbd 0x1700u
 
 #define KEYCODE_NOTE_VALUE(midi_note) ((keycode_t){KEYCODE_NOTE, (midi_note)})
 #define KEYCODE_BEHAVIOR(kind_value) ((keycode_t){(kind_value), 0u})

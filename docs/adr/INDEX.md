@@ -4,7 +4,7 @@ Table de recherche rapide : lis cet index **avant** d'ouvrir une ADR, et n'ouvre
 que celles dont le titre, les tags ou le résumé concernent ta tâche. Une ligne
 par ADR, triées par numéro.
 
-**Dernière vérification complète : 2026-11-30**
+**Dernière vérification complète : 2026-12-12**
 
 > Tant que cette date est « jamais », l'index peut être incomplet : liste aussi
 > `docs/adr/` (noms de fichiers) avant de conclure qu'une ADR n'existe pas.
@@ -25,6 +25,7 @@ règles actives, de la stack et des interfaces : **`./ARCHITECTURE_CURRENT.md`**
 | Mode MAINTENANCE | 0012 |
 | Keycodes, transposition, altérations, armure, MIDI clavier | `docs/usage/keycodes.md`, `docs/usage/keycodes-software.md` |
 | MIDI bidirectionnel USB/DIN (UART1), arbitre multi-sources solénoïdes, routage et canaux 1–16 | 0032 |
+| Pont USB Raw HID (événements de position 1..84, arbitre phys/virt, mode clavier PC `host_kbd`) | 0033 |
 | Combos de positions (N touches → 1 keycode) | `docs/usage/combos.md` |
 | Profil d'activation des solénoïdes (format, transfert, persistance) | 0013, 0014, 0019, 0023 |
 | Réglage à chaud par console | 0015 |
@@ -72,6 +73,7 @@ règles actives, de la stack et des interfaces : **`./ARCHITECTURE_CURRENT.md`**
 | [0027](./adr-0027-commande-console-probe-autotest-ipropi.md) | Commande console `probe` — déclenchement de l'auto-test IPROPI depuis PuTTY | Proposed | architecture, firmware, diagnostic | renumérotée 2026-10-25 (ex-0026, numéro en doublon) | Mot `probe` = demande explicite d'auto-test par la console CDC, alias `t` conservé ; aucune trame nouvelle. |
 | [0028](./adr-0028-inversion-canal-touche-intra-carte.md) | Inversion intra-carte du sens canal → touche — canal occupé le plus haut = note la plus grave du bloc | Accepted | architecture, firmware, protocol | Amende partiellement 0010 (§1, §5) | Dans un bloc, canaux parcourus 11 → 0 : canal 11 = touche la plus grave. Inter-cartes et flash v2 inchangés. |
 | [0032](./adr-0032-midi-bidirectionnel-usb-din-et-routage.md) | MIDI bidirectionnel USB et DIN (UART1), arbitre multi-sources solénoïdes et routage configurable | Accepted | architecture, firmware, hardware, usb, midi | — | USB MIDI bidirectionnel (Device) et DIN sur UART1, arbitre multi-sources solénoïdes, routage et canaux 1–16 configurables. |
+| [0033](./adr-0033-pont-usb-raw-hid-evenements-position-et-mode-clavier-pc.md) | Interface USB Raw HID bidirectionnelle d'événements de position (1..84) et mode clavier PC | Accepted | architecture, firmware, usb, protocol | — | Interface USB Raw HID dédiée (positions 1..84 bidirectionnelles), arbitre phys/virt, anti-note-collée et mode clavier PC (`host_kbd`). |
 
 ## Historique (conservé pour trace — ne pas ouvrir par défaut)
 
@@ -94,7 +96,7 @@ citée. Elles restent la trace de la décision et de sa justification.
 
 - **Collision 0026 corrigée le 2026-10-25** : l'ADR `probe` (Proposed, jamais
   implémentée — `bringup_console.c` ne connaît que `t`) est devenue **0027**.
-   Le 0026 restant est celui des keycodes. Prochain numéro libre : **0033**.
+   Le 0026 restant est celui des keycodes. Prochain numéro libre : **0034**.
 - **Archivage du 2026-11-11** : les ADR-0011, 0026, 0029, 0030 et 0031 (keycodes, altérations, armure, transpositions temporaires, combos) passent au statut `Superseded` ; la règle en vigueur est portée par `docs/usage/keycodes.md`, `docs/usage/keycodes-software.md` et `docs/usage/combos.md`. Elles restent dans **Historique**, conservées pour trace.
 - Les fichiers `impact-adr-*.md` de `docs/specs/historique/` sont les fiches d'impact
   détaillées ; ils ne sont pas des ADR et ne doivent pas être ajoutés ici.

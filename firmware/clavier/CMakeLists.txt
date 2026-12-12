@@ -38,6 +38,7 @@ add_custom_target(clavier_pinmap
 add_executable(clavier
     src/main.c
     src/bringup_console.c
+    src/bridge_proto.c
     src/can_link.c
     src/combo.c
     src/commissioning.c
@@ -49,9 +50,11 @@ add_executable(clavier
     src/midi_parse.c
     src/midi_router.c
     src/note_state.c
+    src/position_arbiter.c
     src/profile_tuning.c
     src/diag_log.c
     src/diag_out.c
+    src/usb_bridge.c
     src/usb_log.c
     src/usb_descriptors.c
     ${CMAKE_CURRENT_LIST_DIR}/../../shared/protocol/can_protocol.c
