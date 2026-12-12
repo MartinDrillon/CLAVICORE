@@ -13,7 +13,7 @@ static const uint8_t alteration_root_pitch_class[KEYCODE_ALTERATION_ROOT_COUNT] 
 
 // ADR-0029 : table des 14 armures. Index [mode][tonique][classe] avec classes
 // {DO, RE, MI, FA, SOL, LA, SI} ; valeur 0 = naturel, 1 = dièse, 2 = bémol.
-// mode 0 = CLE_B (mineur), mode 1 = CLE_D (majeur).
+// mode 0 = cle_b (mineur), mode 1 = cle_d (majeur).
 static const uint8_t armure_table[2][KEYCODE_ALTERATION_ROOT_COUNT][KEYCODE_ALTERATION_ROOT_COUNT] = {
     {
         {0u, 0u, 2u, 0u, 0u, 2u, 2u}, // DO mineur : sib, mib, lab
@@ -171,7 +171,7 @@ void keycode_press(keycode_state_t *state, keycode_t keycode) {
         case KEYCODE_TEMP_TRANSPOSE_ST:
         case KEYCODE_TEMP_TRANSPOSE_OCT:
             // ADR-0030 : transpositions temporaires suivies dans main.c hors
-            // de cet état (UNTRANSPOSE ne les annule pas) ; inertes ici.
+            // de cet état (untranspose ne les annule pas) ; inertes ici.
             break;
         case KEYCODE_NONE:
         case KEYCODE_NOTE:
@@ -216,7 +216,7 @@ static int8_t keycode_alteration_delta(uint8_t state, uint8_t root_pitch_class,
 }
 
 int8_t keycode_temp_delta(keycode_temp_t direction, int16_t resolved_note) {
-    // ADR-0029 §5 (amendement) : TEMP_D monte d'un demi-ton, TEMP_B descend
+    // ADR-0029 §5 (amendement) : temp_d monte d'un demi-ton, temp_b descend
     // d'un demi-ton, quelle que soit la touche (blanche ou noire). Le delta est
     // ajouté par l'appelant à la note déjà résolue (armure / surcouche ALT).
     (void)resolved_note;

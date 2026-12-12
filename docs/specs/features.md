@@ -8,9 +8,9 @@ Firmware fonctionnel au 2026-11-12. « Hôte » = binaire compilé par
 | Feature | Ce que ça fait | Test hôte | Test banc / console |
 |---|---|---|---|
 | Matrice 80 touches |Lecture des touches, anti-rebond | — | `tests/historique/clavier_matrix_scan_manual.md` |
-| Keycodes de jeu (`N_*`, `NONE`, `GET_UID`, `T_GLOB_*`, `T_OCT_*`) | Notes fixes et fonctions de contrôle | `test_keycode_alteration` | `tests/clavier_keycode_keymap_manual.md` ; UID : `tests/historique/can_phase3_uid.md` |
-| Altérations maintenues `ALT_B`/`ALT_D`, armures `CLE_B`/`CLE_D`, temporaires `TEMP_B`/`TEMP_D` | Bémol/dièse, armure, ±1 demi-ton au jeu | `test_keycode_alteration` (546 vérif.) | `tests/historique/clavier_alteration_manual.md` ; doc : [keycodes.md](keycodes.md) |
-| Transpositions temporaires par côté `T_TEMP_*` + `UNTRANSPOSE` | Transposer sans réécrire le keymap | `test_keycode_alteration` | `tests/clavier_keycode_keymap_manual.md` §4 |
+| Keycodes de jeu (`n_*`, `none`, `get_uid`, `t_glob_*`, `t_oct_*`) | Notes fixes et fonctions de contrôle | `test_keycode_alteration` | `tests/clavier_keycode_keymap_manual.md` ; UID : `tests/historique/can_phase3_uid.md` |
+| Altérations maintenues `alt_b`/`alt_d`, armures `cle_b`/`cle_d`, temporaires `temp_b`/`temp_d` | Bémol/dièse, armure, ±1 demi-ton au jeu | `test_keycode_alteration` (546 vérif.) | `tests/historique/clavier_alteration_manual.md` ; doc : [keycodes.md](keycodes.md) |
+| Transpositions temporaires par côté `t_temp_*` + `untranspose` | Transposer sans réécrire le keymap | `test_keycode_alteration` | `tests/clavier_keycode_keymap_manual.md` §4 |
 | MIDI USB composite + DIN | Notes vers un hôte MIDI | — | `tests/historique/clavier_usb_midi_manual.md` |
 | Combos de positions (2..8 → 1 keycode) | Raccourcis par accords | `test_combo` (183 vérif.) | table livrée vide, **matériel non validé** ; doc : [combos.md](combos.md) |
 | Auto-test IPROPI + commissioning (UID→canal→touche) | Découvrir et occuper les solénoïdes (bouton 3 s), table persistante | `test_phase3_helpers` | `tests/historique/ipropi_selftest_phase3b.md`, `tests/historique/bringup_commissioning_provisoire.md`, `tests/historique/phase3b_bout_en_bout.md` ; PuTTY `t`, `d`, `m` |

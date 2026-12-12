@@ -6,7 +6,7 @@ flashing as described in `historique/clavier_matrix_scan_manual.md`.
 
 1. Press and release positions 1, 61, and 72. The output must respectively
    identify `note 56`, `unused`, and `unused`.
-2. Press position 84 (keycode `MAINT`) with a valid commissioning table present.
+2. Press position 84 (keycode `maint`) with a valid commissioning table present.
    The output must be `[MODE] maintenance=ON`, **not** a `behavior ... pressed`
    line: position 84 no longer carries the `A_fa` alteration (ADR-0006 §1). A
    second press must produce `[MODE] maintenance=OFF`. See

@@ -137,4 +137,4 @@ ci-dessus qui les révèle indirectement.
   `m` et `l` interprètent leurs arguments ; `m` sans `stats` affiche l'état et
   ignore le reste de la ligne.
 - Aucune commande de la console n'écrit, n'efface ni ne remappe la table de
-  commissioning. `GET_UID` est un **keycode clavier**, pas une commande PuTTY.
+  commissioning. `get_uid` est un **keycode clavier**, pas une commande PuTTY.

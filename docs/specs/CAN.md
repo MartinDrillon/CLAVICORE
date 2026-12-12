@@ -38,7 +38,7 @@ ADR-0005,
   `0x40 ANCHOR_SHIFT` ; **sens intra-carte inversé** (canaux parcourus 11 → 0,
   canal occupé le plus haut = note la plus grave du bloc) ; voir la section
   « Règle d'assignation des touches » plus bas.
-- **Mode MAINTENANCE (ADR-0012 — implémenté dans le code)** : le keycode `MAINT`
+- **Mode MAINTENANCE (ADR-0012 — implémenté dans le code)** : le keycode `maint`
   (position 84, `firmware/clavier/src/keymap.c:41`) bascule le mode
   (`firmware/clavier/src/main.c:162`) ; la poussée part en `SOLENOID_COMMAND`
   `command = 2` (`firmware/clavier/src/can_link.c:2983`), appliquée côté Moteur

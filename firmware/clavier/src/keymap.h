@@ -24,7 +24,7 @@ typedef struct {
 keycode_t keymap_keycode_for_position(uint8_t position);
 
 // ADR-0031 : la table de combos est terminée par une entrée sentinelle
-// { NULL, 0, 0, NONE }. Le nombre retourné exclut la sentinelle.
+// { NULL, 0, 0, none }. Le nombre retourné exclut la sentinelle.
 uint8_t keymap_combo_count(void);
 const keymap_combo_t *keymap_combo_at(uint8_t index);
 bool keymap_combo_is_member(uint8_t position);

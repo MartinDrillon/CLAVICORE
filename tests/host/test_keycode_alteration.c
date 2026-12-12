@@ -61,22 +61,22 @@ static int16_t delta_at(const keycode_modifiers_t *modifiers, uint8_t position) 
 }
 
 static void test_keycode_values(void) {
-    CHECK(NONE == 0x0000u);
-    CHECK(ALT_B == 0x0800u);
-    CHECK(ALT_D == 0x0801u);
-    CHECK(UNTRANSPOSE == 0x0B00u);
-    CHECK(MAINT == 0x0A00u);
-    CHECK(GET_UID == 0x0900u);
-    CHECK(T_GLOB_UP == 0x0200u);
-    CHECK(T_GLOB_DOWN == 0x0300u);
-    CHECK(T_OCT_L_UP == 0x0400u);
-    CHECK(T_OCT_L_DOWN == 0x0500u);
-    CHECK(T_OCT_R_UP == 0x0600u);
-    CHECK(T_OCT_R_DOWN == 0x0700u);
-    CHECK(CLE_B == 0x0C00u);
-    CHECK(CLE_D == 0x0C01u);
-    CHECK(TEMP_B == 0x0D00u);
-    CHECK(TEMP_D == 0x0D01u);
+    CHECK(none == 0x0000u);
+    CHECK(alt_b == 0x0800u);
+    CHECK(alt_d == 0x0801u);
+    CHECK(untranspose == 0x0B00u);
+    CHECK(maint == 0x0A00u);
+    CHECK(get_uid == 0x0900u);
+    CHECK(t_glob_up == 0x0200u);
+    CHECK(t_glob_down == 0x0300u);
+    CHECK(t_oct_l_up == 0x0400u);
+    CHECK(t_oct_l_down == 0x0500u);
+    CHECK(t_oct_r_up == 0x0600u);
+    CHECK(t_oct_r_down == 0x0700u);
+    CHECK(cle_b == 0x0C00u);
+    CHECK(cle_d == 0x0C01u);
+    CHECK(temp_b == 0x0D00u);
+    CHECK(temp_d == 0x0D01u);
     CHECK(KEYCODE_CLE == 12);
     CHECK(KEYCODE_TEMP == 13);
 }
@@ -90,19 +90,19 @@ static void test_temp_transpose_values(void) {
     CHECK(KEYCODE_TEMP_TRANSPOSE_R_UP == 2);
     CHECK(KEYCODE_TEMP_TRANSPOSE_R_DOWN == 3);
 
-    CHECK(T_TEMP_ST_L_UP == 0x0E00u);
-    CHECK(T_TEMP_ST_L_DOWN == 0x0E01u);
-    CHECK(T_TEMP_ST_R_UP == 0x0E02u);
-    CHECK(T_TEMP_ST_R_DOWN == 0x0E03u);
-    CHECK(T_TEMP_OCT_L_UP == 0x0F00u);
-    CHECK(T_TEMP_OCT_L_DOWN == 0x0F01u);
-    CHECK(T_TEMP_OCT_R_UP == 0x0F02u);
-    CHECK(T_TEMP_OCT_R_DOWN == 0x0F03u);
+    CHECK(t_temp_st_l_up == 0x0E00u);
+    CHECK(t_temp_st_l_down == 0x0E01u);
+    CHECK(t_temp_st_r_up == 0x0E02u);
+    CHECK(t_temp_st_r_down == 0x0E03u);
+    CHECK(t_temp_oct_l_up == 0x0F00u);
+    CHECK(t_temp_oct_l_down == 0x0F01u);
+    CHECK(t_temp_oct_r_up == 0x0F02u);
+    CHECK(t_temp_oct_r_down == 0x0F03u);
 
-    CHECK(((T_TEMP_ST_L_UP >> 8u) & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_ST);
-    CHECK((T_TEMP_ST_L_UP & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_L_UP);
-    CHECK(((T_TEMP_OCT_R_DOWN >> 8u) & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_OCT);
-    CHECK((T_TEMP_OCT_R_DOWN & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_R_DOWN);
+    CHECK(((t_temp_st_l_up >> 8u) & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_ST);
+    CHECK((t_temp_st_l_up & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_L_UP);
+    CHECK(((t_temp_oct_r_down >> 8u) & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_OCT);
+    CHECK((t_temp_oct_r_down & 0xFFu) == (uint16_t)KEYCODE_TEMP_TRANSPOSE_R_DOWN);
 }
 
 static void test_armure_table_and_audible(void) {
@@ -156,7 +156,7 @@ static void test_armure_persists_and_untranspose(void) {
     keycode_state_t state;
     bool applied = false;
 
-    // Armure SOL mineur (sib, mib) : persiste, UNTRANSPOSE remet tout à zéro.
+    // Armure SOL mineur (sib, mib) : persiste, untranspose remet tout à zéro.
     keycode_state_init(&state);
     CHECK(keycode_armure_apply(&state, KEYCODE_CLE_MINOR, 67u, &applied));
     CHECK(applied);
@@ -185,7 +185,7 @@ static void test_alt_overlay_on_armure(void) {
     CHECK(applied);
     CHECK(keycode_alteration_for_note(&state, 65u) == 1);
 
-    // Pose d'une surcouche ALT_B sur FA : FA devient bémol (état 2).
+    // Pose d'une surcouche alt_b sur FA : FA devient bémol (état 2).
     CHECK(keycode_alteration_toggle(&state, KEYCODE_ALTERATION_B, 65u, &root, &new_state));
     CHECK(keycode_alteration_for_note(&state, 65u) == -1);
 
@@ -206,7 +206,7 @@ static void test_enharmonic_conflict_with_armure(void) {
     CHECK(applied);
     CHECK(keycode_alteration_for_note(&state, 63u) == -1);
 
-    // ALT_B sur MI : la classe MI (bémol) revendique aussi 63 -> +1, plus
+    // alt_b sur MI : la classe MI (bémol) revendique aussi 63 -> +1, plus
     // récente -> elle gagne.
     CHECK(keycode_alteration_toggle(&state, KEYCODE_ALTERATION_B, 64u, &root, &new_state));
     CHECK(keycode_alteration_for_note(&state, 63u) == 1);
@@ -222,7 +222,7 @@ static void test_new_armure_clears_overlay(void) {
     uint8_t root;
     uint8_t new_state;
 
-    // Surcouche ALT_B sur DO, puis nouvelle armure : la surcouche disparaît.
+    // Surcouche alt_b sur DO, puis nouvelle armure : la surcouche disparaît.
     keycode_state_init(&state);
     CHECK(keycode_alteration_toggle(&state, KEYCODE_ALTERATION_B, 60u, &root, &new_state));
     CHECK(keycode_alteration_for_note(&state, 60u) == -1);
@@ -255,7 +255,7 @@ static void test_temp_notes(void) {
     note_state_t notes;
     uint8_t midi_note;
 
-    // TEMP_B : fa->mi, fa#->fa, sol#->sol, la->lab, do#->do (aucune armure).
+    // temp_b : fa->mi, fa#->fa, sol#->sol, la->lab, do#->do (aucune armure).
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(note_state_press(&notes, &state, 62u, 65u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
@@ -269,7 +269,7 @@ static void test_temp_notes(void) {
     CHECK(note_state_press(&notes, &state, 62u, 61u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 60u); // do# -> do
 
-    // TEMP_D : mi->fa, fa->fa#, sib->si, do#->ré.
+    // temp_d : mi->fa, fa->fa#, sib->si, do#->ré.
     CHECK(note_state_press(&notes, &state, 62u, 64u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
     CHECK(midi_note == 65u); // mi -> fa
     CHECK(note_state_press(&notes, &state, 62u, 65u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
@@ -286,7 +286,7 @@ static void test_temp_chain_and_bounds(void) {
     bool applied = false;
     uint8_t midi_note;
 
-    // Armure RE mineur (sib) + TEMP_D sur SI (71) : 71 -> 70 (sib) -> 71 (si).
+    // Armure RE mineur (sib) + temp_d sur SI (71) : 71 -> 70 (sib) -> 71 (si).
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(keycode_armure_apply(&state, KEYCODE_CLE_MINOR, 62u, &applied));
@@ -294,26 +294,26 @@ static void test_temp_chain_and_bounds(void) {
     CHECK(note_state_press(&notes, &state, 62u, 71u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));
     CHECK(midi_note == 71u);
 
-    // LA (69) + TEMP_B + transposition globale +2 : 69 -> 68 -> 70.
+    // LA (69) + temp_b + transposition globale +2 : 69 -> 68 -> 70.
     keycode_state_init(&state);
     note_state_init(&notes);
     state.global_semitones = 2;
     CHECK(note_state_press(&notes, &state, 62u, 69u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 70u);
 
-    // Wrap d'octave : DO2 (36) + TEMP_B -> SI1 (35).
+    // Wrap d'octave : DO2 (36) + temp_b -> SI1 (35).
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(note_state_press(&notes, &state, 62u, 36u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 35u);
 
-    // Base 0 + TEMP_B : -1 borné à 0.
+    // Base 0 + temp_b : -1 borné à 0.
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(note_state_press(&notes, &state, 62u, 0u, (int8_t)KEYCODE_TEMP_FLAT, 0, &midi_note));
     CHECK(midi_note == 0u);
 
-    // Base 127 + TEMP_D : +1 borné à 127.
+    // Base 127 + temp_d : +1 borné à 127.
     keycode_state_init(&state);
     note_state_init(&notes);
     CHECK(note_state_press(&notes, &state, 62u, 127u, (int8_t)KEYCODE_TEMP_SHARP, 0, &midi_note));

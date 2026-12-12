@@ -25,7 +25,7 @@ typedef struct {
 ```
 
 La table est terminée par **une seule entrée sentinelle**
-`{ NULL, 0u, 0u, NONE }` ; `keymap_combo_count()` compte les entrées qui la
+`{ NULL, 0u, 0u, none }` ; `keymap_combo_count()` compte les entrées qui la
 précèdent. Exemple (à décommenter et adapter : la liste de positions doit
 rester vivante tant que la table y fait référence) :
 
@@ -35,14 +35,14 @@ rester vivante tant que la table y fait référence) :
  * ...
  * static const keymap_combo_t combo_table[] = {
  *     { .positions = combo_exemple_positions, .count = 2u,
- *       .timeout_ms = 50u, .binding = N_DO4 },
- *     { NULL, 0u, 0u, NONE },   // sentinelle, toujours en dernier
+ *       .timeout_ms = 50u, .binding = n_do4 },
+ *     { NULL, 0u, 0u, none },   // sentinelle, toujours en dernier
  * };
  */
 ```
 
-`binding` accepte **n'importe quel keycode** : note `N_*`, `ALT_*`, `CLE_*`,
-`TEMP_*`, `T_TEMP_*`, `T_GLOB_*`, `T_OCT_*`, `UNTRANSPOSE`, `MAINT`, `GET_UID`.
+`binding` accepte **n'importe quel keycode** : note `n_*`, `alt_*`, `cle_*`,
+`temp_*`, `t_temp_*`, `t_glob_*`, `t_oct_*`, `untranspose`, `maint`, `get_uid`.
 Le firmware n'impose ni liste blanche, ni mode, ni condition d'usage.
 
 ## Sémantique
@@ -99,7 +99,7 @@ dans `note_state` (indexé par position). Elle compte comme note active pour
 refuser un auto-test pendant le jeu. En maintenance, elle suit le chemin de
 poussée maintenance comme une note physique.
 
-Les keycodes momentanés (`ALT_*`, `CLE_*`, `TEMP_*`, `T_TEMP_*`) sont maintenus
+Les keycodes momentanés (`alt_*`, `cle_*`, `temp_*`, `t_temp_*`) sont maintenus
 pendant le combo et relâchés avec lui. Lors d'une bascule de mode maintenance,
 une sortie de combo encore tenue est relâchée avant de couper les notes.
 

@@ -12,7 +12,7 @@
     ],
     "corrections_appliquees_a_la_generation": [
       "T_OctupD / T_OctdownD : la position 72 (listee dans le .txt source comme affectee) a ete retiree de leur scope, car le tableau POSITION PHYSIQUE mis a jour la marque XX (inutilisee). A corriger egalement dans le .txt source pour rester coherent.",
-      "ADR-0026 : la position 73 porte UNTRANSPOSE (la base_layer listait par derive A_do). Les positions 81, 82, 83 (anciens A_si/A_la/A_sol) sont desormais libres ; le .txt source est mis a jour en consequence."
+      "ADR-0026 : la position 73 porte untranspose (la base_layer listait par derive A_do). Les positions 81, 82, 83 (anciens A_si/A_la/A_sol) sont desormais libres ; le .txt source est mis a jour en consequence."
     ],
     "decisions_validees": [
       "Les bornes MIDI [0,127] sont appliquées par clamp après les altérations (A_) et les transpositions (T_).",
@@ -20,7 +20,7 @@
       "En cas de conflit entre A_ actifs, la dernière altération modifiée l'emporte pour la note revendiquée.",
       "Une note déjà active n'est pas modifiée rétroactivement par un changement d'état T_/A_ ; seules les prochaines pressions utilisent le nouvel état.",
       "T_GlobUp et T_GlobDown existent comme comportements mais ne sont pas assignés dans le keymap actuel.",
-      "La position 84 porte le code MAINT (mode maintenance), pas une alteration : la poussee maintenance est en polarite inverse du jeu normal, tenue jusqu'au relachement et coupee a 20 s (ADR-0006, ADR-0012).",
+      "La position 84 porte le code maint (mode maintenance), pas une alteration : la poussee maintenance est en polarite inverse du jeu normal, tenue jusqu'au relachement et coupee a 20 s (ADR-0006, ADR-0012).",
       "ADR-0026 : l'alteration est portee par deux modificateurs maintenus, A_b (bemol) en 74 et A_d (diese) en 75. Les cinq anciens codes par racine (A_do/A_re/A_mi/A_fa/A_sol/A_la/A_si) disparaissent."
     ]
   },
@@ -750,7 +750,7 @@
       "69": "N_la3",
       "70": "N_si3",
       "71": "N_dod3",
-      "73": "UNTRANSPOSE",
+      "73": "untranspose",
       "74": "A_b",
       "75": "A_d",
       "76": "T_GlobUp",
@@ -758,7 +758,7 @@
       "78": "T_OctupG",
       "79": "T_OctupD",
       "80": "T_OctdownD",
-      "84": "MAINT"
+      "84": "maint"
     }
   },
   "behaviors": {
@@ -1012,7 +1012,7 @@
     "mode": {
       "description": "Codes de mode operatoire (non musicaux). Bascule sur front d'appui uniquement, sans effet au relachement. Aucune note MIDI n'est emise pendant ces modes : seul le chemin CAN est utilise.",
       "codes": {
-        "MAINT": {
+        "maint": {
           "kind": "mode_toggle",
           "keymap_position": 84,
           "mode": "maintenance",

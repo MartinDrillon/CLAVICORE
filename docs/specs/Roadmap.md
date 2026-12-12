@@ -124,7 +124,7 @@ Premier test de communication entre la carte clavier et une unique carte moteur
  `A3FA4C99CA526F4B`, voir addenda ADR-0003).
  - [x] Valider PIO/IRQ can2040 sur RP2350 (Clavier) ET sur RP2354B (Moteur) — validé en Phase 3a
  - [x] Décider du vendoring de `can2040` : fait (sous-module git, ADR-0002)
-- [x] Écrire `can_protocol.h` (`shared/protocol/can_protocol.h` + `.c`). Première fonction à programmer, en bring-up : lorsqu’un keycode spécial (`GET_UID`) assigné à une touche de la matrice du clavier est joué, les cartes RP2354 présentes sur le nœud renvoient leur UID — code écrit (`KEYCODE_GET_UID`, `can_link.c` Clavier/Moteur, ligne `[UID]` sur CDC) et validé sur bus réel
+- [x] Écrire `can_protocol.h` (`shared/protocol/can_protocol.h` + `.c`). Première fonction à programmer, en bring-up : lorsqu’un keycode spécial (`get_uid`) assigné à une touche de la matrice du clavier est joué, les cartes RP2354 présentes sur le nœud renvoient leur UID — code écrit (`KEYCODE_GET_UID`, `can_link.c` Clavier/Moteur, ligne `[UID]` sur CDC) et validé sur bus réel
 
 ### Phase 3b — Auto-test IPROPI, table flash et commande solénoïde
 
@@ -255,7 +255,7 @@ vérifications, 0 échec) ; la campagne **de banc** reste à faire
 ## Commissioning 
 
 1. Mise sous tension d’une carte à la fois.
-2. Exécuter le relevé d’UID Phase 3a (`GET_UID` / annonce de boot), puis noter
+2. Exécuter le relevé d’UID Phase 3a (`get_uid` / annonce de boot), puis noter
    l’UID et la position physique de la carte.
 3. Remplir `uid_position.h` avec les 5 UID et leur ordre dans le nœud CAN : la
    carte à l'extrémité **grave** (celle qui porte `DO2`) doit être déclarée en

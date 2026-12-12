@@ -19,17 +19,17 @@ static int g_checks = 0;
     } while (0)
 
 static const uint16_t k_listen_values[16] = {
-    MIDI_LISTEN_1,  MIDI_LISTEN_2,  MIDI_LISTEN_3,  MIDI_LISTEN_4,
-    MIDI_LISTEN_5,  MIDI_LISTEN_6,  MIDI_LISTEN_7,  MIDI_LISTEN_8,
-    MIDI_LISTEN_9,  MIDI_LISTEN_10, MIDI_LISTEN_11, MIDI_LISTEN_12,
-    MIDI_LISTEN_13, MIDI_LISTEN_14, MIDI_LISTEN_15, MIDI_LISTEN_16,
+    midi_listen_1,  midi_listen_2,  midi_listen_3,  midi_listen_4,
+    midi_listen_5,  midi_listen_6,  midi_listen_7,  midi_listen_8,
+    midi_listen_9,  midi_listen_10, midi_listen_11, midi_listen_12,
+    midi_listen_13, midi_listen_14, midi_listen_15, midi_listen_16,
 };
 
 static const uint16_t k_send_values[16] = {
-    MIDI_SEND_1,  MIDI_SEND_2,  MIDI_SEND_3,  MIDI_SEND_4,
-    MIDI_SEND_5,  MIDI_SEND_6,  MIDI_SEND_7,  MIDI_SEND_8,
-    MIDI_SEND_9,  MIDI_SEND_10, MIDI_SEND_11, MIDI_SEND_12,
-    MIDI_SEND_13, MIDI_SEND_14, MIDI_SEND_15, MIDI_SEND_16,
+    midi_send_1,  midi_send_2,  midi_send_3,  midi_send_4,
+    midi_send_5,  midi_send_6,  midi_send_7,  midi_send_8,
+    midi_send_9,  midi_send_10, midi_send_11, midi_send_12,
+    midi_send_13, midi_send_14, midi_send_15, midi_send_16,
 };
 
 static const char *const k_listen_names[16] = {
@@ -66,18 +66,18 @@ static void test_enum_values_preserved(void) {
 }
 
 static void test_toggle_macros(void) {
-    CHECK(ONOFF_SOLENOID == 0x1000u);
-    CHECK(ONOFF_USB_OUT == 0x1100u);
-    CHECK(ONOFF_DIN_OUT == 0x1200u);
-    CHECK(ONOFF_USB_IN_SOLENOID == 0x1300u);
-    CHECK(ONOFF_DIN_IN_SOLENOID == 0x1400u);
+    CHECK(onoff_solenoid == 0x1000u);
+    CHECK(onoff_usb_out == 0x1100u);
+    CHECK(onoff_din_out == 0x1200u);
+    CHECK(onoff_usb_in_solenoid == 0x1300u);
+    CHECK(onoff_din_in_solenoid == 0x1400u);
 
-    CHECK(((ONOFF_SOLENOID >> 8u) & 0xFFu) == (uint16_t)KEYCODE_ONOFF_SOLENOID);
-    CHECK(((ONOFF_USB_OUT >> 8u) & 0xFFu) == (uint16_t)KEYCODE_ONOFF_USB_OUT);
-    CHECK(((ONOFF_DIN_OUT >> 8u) & 0xFFu) == (uint16_t)KEYCODE_ONOFF_DIN_OUT);
-    CHECK(((ONOFF_USB_IN_SOLENOID >> 8u) & 0xFFu) ==
+    CHECK(((onoff_solenoid >> 8u) & 0xFFu) == (uint16_t)KEYCODE_ONOFF_SOLENOID);
+    CHECK(((onoff_usb_out >> 8u) & 0xFFu) == (uint16_t)KEYCODE_ONOFF_USB_OUT);
+    CHECK(((onoff_din_out >> 8u) & 0xFFu) == (uint16_t)KEYCODE_ONOFF_DIN_OUT);
+    CHECK(((onoff_usb_in_solenoid >> 8u) & 0xFFu) ==
           (uint16_t)KEYCODE_ONOFF_USB_IN_SOLENOID);
-    CHECK(((ONOFF_DIN_IN_SOLENOID >> 8u) & 0xFFu) ==
+    CHECK(((onoff_din_in_solenoid >> 8u) & 0xFFu) ==
           (uint16_t)KEYCODE_ONOFF_DIN_IN_SOLENOID);
 }
 
@@ -92,10 +92,10 @@ static void test_channel_macros(void) {
     }
 
     // L'encodage 16 bits (kind << 8) | value est conservé.
-    CHECK(MIDI_LISTEN_1 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_LISTEN, 0u));
-    CHECK(MIDI_LISTEN_16 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_LISTEN, 15u));
-    CHECK(MIDI_SEND_1 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_SEND, 0u));
-    CHECK(MIDI_SEND_16 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_SEND, 15u));
+    CHECK(midi_listen_1 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_LISTEN, 0u));
+    CHECK(midi_listen_16 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_LISTEN, 15u));
+    CHECK(midi_send_1 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_SEND, 0u));
+    CHECK(midi_send_16 == KEYCODE_STORAGE_PACK(KEYCODE_MIDI_SEND, 15u));
 }
 
 static void test_names(void) {

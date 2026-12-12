@@ -25,35 +25,35 @@ static const uint8_t k_pos_1_3[] = { 1u, 3u };
 static const uint8_t k_pos_2_3[] = { 2u, 3u };
 
 static const keymap_combo_t k_table_basic[] = {
-    { k_pos_1_2, 2u, 50u, N_DO4 },
+    { k_pos_1_2, 2u, 50u, n_do4 },
 };
 
 static const keymap_combo_t k_table_three[] = {
-    { k_pos_1_2_3, 3u, 50u, N_DO4 },
+    { k_pos_1_2_3, 3u, 50u, n_do4 },
 };
 
 static const keymap_combo_t k_table_precedence[] = {
-    { k_pos_1_2_3, 3u, 50u, N_RE4 },
-    { k_pos_3_4, 2u, 50u, N_DO4 },
+    { k_pos_1_2_3, 3u, 50u, n_re4 },
+    { k_pos_3_4, 2u, 50u, n_do4 },
 };
 
 static const keymap_combo_t k_table_tie[] = {
-    { k_pos_1_3, 2u, 50u, N_DO4 },
-    { k_pos_2_3, 2u, 50u, N_RE4 },
+    { k_pos_1_3, 2u, 50u, n_do4 },
+    { k_pos_2_3, 2u, 50u, n_re4 },
 };
 
 static const keymap_combo_t k_table_momentary[] = {
-    { k_pos_1_2, 2u, 50u, ALT_B },
+    { k_pos_1_2, 2u, 50u, alt_b },
 };
 
 static const keymap_combo_t k_table_shared[] = {
-    { k_pos_1_3, 2u, 50u, N_DO4 },
-    { k_pos_2_3, 2u, 50u, N_RE4 },
+    { k_pos_1_3, 2u, 50u, n_do4 },
+    { k_pos_2_3, 2u, 50u, n_re4 },
 };
 
 static const keymap_combo_t k_table_two_active[] = {
-    { k_pos_1_2, 2u, 50u, N_DO4 },
-    { k_pos_3_4, 2u, 50u, N_RE4 },
+    { k_pos_1_2, 2u, 50u, n_do4 },
+    { k_pos_3_4, 2u, 50u, n_re4 },
 };
 
 static combo_state_t g_state;

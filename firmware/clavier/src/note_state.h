@@ -15,7 +15,7 @@ typedef struct {
     uint8_t midi_note[KEYMAP_POSITION_COUNT + 1u];
     uint8_t active_count;
     // ADR-0032 : la position contribue-t-elle actuellement à la source LOCAL
-    // de l'arbitre solénoïde ? Invalidée lors d'une coupure ONOFF_SOLENOID.
+    // de l'arbitre solénoïde ? Invalidée lors d'une coupure onoff_solenoid.
     bool local_contribute[KEYMAP_POSITION_COUNT + 1u];
     // Destination TX mémorisée au moment du Note On (note, canal, sorties).
     bool tx_valid[KEYMAP_POSITION_COUNT + 1u];

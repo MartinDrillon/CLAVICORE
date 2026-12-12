@@ -36,7 +36,7 @@ typedef struct {
     uint8_t maintenance_midi_note;
     uint32_t maintenance_started_ms;
     // ADR-0026 / ADR-0029 / ADR-0030 : modificateurs maintenus ALT/CLE/TEMP/
-    // TEMP_ST/TEMP_OCT, hors keycode_state_t (que UNTRANSPOSE remet à zéro).
+    // TEMP_ST/TEMP_OCT, hors keycode_state_t (que untranspose remet à zéro).
     // La dernière direction encore enfoncée gagne, par famille et par côté.
     keycode_modifiers_t modifiers;
     // File d'un lot de scan, vidée après le poll (≤ MATRIX_KEY_COUNT).
