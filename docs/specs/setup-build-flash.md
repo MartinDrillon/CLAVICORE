@@ -51,7 +51,7 @@ dupliquer leurs commandes ici.
 ## 2. Préparation du dépôt
 
 ```powershell
-$ROOT = "D:\Documents\MUSIQUE\EPINETTE\Kit Heugel_Bedard"
+$ROOT = "D:\Documents\MetaClavicore\clavicore"
 Set-Location $ROOT
 git submodule update --init --recursive
 ```
