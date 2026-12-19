@@ -182,8 +182,8 @@ static void handle_solenoid_command(const struct can2040_msg *msg, uint32_t now_
     }
 
     if (command.command == CAN_SOLENOID_COMMAND_ON) {
-        driver_result =
-            solenoid_driver_note_on(&board_drivers[command.channel], command.velocity, now_us);
+        driver_result = solenoid_driver_note_on(&board_drivers[command.channel], command.velocity,
+                                                 command.pull_duty_permil, now_us);
     } else if (command.command == CAN_SOLENOID_COMMAND_PUSH_ON) {
         driver_result = solenoid_driver_push_start(&board_drivers[command.channel], now_us);
     } else {

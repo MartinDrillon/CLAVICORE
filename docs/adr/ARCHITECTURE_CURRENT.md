@@ -1,6 +1,6 @@
 # Architecture courante — Clavicore
 
-**État au 2026-12-12.** Une page, à lire avant `Detail_architecture.md`.
+**État au 2026-12-13.** Une page, à lire avant `Detail_architecture.md`.
 Elle consolide les règles **en vigueur** ; elle ne remplace ni `AGENTS.md`
 (invariants) ni les ADR (justification). En cas de divergence : `AGENTS.md` >
 ADR acceptée > ce document. Le détail d'implémentation est dans
@@ -83,9 +83,25 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 - Transfert `PROFILE_BEGIN`/`CHUNK`/`COMMIT` (`0x420`–`0x422`) au lancement de
   l'auto-test ; validation CRC32 + contrôles structurels ; persistance flash
   Moteur en secteurs A/B avec numéro de séquence (survit coupure et reflash SWD).
-- Format **v3 : 54 octets, 9 chunks, version flash 3** ; plus aucun `*_max_us` :
-  la durée de chaque phase du profil est seule autorité, sans écrêtage ni rejet
-  « durée > max » (ADR-0014 amendée 2026-10-25).
+- Format **v4 : 55 octets, 10 chunks, version flash 4** (ADR-0034, 2026-12-13) ;
+  plus aucun `*_max_us` : la durée de chaque phase du profil est seule autorité,
+  sans écrêtage ni rejet « durée > max » (ADR-0014 amendée 2026-10-25).
+- **Décroissance linéaire du duty PULL par corde** (ADR-0034) : champ
+  `pull_duty_decrease` (‰ par corde vers l'aigu, octet `[15]` du payload ;
+  `5u` dans le fichier compilé avec `pull_duty_pct = 70u`, soit 700 ‰ sur
+  DO2/touche 1 à 460 ‰ sur DO6/touche 49). Helper pur
+  `solenoid_profile_pull_duty_permil_for_key(profile, key 1..49)` ; contrôle
+  structurel en rejet bloc (`SOLENOID_PROFILE_ERR_DUTY`) si
+  `pull_duty_pct * 10 < hold_duty_pct * 10 + 48 * pull_duty_decrease`, avec
+  `_Static_assert` équivalent dans `solenoid_profile_config.h` ; réglable à
+  chaud (`p set pull_duty_decrease`, ADR-0015 étendu).
+- Le Clavier calcule le duty PULL effectif par touche et le transmet dans
+  `SOLENOID_COMMAND` (`0x100`, **DLC 7**) au champ `[5..6]` `pull_duty_permil`
+  (`0..1000` ‰, ou sentinelle `CAN_SOLENOID_PULL_DUTY_PROFILE = 0xFFFFu` ;
+  `0u` pour OFF/PUSH_ON) : les cartes Moteur restent anonymes (invariant 2).
+  Côté Moteur, `active_pull_duty_permil` est mémorisé à chaque ON (plafonné par
+  `duty_max_pct * 10`) et appliqué en démarrage direct PULL comme à la
+  transition IMPACT → PULL, via `pwm_hal_set_duty_permil` (0..1000).
 - Valeurs de repli compilées côté Moteur tant qu'aucun profil n'est reçu ;
   `profile_tag32` et source annoncés au boot (`PROFILE_STATUS`, `0x423`) ; toute
   divergence signalée (`PROFILE_DIVERGENT` / `PROFILE_FALLBACK_IN_USE`).
@@ -107,8 +123,9 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 - Bascule par `MAINT` (position libre, non normative), refusée sans table valide
   (`MAINTENANCE_NO_TABLE`) ou pendant un auto-test ; coupe tous les solénoïdes
   à l'entrée et à la sortie ; aucune note MIDI ; une touche de note à la fois.
-- Commande inchangée : `SOLENOID_COMMAND` (`0x100`, DLC 5), `command = 2`
-  (`PUSH_ON`) ; le Clavier ne transmet jamais de polarité.
+- Commande : `SOLENOID_COMMAND` (`0x100`, **DLC 7** depuis ADR-0034), `command = 2`
+  (`PUSH_ON`), `pull_duty_permil = 0u` (ignoré côté Moteur) ; le Clavier ne
+  transmet jamais de polarité.
 - Côté Moteur : polarité **inverse** (« REPEL »), duty `maint_duty_pct` et
   durée `maint_max_ms` (**défauts 50 % / 20 s**, données du profil), sans HOLD
   ni RELEASE, tenue jusqu'au relâchement ou à `maint_max_ms`. Dérogation
@@ -196,7 +213,7 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 ### 4.7 CAN
 - IDs et DLC définis **uniquement** dans `shared/protocol/can_protocol.h` ;
   table détaillée dans `docs/specs/CAN.md`.
-- `0x100` SOLENOID_COMMAND, `0x401` IPROPI_SELFTEST_REQUEST,
+- `0x100` SOLENOID_COMMAND (DLC 7 depuis ADR-0034), `0x401` IPROPI_SELFTEST_REQUEST,
   `0x402` IPROPI_SELFTEST_TRIGGER, `0x403`/`0x425` compteurs,
   `0x420`–`0x423` profil, `0x424` CARD_EVENT, `0x601` IPROPI_OHM.
 - Toute trame nouvelle ou modifiée = ADR + mise à jour de `shared/protocol/` +
@@ -232,6 +249,15 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
 
 ## 6. Validation acquise / non acquise
 
+- **Acquis (2026-12-13, ADR-0034)** : `powershell -File
+  tests\host\run_host_tests.ps1` → **12 suites, 2 321 vérifications, 0 échec**
+  ; build Clavier (cible `pico2`) **0 erreur / 0 warning** (`clavier.elf` text
+  106 368 o / bss 13 960 o) et build Moteur (cible `moteur_rp2354b`) **0 erreur /
+  0 warning** (`moteur.elf` text 39 636 o / bss 6 680 o) ; `gen_profile_inject`
+  OK (payload **55 o, 10 chunks**). Profil **v4** (55 o, 10 chunks, version flash
+  4, champ `pull_duty_decrease`), `SOLENOID_COMMAND` **DLC 7**
+  (`pull_duty_permil`), `pwm_hal_set_duty_permil`. Niveau N2 OK. Validation
+  **matérielle** (essais banc après flash) non acquise.
 - **Acquis (2026-12-12, ADR-0033)** : `powershell -File
    tests\host\run_host_tests.ps1` → **2 256 vérifications, 0 échec**
    (`test_bridge_proto` 138, `test_position_arbiter` 62, `test_midi_keycodes`
@@ -264,7 +290,7 @@ changement d'interface partagée exige une ADR **avant** le code (invariant 5).
   historique du 2026-10-24 (581 vérifications, quatre profils) :
   `docs/specs/historique/validation-adr-0023-25-2026-10-24.md`.
 - **Non acquis** : validation **matérielle** des chemins ADR-0023/0024/0025 et
-  du profil v3 ; pour la synchronisation, les essais **de banc** bus muet, carte
+  du profil v4 (ADR-0034 inclus) ; pour la synchronisation, les essais **de banc** bus muet, carte
   branchée après le boot du Clavier, chaîne complète et alignement `[CARD] pos=`
   restent à exécuter (`tests/historique/procedure_adr0023_sync_profil.md`). Campagnes
   `tests/historique/procedure_adr0024_reveil_uptime.md` et `tests/historique/procedure_adr0025_journal_niveaux.md`

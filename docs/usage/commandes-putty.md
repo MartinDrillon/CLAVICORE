@@ -3,7 +3,7 @@
 Référence des commandes reçues sur le port **CDC** du Clavier. Source de vérité
 du comportement : `firmware/clavier/src/bringup_console.c`,
 `firmware/clavier/src/can_link.c` et `firmware/clavier/src/profile_tuning.c`.
-Tenue à jour à chaque évolution de la console (ADR-0009, ADR-0015, ADR-0025).
+Tenue à jour à chaque évolution de la console (ADR-0009, ADR-0015, ADR-0025, ADR-0034).
 
 La console n'est compilée qu'avec `CLAVIER_CDC_CONSOLE=ON`. Dans PuTTY, forcer
 **Local echo** et **Local line editing** : le Clavier n'affiche pas les caractères
@@ -68,6 +68,7 @@ Règles de `p set` :
 | `impact_duty_pct` | Duty de l'impulsion IMPACT |
 | `pull_duration_us` | Durée de la phase PULL |
 | `pull_duty_pct` | Duty de la phase PULL |
+| `pull_duty_decrease` | Décroissance du duty PULL par corde vers l'aigu, en ‰ (ADR-0034) — refus `SOLENOID_PROFILE_ERR_DUTY` si `pull_duty_pct * 10 < hold_duty_pct * 10 + 48 * pull_duty_decrease` (plancher `hold_duty_pct` sur la 49e corde) |
 | `hold_duty_pct` | Duty de la phase HOLD |
 | `hold_duty_max_pct` | Plafond de duty en HOLD |
 | `hold_max_ms` | Durée maximale de HOLD |

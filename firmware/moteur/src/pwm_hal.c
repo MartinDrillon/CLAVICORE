@@ -47,10 +47,14 @@ uint32_t pwm_hal_actual_freq_hz(const pwm_hal_t *hal) {
 }
 
 void pwm_hal_set_duty_percent(pwm_hal_t *hal, uint32_t percent) {
-    if (percent > 100u) {
-        percent = 100u;
+    pwm_hal_set_duty_permil(hal, (percent > 100u ? 100u : percent) * 10u);
+}
+
+void pwm_hal_set_duty_permil(pwm_hal_t *hal, uint32_t permil) {
+    if (permil > 1000u) {
+        permil = 1000u;
     }
-    const uint32_t level = (((uint32_t)hal->wrap + 1u) * percent) / 100u;  // 100 % -> > wrap : toujours haut
+    const uint32_t level = (((uint32_t)hal->wrap + 1u) * permil) / 1000u;  // 1000 ‰ -> > wrap : toujours haut
     pwm_set_chan_level(hal->slice, hal->pwm_channel, (uint16_t)(level > 0xFFFFu ? 0xFFFFu : level));
 }
 

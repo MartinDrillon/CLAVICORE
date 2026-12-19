@@ -14,8 +14,8 @@ Firmware fonctionnel au 2026-11-12. « Hôte » = binaire compilé par
 | MIDI USB composite + DIN | Notes vers un hôte MIDI | — | `tests/historique/clavier_usb_midi_manual.md` |
 | Combos de positions (2..8 → 1 keycode) | Raccourcis par accords | `test_combo` (183 vérif.) | table livrée vide, **matériel non validé** ; doc : [combos.md](combos.md) |
 | Auto-test IPROPI + commissioning (UID→canal→touche) | Découvrir et occuper les solénoïdes (bouton 3 s), table persistante | `test_phase3_helpers` | `tests/historique/ipropi_selftest_phase3b.md`, `tests/historique/bringup_commissioning_provisoire.md`, `tests/historique/phase3b_bout_en_bout.md` ; PuTTY `t`, `d`, `m` |
-| Commande solénoïde `0x100` | Une touche actionne le bon solénoïde | — | `tests/historique/phase3b_bout_en_bout.md` (validité matérielle à établir) |
-| Profil solénoïdes v3 (IMPACT/PULL/HOLD/RELEASE, CRC32, flash A/B) | Régler le toucher, survivre coupure/reflash | `test_profile_sync` | `tests/historique/phase3b_profil_tuning.md` ; PuTTY `p show\|send\|reset` |
+| Commande solénoïde `0x100` (DLC 7 depuis ADR-0034) | Une touche actionne le bon solénoïde, avec duty PULL par corde | — | `tests/historique/phase3b_bout_en_bout.md` (validité matérielle à établir) |
+| Profil solénoïdes v4 (IMPACT/PULL/HOLD/RELEASE + décroissance PULL par corde `pull_duty_decrease`, ADR-0034 ; CRC32, flash A/B) | Régler le toucher, survivre coupure/reflash | `test_profile_sync` | `tests/historique/phase3b_profil_tuning.md` ; PuTTY `p show\|send\|reset` |
 | Réglage à chaud du profil (console) | Modifier durées/duties au banc sans recompiler | `test_console_tuning` | PuTTY `p set` / `p diff` (voir [commandes-putty.md](commandes-putty.md)) |
 | Réveil driver one-shot (`wake_delay_us`) | Premier appui après réveil joué sans rejeu | `test_solenoid_wake` | `tests/historique/procedure_adr0024_reveil_uptime.md` (en attente) |
 | Journal CDC à niveaux + `m stats` + `CARD_EVENT` | Diagnostiquer sans SysEx | `test_diag_out` | PuTTY `l 0\|1\|2`, `l t`, `m stats` ; `tests/historique/procedure_adr0025_journal_niveaux.md` |

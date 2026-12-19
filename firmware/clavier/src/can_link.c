@@ -3057,6 +3057,12 @@ static bool send_note_command(uint8_t midi_note, uint8_t velocity,
     command.channel = target.channel;
     command.command = kind;
     command.velocity = velocity;
+    // ADR-0034 : le Clavier calcule le duty PULL effectif de la corde (‰) ; les
+    // cartes Moteur restent anonymes (invariant 2). OFF et PUSH_ON envoient 0.
+    command.pull_duty_permil =
+        (kind == CAN_SOLENOID_COMMAND_ON)
+            ? solenoid_profile_pull_duty_permil_for_key(can_link_profile_active(), target.key)
+            : 0u;
     if (can_encode_solenoid_command(payload, &command) != CAN_PROTO_OK) {
         *drop_reason = DIAG_NOTE_DROPPED_PROTOCOL;
         return false;

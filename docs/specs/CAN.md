@@ -50,7 +50,7 @@ ADR-0005,
   (`firmware/clavier/src/main.c:50`). Détail et liste des fichiers :
   [`historique/impact-adr-0012.md``](historique/impact-adr-0012.md) ; campagne au banc :
   `tests/historique/phase3b_maintenance.md`.
-- **Profil d'activation (ADR-0013, ADR-0014 ; ADR-0019 : phase IMPACT ; amendement ADR-0014 2026-10-25 : format v3, sans maxima de durée ; ADR-0023 : synchronisation robuste — implémentée, validée hôte 2026-10-24, matériel en attente)** :
+- **Profil d'activation (ADR-0013, ADR-0014 ; ADR-0019 : phase IMPACT ; amendement ADR-0014 2026-10-25 : format v3, sans maxima de durée ; ADR-0023 : synchronisation robuste — implémentée, validée hôte 2026-10-24, matériel en attente ; ADR-0034, 2026-12-13 : format v4 (55 o, 10 chunks), champ `pull_duty_decrease`, `SOLENOID_COMMAND` DLC 7 avec `pull_duty_permil` — implémenté, validé N2 hôte 2026-12-13, banc en attente)** :
   le profil des solénoïdes est réglé dans un fichier unique côté Clavier,
   transmis aux cartes Moteur par les trames `PROFILE_*` (`0x420`–`0x423`) au
   lancement de l'auto-test IPROPI, puis persisté en flash côté Moteur (deux
@@ -315,15 +315,16 @@ L'affichage journal tronque à 2 décimales : `delta = 1030` donne `6.00` et
 #### `PROFILE_BEGIN` — ID `0x420`, DLC 8
 
 Émetteur : **Clavier** vers diffusion. Ouvre le transfert du profil
-d'activation (ADR-0013 §3 ; format v3 : ADR-0014 amendée 2026-10-25).
+d'activation (ADR-0013 §3 ; format v4 : ADR-0034, 2026-12-13 ; v3 : ADR-0014
+amendée 2026-10-25).
 
 | Octet | Nom | Valeurs / remarques |
 |---|---|---|
 | 0 | `proto_version` | version du protocole |
-| 1 | `format_version` | `3` (payload de 54 octets) |
+| 1 | `format_version` | `4` (payload de 55 octets) |
 | 2 | `transfer_id` | `1..255`, incrémenté à chaque tentative ; `0` réservé à l'annonce de boot |
 | 3 | `flags` | bit 0 = `1` (profil global) ; bits 1..7 = 0 |
-| 4..5 | `payload_len` | u16 LE, `54` pour v3 |
+| 4..5 | `payload_len` | u16 LE, `55` pour v4 |
 | 6 | `chunk_size` | `6` |
 | 7 | `reserved` | `0` |
 
@@ -334,10 +335,10 @@ d'activation (ADR-0013 §3 ; format v3 : ADR-0014 amendée 2026-10-25).
 | Octet | Nom | Valeurs / remarques |
 |---|---|---|
 | 0 | `transfer_id` | recopie du `PROFILE_BEGIN` |
-| 1 | `seq` | `0..8`, croissant, sans trou |
+| 1 | `seq` | `0..9`, croissant, sans trou |
 | 2..7 | `data[6]` | 6 octets du payload canonique |
 
-Payload de 54 octets ⇒ **9 chunks** (9×6). Un chunk orphelin (pas de
+Payload de 55 octets ⇒ **10 chunks** (9×6 + 1 octet dans le dernier). Un chunk orphelin (pas de
 `BEGIN` actif, `transfer_id` inconnu, `seq` inattendu ou dupliqué) est ignoré et
 compté, jamais appliqué partiellement.
 
@@ -348,16 +349,16 @@ compté, jamais appliqué partiellement.
 | Octet | Nom | Valeurs / remarques |
 |---|---|---|
 | 0 | `proto_version` | version du protocole |
-| 1 | `format_version` | `3` |
+| 1 | `format_version` | `4` |
 | 2 | `transfer_id` | recopie du `PROFILE_BEGIN` |
 | 3 | `reserved` | `0` |
 | 4..7 | `crc32` | CRC32 u32 LE du payload canonique |
 
-Le Moteur vérifie : transfert actif, chunks `0..8` reçus une seule fois,
-longueur exacte, CRC, version supportée (`3`), contrôles structurels et contrôles de
+Le Moteur vérifie : transfert actif, chunks `0..9` reçus une seule fois,
+longueur exacte, CRC, version supportée (`4`), contrôles structurels et contrôles de
 mesure. En cas d'échec, il **conserve le profil actif** et répond avec le code
 d'erreur correspondant : aucun écrêtage, aucune application partielle. Un payload
-v2 (`format_version = 2`, 66 octets) reçoit `UNSUPPORTED_VERSION` (7).
+v3 (`format_version = 3`, 54 octets) — ou v2 (66 octets) — reçoit `UNSUPPORTED_VERSION` (7).
 
 #### `PROFILE_STATUS` — ID `0x423`, DLC 8
 
@@ -390,7 +391,7 @@ Règles :
   être confirmé par son propre UID (direct ou réconcilié) ; un acquittement d'une
   autre carte ne compense pas un attendu manquant ;
 - depuis ADR-0023, une opération comporte au maximum **trois tentatives
-  complètes** (`BEGIN` + 9 `CHUNK` + `COMMIT`), chacune avec un nouveau
+  complètes** (`BEGIN` + 10 `CHUNK` + `COMMIT`), chacune avec un nouveau
   `transfer_id` mais le même payload et le même CRC32 ;
 - un acquittement direct n'est valide que si `uid_tag` désigne une carte de la
   table d'amorçage, `result = OK` et `profile_tag32` est le tag attendu. Un
@@ -411,11 +412,11 @@ Règles :
   réconciliation de **toutes** les cartes attendues ; aucune divergence n'est
   corrigée en silence ;
 - aucune trame existante n'est modifiée : `CAN_PROTO_VERSION` reste `1` ;
-- le payload canonique (54 octets) et le format flash Moteur sont décrits dans
+- le payload canonique (55 octets) et le format flash Moteur sont décrits dans
   [`profil-solenoides.md`](profil-solenoides.md) ; l'état détaillé et les tests
   sont dans [`historique/impact-adr-0023.md``](historique/impact-adr-0023.md).
 
-#### `SOLENOID_COMMAND` — ID `0x100`, DLC 5
+#### `SOLENOID_COMMAND` — ID `0x100`, DLC 7 (ADR-0034)
 
 Émetteur : **Clavier** vers une carte Moteur ciblée.
 
@@ -425,10 +426,21 @@ Règles :
 | 2 | `channel` | `0..11` |
 | 3 | `command` | `0 = off`, `1 = note on`, `2 = push on maintenance` |
 | 4 | `velocity` | `0..127` |
+| 5..6 | `pull_duty_permil` | u16 LE (ADR-0034) : pour `ON`, duty PULL effectif `0..1000` ‰ calculé côté Clavier, ou sentinelle `CAN_SOLENOID_PULL_DUTY_PROFILE` (`0xFFFFu`) = « utiliser `profile->pull_duty_pct * 10` » ; pour `OFF`/`PUSH_ON`, `0u` (ignoré côté Moteur) ; toute valeur `> 1000` et `!= 0xFFFF` est rejetée (`CAN_PROTO_BAD_VALUE`) |
 
 Règles :
 - le Moteur ignore et compte toute trame avec `uid_tag` différent, canal hors
   plage ou canal non occupé selon son dernier bitmap local ;
+- **DLC 7 depuis ADR-0034 (2026-12-13)** : un Moteur resté en v3 rejette toute
+  commande de DLC ≠ 7 (reflash simultané Clavier + 5 cartes obligatoire,
+  ADR-0034 NEG-001) ;
+- le duty `pull_duty_permil` est calculé côté **Clavier** à partir du profil
+  actif (`pull_duty_pct * 10 - (key-1) * pull_duty_decrease`, helper
+  `solenoid_profile_pull_duty_permil_for_key`) et de `target.key` pour chaque
+  `ON` (clavier physique, MIDI USB/DIN, pont Raw HID) : les cartes Moteur
+  restent anonymes (invariant 2) ; côté Moteur, `active_pull_duty_permil`
+  (plafonné par `duty_max_pct * 10`) est appliqué en démarrage direct PULL et à
+  la transition IMPACT → PULL, via `pwm_hal_set_duty_permil` ;
 - au boot, avant tout auto-test réussi, le bitmap local Moteur vaut
   « **tous les canaux gérables autorisés** » ; le filtrage fonctionnel repose
   donc d'abord sur la **table persistante du Clavier** ;
@@ -437,6 +449,7 @@ Règles :
   poussée en **polarité inverse** du jeu normal (« REPEL »), duty 50 %, **sans
   phase HOLD ni RELEASE**, tenue tant que la commande est active, coupure locale
   à 20 s, repos maintenance minimal (ADR-0006 §4 remplacé par ADR-0012) ;
+  `pull_duty_permil` vaut `0u` et est ignoré pour `PUSH_ON` ;
 - pas d'acquittement applicatif en Phase 3b/Livraison 2 ;
 - la coupure de sécurité côté driver reste la dernière barrière.
 
@@ -568,7 +581,8 @@ n'existe aucune commande d'édition ou d'écriture manuelle d'une entrée.
 ### Format flash du profil solénoïde (Moteur)
 
 Le profil d'activation et sa persistance flash ne sont pas des trames CAN.
-Format v3 (54 o, 9 chunks), en-tête de 32 o, slots A/B, sélection par `seq`
+Format v4 (55 o, 10 chunks), en-tête de 32 o, slots A/B, version flash 4,
+sélection par `seq`
 le plus élevé : voir [`profil-solenoides.md`](profil-solenoides.md) §5.
 
 ### Niveaux du journal CDC (ADR-0025)

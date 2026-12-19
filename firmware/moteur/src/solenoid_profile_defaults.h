@@ -22,6 +22,7 @@ static const solenoid_profile_t k_solenoid_profile_defaults = {
     .impact_duty_pct = 100u,
     .pull_duration_us = 15000u,
     .pull_duty_pct = 100u,
+    .pull_duty_decrease = 0u,
     .hold_duty_pct = 25u,
     .hold_duty_max_pct = 25u,
     .hold_max_ms = 20000u,

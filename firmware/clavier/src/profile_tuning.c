@@ -30,6 +30,7 @@ static const field_t g_fields[] = {
     FIELD(impact_duty_pct, NULL),
     FIELD(pull_duration_us, NULL),
     FIELD(pull_duty_pct, NULL),
+    FIELD(pull_duty_decrease, NULL),
     FIELD(hold_duty_pct, NULL),
     FIELD(hold_duty_max_pct, NULL),
     FIELD(hold_max_ms, NULL),
@@ -329,7 +330,8 @@ static const char *structure_text(solenoid_profile_result_t structure) {
     switch (structure) {
     case SOLENOID_PROFILE_ERR_DUTY:
         return "duty > 100 % ou au-dessus d'un plafond "
-               "(hold_duty_pct <= hold_duty_max_pct, tout duty <= duty_max_pct)";
+               "(hold_duty_pct <= hold_duty_max_pct, tout duty <= duty_max_pct, "
+               "pull_duty_pct * 10 - 48 * pull_duty_decrease >= hold_duty_pct * 10)";
     case SOLENOID_PROFILE_ERR_DIR:
         return "niveaux de polarite invalides";
     case SOLENOID_PROFILE_ERR_PWM:

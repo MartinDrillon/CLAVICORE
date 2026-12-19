@@ -10,12 +10,19 @@ et [ADR-0014](../adr/adr-0014-limites-activation-pilotees-profil-clavier-derogat
 transitoires, et d'[ADR-0024](../adr/adr-0024-reveil-solenoides-permanent-diagnostic-refus.md)
 (`Accepted`, 2026-10-24), qui rend le réveil initial définitif. L'amendement
 ADR-0014 du 2026-10-25 supprime les maxima de durée `*_max_us` : format **v3**.
+[ADR-0034](../adr/adr-0034-decroissance-lineaire-pull-duty-par-corde.md)
+(`Accepted`, 2026-12-13) ajoute le champ `pull_duty_decrease` (décroissance
+linéaire du duty PULL par corde, en ‰) : format **v4**, et
+`SOLENOID_COMMAND` passe en DLC 7 (`pull_duty_permil`).
 
-> **Statut de ce document (2026-10-25).** Format **v3** (54 octets) : la durée
-> de chaque phase est seule autorité, sans plafond de durée. Les synchronisations
+> **Statut de ce document (2026-12-13).** Format **v4** (55 octets) : la durée
+> de chaque phase est seule autorité, sans plafond de durée, et le duty PULL
+> décroît linéairement par corde vers l'aigu (ADR-0034). ADR-0034 est
+> **implémentée et validée en N2 hôte** (12 suites, 2 321 vérifications, 0 échec ;
+> builds Clavier et Moteur 0 erreur / 0 warning) ; les **validations
+> matérielles** (essais banc après flash) restent à faire. Les synchronisations
 > d'ADR-0023 et le verrou de réveil d'ADR-0024 sont **implémentés** et
-> **validés par compilation et tests hôte** ; les **validations matérielles**
-> restent à faire. Voir
+> **validés par compilation et tests hôte**. Voir
 > [`historique/validation-adr-0023-25-2026-10-24.md`](./historique/validation-adr-0023-25-2026-10-24.md).
 
 Il décrit : le fichier unique de réglage, le format du profil, son cycle de vie,
@@ -51,9 +58,10 @@ Un Note On accepté enchaîne, dans le driver Moteur :
 
 ```
 IDLE --(note on)--> IMPACT (impact_duration_us, impact_duty_pct)
-                      --(fin du timer)--> PULL (pull_duration_us, pull_duty_pct)
-                      --> HOLD (jusqu'au note off, coupure hold_max_ms)
-                      --> RELEASE (polarité inversée, release_duration_us)
+                       --(fin du timer)--> PULL (pull_duration_us, duty effectif
+                                             de la corde : pull_duty_permil, ADR-0034)
+                       --> HOLD (jusqu'au note off, coupure hold_max_ms)
+                       --> RELEASE (polarité inversée, release_duration_us)
 ```
 
 - IMPACT est une impulsion très courte à pleine puissance, destinée à amorcer la
@@ -80,52 +88,67 @@ Aucun réveil périodique, reset automatique ou rejeu de note n'est associé à 
 délai. Les valeurs de phases/duty/maxima ne changent pas ; détail :
 [`historique/impact-adr-0024.md`](./historique/impact-adr-0024.md).
 
-## 2. Payload canonique v3 (54 octets, little-endian)
+## 2. Payload canonique v4 (55 octets, little-endian)
 
 Sérialisation champ par champ, sans `memcpy` de structure. Offsets du payload
 tel qu'il circule dans les `PROFILE_CHUNK` et tel qu'il est stocké en flash.
-24 champs ; `format_version` est en tête.
+25 champs ; `format_version` est en tête. ADR-0034 (v4) insère
+`pull_duty_decrease` à l'octet `[15]`, juste après `pull_duty_pct` ; tous les
+champs suivants sont décalés de `+1` par rapport à la v3.
 
 | Off. | Champ | Type | Unité | Valeur initiale |
 |---|---|---|---|---|
-| 0 | `format_version` | u8 | — | 3 |
-| 1 | `pwm_freq_hz` | u32 | Hz | 20 000 |
-| 5 | `impact_duration_us` | u32 | µs | 800 |
+| 0 | `format_version` | u8 | — | 4 |
+| 1..4 | `pwm_freq_hz` | u32 | Hz | 20 000 |
+| 5..8 | `impact_duration_us` | u32 | µs | 800 |
 | 9 | `impact_duty_pct` | u8 | % | 100 |
-| 10 | `pull_duration_us` | u32 | µs | 15 000 |
-| 14 | `pull_duty_pct` | u8 | % | 50 |
-| 15 | `hold_duty_pct` | u8 | % | 25 |
-| 16 | `hold_duty_max_pct` | u8 | % | 25 |
-| 17 | `hold_max_ms` | u32 | ms | 20 000 |
-| 21 | `release_duration_us` | u32 | µs | 5 000 |
-| 25 | `release_duty_pct` | u8 | % | 50 |
-| 26 | `probe_duration_us` | u32 | µs | 5 000 |
-| 30 | `probe_duty_pct` | u8 | % | 20 |
-| 31 | `probe_duty_max_pct` | u8 | % | 20 |
-| 32 | `maint_duty_pct` | u8 | % | 50 |
-| 33 | `maint_duty_max_pct` | u8 | % | 100 |
-| 34 | `maint_max_ms` | u32 | ms | 20 000 |
-| 38 | `maint_min_rest_ms` | u32 | ms | 2 000 |
-| 42 | `min_rest_ms` | u32 | ms | 10 |
-| 46 | `dir_safety_delay_us` | u16 | µs | 200 |
-| 48 | `wake_delay_us` | u16 | µs | 2 000 |
-| 50 | `dir_level_pull` | u8 | 0/1 | 0 |
-| 51 | `dir_level_release` | u8 | 0/1 | 1 |
-| 52 | `dir_level_maint` | u8 | 0/1 | 1 (`= dir_level_release`) |
-| 53 | `duty_max_pct` | u8 | % | 100 |
+| 10..13 | `pull_duration_us` | u32 | µs | 12 000 |
+| 14 | `pull_duty_pct` | u8 | % | 70 |
+| 15 | `pull_duty_decrease` | u8 | ‰/corde | 5 |
+| 16 | `hold_duty_pct` | u8 | % | 25 |
+| 17 | `hold_duty_max_pct` | u8 | % | 25 |
+| 18..21 | `hold_max_ms` | u32 | ms | 20 000 |
+| 22..25 | `release_duration_us` | u32 | µs | 500 |
+| 26 | `release_duty_pct` | u8 | % | 100 |
+| 27..30 | `probe_duration_us` | u32 | µs | 5 000 |
+| 31 | `probe_duty_pct` | u8 | % | 20 |
+| 32 | `probe_duty_max_pct` | u8 | % | 20 |
+| 33 | `maint_duty_pct` | u8 | % | 100 |
+| 34 | `maint_duty_max_pct` | u8 | % | 100 |
+| 35..38 | `maint_max_ms` | u32 | ms | 20 000 |
+| 39..42 | `maint_min_rest_ms` | u32 | ms | 200 |
+| 43..46 | `min_rest_ms` | u32 | ms | 10 |
+| 47..48 | `dir_safety_delay_us` | u16 | µs | 200 |
+| 49..50 | `wake_delay_us` | u16 | µs | 2 000 |
+| 51 | `dir_level_pull` | u8 | 0/1 | 0 |
+| 52 | `dir_level_release` | u8 | 0/1 | 1 |
+| 53 | `dir_level_maint` | u8 | 0/1 | 1 (`= dir_level_release`) |
+| 54 | `duty_max_pct` | u8 | % | 100 |
 
 Les durées de phase (`impact_`, `pull_`, `release_`, `probe_duration_us`) n'ont
 pas de maximum associé : la valeur du profil est appliquée telle quelle.
 
-Identité du profil : `profile_tag32` = CRC32 du payload (54 octets), polynôme
+**`pull_duty_decrease` (ADR-0034)** : unité le pour mille (‰ = 0,1 %) **par
+corde vers l'aigu** (précision indiquée en commentaire uniquement, sans suffixe
+dans le nom du champ). Le duty PULL effectif de la touche `key` (`1..49`,
+`k = key - 1`) est calculé côté **Clavier** par
+`solenoid_profile_pull_duty_permil_for_key()` :
+`pull_duty_permil(k) = pull_duty_pct * 10 - k * pull_duty_decrease`
+(700 ‰ sur DO2 avec les valeurs initiales, 460 ‰ sur DO6). Il est transmis
+par `SOLENOID_COMMAND` (DLC 7, champ `pull_duty_permil`) : les cartes Moteur
+restent anonymes (invariant 2).
+
+Identité du profil : `profile_tag32` = CRC32 du payload (55 octets), polynôme
 `0xEDB88320`, init `0xFFFFFFFF`, xorout `0xFFFFFFFF`.
 
 > **Valeurs initiales** : ce tableau donne les valeurs du **fichier Clavier**
 > (opérationnel). Les valeurs de **repli Moteur**
-> (`solenoid_profile_defaults.h`) leur sont alignées à une exception près,
-> `impact_duration_us` (repli = **0**, phase désactivée jusqu'à la première
-> synchronisation) ; la divergence préexistante `pull_duty_pct`
-> (fichier = 50, ADR-0013/ADR-0014 et repli = 100) est signalée au §10.
+> (`solenoid_profile_defaults.h`) en divergent sur plusieurs champs,
+> préexistants à ADR-0034 : `impact_duration_us` (repli = **0**, phase
+> désactivée jusqu'à la première synchronisation), `pull_duty_pct` (repli =
+> 100), `pull_duty_decrease` (repli = **0**), `pull_duration_us` (15 000),
+> `release_duration_us`/`release_duty_pct` (5 000/50),
+> `maint_duty_pct` (50) et `maint_min_rest_ms` (2 000) ; voir §10.
 
 ## 3. Contrôles structurels (jamais de sécurité)
 
@@ -134,11 +157,11 @@ rejette le profil **en bloc** ; l'ancien profil reste actif ; jamais d'écrêtag
 
 | Règle | Code d'erreur |
 |---|---|
-| duties `0..100 %` ; `hold_duty_pct <= hold_duty_max_pct` ; `maint_duty_pct <= maint_duty_max_pct` ; `probe_duty_pct <= probe_duty_max_pct` ; `duty_max_pct >=` chaque duty de phase (y compris `impact_duty_pct`) | `SOLENOID_PROFILE_ERR_DUTY` |
+| duties `0..100 %` ; `hold_duty_pct <= hold_duty_max_pct` ; `maint_duty_pct <= maint_duty_max_pct` ; `probe_duty_pct <= probe_duty_max_pct` ; `duty_max_pct >=` chaque duty de phase (y compris `impact_duty_pct`) ; **plancher ADR-0034 : `pull_duty_pct * 10 >= hold_duty_pct * 10 + 48 * pull_duty_decrease`** (duty PULL positif et `>= hold_duty_pct` jusqu'à la 49e corde, `k = 48`) | `SOLENOID_PROFILE_ERR_DUTY` |
 | `dir_level_pull != dir_level_release` ; niveaux ∈ {0,1} | `SOLENOID_PROFILE_ERR_DIR` |
 | `pwm_freq_hz ∈ [1, 100 000]` | `SOLENOID_PROFILE_ERR_PWM` |
 | durées en ms `<= 4 000 000` (conversion µs `u32`) | `SOLENOID_PROFILE_ERR_DURATION` |
-| version connue et longueur exacte (54) | `SOLENOID_PROFILE_ERR_VERSION` / `ERR_LENGTH` |
+| version connue et longueur exacte (55) | `SOLENOID_PROFILE_ERR_VERSION` / `ERR_LENGTH` |
 
 `SOLENOID_PROFILE_ERR_CONSISTENCY` (code 5) n'est plus émis : il ne subsiste
 dans l'énumération que pour compatibilité de numérotation. Aucune durée de phase
@@ -151,7 +174,8 @@ de commissioning jamais écrite (`table=invalid reason=BAD_MAGIC` à chaque boot
 
 **Garde-fou de compilation (Clavier).** `firmware/clavier/src/solenoid_profile_config.h`
 contient des `_Static_assert` (C11) : `hold_duty_pct <= hold_duty_max_pct`,
-`probe_duty_pct <= probe_duty_max_pct`, `maint_duty_pct <= maint_duty_max_pct`.
+`probe_duty_pct <= probe_duty_max_pct`, `maint_duty_pct <= maint_duty_max_pct`,
+et, depuis ADR-0034, `pull_duty_pct * 10 >= hold_duty_pct * 10 + 48 * pull_duty_decrease`.
 Une valeur incohérente fait échouer la compilation ; ce garde-fou ne remplace
 pas `solenoid_profile_validate()`, qui reste le contrôle exécuté à l'envoi.
 
@@ -197,11 +221,11 @@ Un profil qui échoue l'un de ces deux contrôles est refusé avec
          sans bloquer les présentes. Aucune réponse (bus muet) -> aucun
          transfert, [PROFILE] bus muet…, PROFILE_SYNC_FAILED, jamais sync ok.
          Le transfert ne démarre qu'après la fin de ce scan.
-      b. encode(k_solenoid_profile) -> 54 octets + CRC32 ; tag attendu figé
+       b. encode(k_solenoid_profile) -> 55 octets + CRC32 ; tag attendu figé
       c. jusqu'à 3 tentatives COMPLETES (ADR-0023), timeout 1000 ms avant
          auto-test / 2000 ms en réglage :
            - nouveau transfer_id (1..255), même payload et même CRC32
-           - diffuse PROFILE_BEGIN (0x420), 9 x PROFILE_CHUNK (0x421),
+            - diffuse PROFILE_BEGIN (0x420), 10 x PROFILE_CHUNK (0x421),
              PROFILE_COMMIT (0x422)
            - attend PROFILE_STATUS des cartes attendues
            - toutes confirmées          -> succès, tente 0x401
@@ -282,17 +306,30 @@ avant auto-test, 2 000 ms en réglage) et la fenêtre de sonde de 500 ms sont
 conservés ; le scan de présence ajouté au début de chaque synchronisation coûte
 lui aussi ~500 ms.
 
-**Transition vers v3 (amendement ADR-0014, 2026-10-25).** Un Moteur reflashé en
-v3 ne relit pas les enregistrements flash v1 ni v2 (version, longueur) : au premier
-boot, il joue avec les **valeurs de repli** (`source = DEFAULTS`) et le Clavier
-le signale `PROFILE_FALLBACK_IN_USE`. Le premier transfert explicite (auto-test
-ou `p send`) écrit un enregistrement v3. Un Moteur resté en v2 répond
-`UNSUPPORTED_VERSION` (7) au COMMIT, et le Clavier journalise « version de profil
-non supportee … (profil v3 requis) ».
+**Transition vers v4 (ADR-0034, 2026-12-13).** Un Moteur reflashé en v4 ne relit
+pas les enregistrements flash v1, v2 ni v3 (version, longueur) : au premier
+boot, il joue avec les **valeurs de repli** (`source = DEFAULTS`, repli
+`pull_duty_decrease = 0u`) et le Clavier le signale `PROFILE_FALLBACK_IN_USE`.
+Le premier transfert explicite (auto-test ou `p send`) écrit un enregistrement
+v4 (55 octets, 10 chunks). Un Moteur resté en v3 répond `UNSUPPORTED_VERSION`
+(7) au COMMIT — le Clavier journalise « version de profil non supportee …
+(profil v4 requis) » — et rejette les `SOLENOID_COMMAND` de DLC ≠ 7
+(ADR-0034 NEG-001) : le **reflash simultané du Clavier et des 5 cartes Moteur**
+est obligatoire. Le Clavier décode uniquement le v4 : un payload v3 (54 octets,
+`data[0] = 3`) est refusé au décodage. Le journal CDC affiche `fmt=` sur la
+ligne de profil actif (Moteur `[moteur] profil actif fmt=…`, Clavier
+`[PROFILE] actif fmt=…`) et sur `[PROFILE] sync ok … fmt=…` : **`fmt=4` attendu
+partout**.
+
+**Transition vers v3 (amendement ADR-0014, 2026-10-25 — historique).** Un Moteur
+reflashé en v3 ne relit pas les enregistrements flash v1 ni v2 (version,
+longueur) : au premier boot, il joue avec les **valeurs de repli**
+(`source = DEFAULTS`) et le Clavier le signale `PROFILE_FALLBACK_IN_USE`. Le
+premier transfert explicite (auto-test ou `p send`) écrit un enregistrement v3.
+Un Moteur resté en v2 répond `UNSUPPORTED_VERSION` (7) au COMMIT, et le Clavier
+journalise « version de profil non supportee … (profil v3 requis) ».
 Le Clavier décode uniquement le v3 : un payload v2 (66 octets, `data[0] = 2`)
-est refusé au décodage. Le journal CDC affiche `fmt=` sur la ligne de profil
-actif (Moteur `[moteur] profil actif fmt=…`, Clavier `[PROFILE] actif fmt=…`) et
-sur `[PROFILE] sync ok … fmt=…` : `fmt=3` attendu partout.
+est refusé au décodage.
 
 ## 5. Persistance flash (Moteur)
 
@@ -304,16 +341,16 @@ sur `[PROFILE] sync ok … fmt=…` : `fmt=3` attendu partout.
   | Off. | Champ | Type | Remarque |
   |---|---|---|---|
   | 0..3 | `magic` | u32 | `'CVPF'` (`0x46505643`) |
-   | 4..5 | `format_version` | u16 | 3 (ADR-0014 amendée ; 2 avant, 1 avant) |
+   | 4..5 | `format_version` | u16 | 4 (ADR-0034 ; 3 avant, 2 avant, 1 avant) |
    | 6..7 | `header_size` | u16 | 32 |
-   | 8..9 | `payload_len` | u16 | 54 |
+   | 8..9 | `payload_len` | u16 | 55 |
   | 10..11 | `reserved` | u16 | 0 |
   | 12..15 | `seq` | u32 | monotone croissant |
   | 16..19 | `crc32` | u32 | CRC32 du payload seul |
   | 20..31 | `reserved` | — | 0 |
 
-* Le payload (54 octets) suit l'en-tête. Au boot, le Moteur lit les deux slots,
-  ignore ceux dont le magic, la version (`SOLENOID_PROFILE_FLASH_VERSION` = 3), la
+* Le payload (55 octets) suit l'en-tête. Au boot, le Moteur lit les deux slots,
+  ignore ceux dont le magic, la version (`SOLENOID_PROFILE_FLASH_VERSION` = 4), la
   longueur ou le CRC sont invalides, et applique le `seq` le plus élevé. Aucun
   slot valide -> valeurs de repli (`source = DEFAULTS`).
 * Écriture : toujours **hors IRQ**, depuis la boucle principale, tous canaux
@@ -379,8 +416,31 @@ Dette et compléments identifiés par la validation (2026-10-21) :
 
 ## 9. État validé
 
+* **v4 (ADR-0034, 2026-12-13) — validée N2 hôte** (12 suites, **2 321
+  vérifications, 0 échec** ; builds Clavier et Moteur **0 erreur / 0 warning** ;
+  aucune validation matérielle — essais banc après flash en attente) :
+
+  - Moteur : text 39 636 o / bss 6 680 o ; Clavier : text 106 368 o / bss 13 960 o.
+  - `SOLENOID_PROFILE_FORMAT_VERSION = 4`, `SOLENOID_PROFILE_WIRE_SIZE = 55`,
+    `SOLENOID_PROFILE_FLASH_VERSION = 4` ; `gen_profile_inject` OK (55 o,
+    **10 chunks**) ; la table de réglage compte **25** champs, dont
+    `pull_duty_decrease` réglable à chaud.
+  - Contrôle structurel ADR-0034 : `pull_duty_pct * 10 >= hold_duty_pct * 10 +
+    48 * pull_duty_decrease`, sinon rejet en bloc `SOLENOID_PROFILE_ERR_DUTY`
+    (message explicitant le plancher `hold_duty_pct`) ; `_Static_assert`
+    équivalent dans `solenoid_profile_config.h` (`pull_duty_pct = 70u`,
+    `pull_duty_decrease = 5u`).
+  - `SOLENOID_COMMAND` (`0x100`) **DLC 7** : `pull_duty_permil` `[5..6]` u16 LE,
+    `0..1000` ‰ ou sentinelle `CAN_SOLENOID_PULL_DUTY_PROFILE` (`0xFFFFu`),
+    `0u` pour OFF/PUSH_ON ; rejet `CAN_PROTO_BAD_VALUE` au-delà de 1000 hors
+    sentinelle. Helper `solenoid_profile_pull_duty_permil_for_key(profile,
+    key 1..49)`. Côté Moteur : `pwm_hal_set_duty_permil` (0..1000) et
+    `active_pull_duty_permil` appliqué en PULL direct et à la transition
+    IMPACT → PULL.
+
 * **v3 (amendement ADR-0014, 2026-10-25) — validée par compilation et tests hôte**
-  (575 vérifications, 0 échec ; aucune validation matérielle) :
+  (575 vérifications, 0 échec ; aucune validation matérielle) ; **remplacée par
+  la v4** (historique) :
 
   - Moteur : text 39 396 o / bss 6 680 o ; Clavier : text 89 992 o / bss 11 940 o.
   - Contrôle d'entrée : les champs `impact_max_us`, `pull_max_us` et
@@ -427,10 +487,13 @@ masquée par le gcc hôte).
    Clavier (`solenoid_profile_defaults.h`). La génération automatique au build a
    été demandée par l'utilisateur mais n'est couverte par aucune ADR : à
    formaliser (portée, couplage CMake, artefact).
-3. **`pull_duty_pct` : 50 ou 100 ?** Le fichier Clavier vaut 50, tandis
-   qu'ADR-0013/ADR-0014 et les valeurs de repli Moteur documentent 100. Cette
-   divergence préexistante (non introduite par ADR-0019) n'est pas tranchée :
-   aligner le repli sur 50, ou corriger la documentation sur 100 ?
+3. **Divergence fichier Clavier / repli Moteur** : le fichier Clavier compile
+   `pull_duty_pct = 70` et `pull_duty_decrease = 5` (ADR-0034), tandis que les
+   valeurs de repli Moteur valent 100 et 0 (elles divergent aussi sur
+   `impact_duration_us` = 0, `pull_duration_us`, `release_duration_us` /
+   `release_duty_pct`, `maint_duty_pct` et `maint_min_rest_ms`). Divergence
+   préexistante, non tranchée : aligner le repli sur le fichier Clavier, ou
+   documenter explicitement chaque écart ?
 4. **Protection matérielle de dernier recours** (fusible, limitation de courant
    DRV8874) recommandée par ADR-0014 IMP-010 : aucune décision prise.
 5. **Plage d'IMPACT au banc** : la durée `impact_duration_us` n'a plus de

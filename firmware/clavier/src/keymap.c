@@ -59,10 +59,10 @@ static const uint16_t base_layer[KEYMAP_POSITION_COUNT + 1u] = {
   [13] = n_red5,      [14] = n_re5,   [15] = n_fad3,  [16] = n_lad3, [17] = n_lad2,  [18] = n_lad4,                              [19] = n_lad3,     [20] = n_lad4,   [21] = n_lad5,  [22] = n_fad4,  [23] = n_fad5,   [24] = n_red6, 
 
 
-  [25] = n_dod4,      [26] = n_do4,   [27] = n_si3,   [28] = n_la3,  [29] = n_sol3,  [30] = n_sold3,                             [31] = n_sold5,    [32] = n_sol5,   [33] = n_la5,   [34] = n_si5,   [35] = n_do6,    [36] = n_lad5,
-  [37] = n_red3,      [38] = n_mi3,   [39] = n_re3,   [40] = n_do3,  [41] = n_si2,   [42] = n_dod3,                              [43] = n_dod5,     [44] = n_si4,    [45] = n_do5,   [46] = n_re5,   [47] = n_mi5,    [48] = n_red5,
-  [49] = n_sold2,     [50] = n_sol2,  [51] = n_fa2,   [52] = n_mi2,  [53] = n_re2,   [54] = n_red2,                              [55] = n_red4,     [56] = n_re4,    [57] = n_mi4,   [58] = n_fa4,   [59] = n_sol4,   [60] = n_sold4,
-                                      [62] = n_la1,   [63] = n_si1,  [64] = n_do2,   [65] = n_la2, [66] = n_fa3,  [67] = n_fa5,  [68] = n_la4,      [69] = n_do4,    [70] = n_lad4,  [71] = n_lad3,    
+  [25] = n_dod4,      [26] = n_do4,   [27] = n_si3,   [28] = n_la3,  [29] = n_sol3,  [30] = n_sold3,                                 [31] = n_sold5,    [32] = n_sol5,   [33] = n_la5,   [34] = n_si5,   [35] = n_do6,    [36] = n_lad5,
+  [37] = n_red3,      [38] = n_mi3,   [39] = n_re3,   [40] = n_do3,  [41] = n_si2,   [42] = n_dod3,                                  [43] = n_dod5,     [44] = n_si4,    [45] = n_do5,   [46] = n_re5,   [47] = n_mi5,    [48] = n_red5,
+  [49] = n_sold2,     [50] = n_sol2,  [51] = n_fa2,   [52] = n_mi2,  [53] = n_re2,   [54] = n_red2,                                  [55] = n_red4,     [56] = n_re4,    [57] = n_mi4,   [58] = n_fa4,   [59] = n_sol4,   [60] = n_sold4,
+                                      [62] = n_lad2,  [63] = n_do2,  [64] = n_la2,   [65] = n_fa3, [66] = n_fad3,    [67] = n_fad5,  [68] = n_fa5,      [69] = n_la4,    [70] = n_do4,  [71] = n_lad4,    
 
 
     [78] = n_fa4,

@@ -1,6 +1,13 @@
-// Implémentation du format de profil d'activation des solénoïdes (ADR-0013/0014/0019).
+// Implémentation du format de profil d'activation des solénoïdes (ADR-0013/0014/0019/0034).
 // Voir solenoid_profile.h : aucune dépendance SDK, testable sur hôte.
 #include "solenoid_profile.h"
+
+#include "commissioning_table.h"
+
+// La décroissance du duty PULL porte sur les 49 cordes du clavecin : le nombre
+// de touches de commissioning est l'autorité (ADR-0034 §2).
+_Static_assert(SOLENOID_PROFILE_KEY_COUNT == COMMISSIONING_KEY_COUNT,
+               "SOLENOID_PROFILE_KEY_COUNT doit egaler COMMISSIONING_KEY_COUNT");
 
 static void put_u16_le(uint8_t *out, uint16_t value) {
     out[0] = (uint8_t)(value & 0xFFu);
@@ -54,6 +61,7 @@ size_t solenoid_profile_encode(const solenoid_profile_t *profile, uint8_t *out, 
     put_u32_le(&out[offset], profile->pull_duration_us);
     offset += 4u;
     out[offset++] = profile->pull_duty_pct;
+    out[offset++] = profile->pull_duty_decrease;
     out[offset++] = profile->hold_duty_pct;
     out[offset++] = profile->hold_duty_max_pct;
     put_u32_le(&out[offset], profile->hold_max_ms);
@@ -103,6 +111,7 @@ bool solenoid_profile_decode(const uint8_t *data, size_t length, solenoid_profil
     out->pull_duration_us = get_u32_le(&data[offset]);
     offset += 4u;
     out->pull_duty_pct = data[offset++];
+    out->pull_duty_decrease = data[offset++];
     out->hold_duty_pct = data[offset++];
     out->hold_duty_max_pct = data[offset++];
     out->hold_max_ms = get_u32_le(&data[offset]);
@@ -157,6 +166,14 @@ solenoid_profile_result_t solenoid_profile_validate(const solenoid_profile_t *pr
         profile->impact_duty_pct > profile->duty_max_pct) {
         return SOLENOID_PROFILE_ERR_DUTY;
     }
+    // ADR-0034 §2 : plancher structurel sur la 49e corde (k = 48). Le duty PULL
+    // effectif doit rester positif et >= hold_duty_pct ; sinon rejet en bloc,
+    // jamais d'écrêtage (ADR-0013/ADR-0014).
+    if ((uint32_t)profile->pull_duty_pct * 10u <
+        (uint32_t)profile->hold_duty_pct * 10u +
+            (SOLENOID_PROFILE_KEY_COUNT - 1u) * (uint32_t)profile->pull_duty_decrease) {
+        return SOLENOID_PROFILE_ERR_DUTY;
+    }
     if (profile->dir_level_pull > 1u || profile->dir_level_release > 1u ||
         profile->dir_level_maint > 1u || profile->dir_level_pull == profile->dir_level_release) {
         return SOLENOID_PROFILE_ERR_DIR;
@@ -183,4 +200,24 @@ uint32_t solenoid_profile_tag(const solenoid_profile_t *profile) {
         return 0u;
     }
     return solenoid_profile_crc32(wire, length);
+}
+
+uint16_t solenoid_profile_pull_duty_permil_for_key(const solenoid_profile_t *profile, uint8_t key) {
+    uint32_t base;
+    uint32_t drop;
+
+    if (profile == NULL) {
+        return 0u;
+    }
+    base = (uint32_t)profile->pull_duty_pct * 10u;
+    if (key == 0u) {
+        return (uint16_t)base;
+    }
+    // key 1..49 -> k = key - 1 (0..48). Au-delà de 49, la même formule continue
+    // et la garde ci-dessous ramène à 0 dès que la base est épuisée.
+    drop = (uint32_t)(key - 1u) * (uint32_t)profile->pull_duty_decrease;
+    if (drop >= base) {
+        return 0u;
+    }
+    return (uint16_t)(base - drop);
 }

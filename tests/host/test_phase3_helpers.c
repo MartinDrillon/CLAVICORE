@@ -60,15 +60,39 @@ static void test_crc_and_ids(void) {
 
 static void test_solenoid_command_codec(void) {
     uint8_t data[CAN_DLC_SOLENOID_COMMAND];
-    can_solenoid_command_t cmd = {0x29B1u, 11u, CAN_SOLENOID_COMMAND_ON, 100u};
+    can_solenoid_command_t cmd = {0x29B1u, 11u, CAN_SOLENOID_COMMAND_ON, 100u, 700u};
     can_solenoid_command_t out = {0};
 
+    // ADR-0034 : DLC 7, duty PULL en ‰ sur [5..6].
+    CHECK(CAN_DLC_SOLENOID_COMMAND == 7u);
+    CHECK(CAN_SOLENOID_PULL_DUTY_MAX_PERMIL == 1000u);
+    CHECK(CAN_SOLENOID_PULL_DUTY_PROFILE == 0xFFFFu);
     CHECK(can_encode_solenoid_command(data, &cmd) == CAN_PROTO_OK);
     CHECK(data[0] == 0xB1u && data[1] == 0x29u && data[2] == 11u && data[3] == 1u &&
           data[4] == 100u);
+    CHECK(can_get_u16_le(&data[5]) == 700u);
     CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) == CAN_PROTO_OK);
     CHECK(out.uid_tag == cmd.uid_tag && out.channel == cmd.channel &&
-          out.command == cmd.command && out.velocity == cmd.velocity);
+          out.command == cmd.command && out.velocity == cmd.velocity &&
+          out.pull_duty_permil == 700u);
+
+    // Bornes acceptées : 0, 1000 et la sentinelle 0xFFFF.
+    cmd.pull_duty_permil = 0u;
+    CHECK(can_encode_solenoid_command(data, &cmd) == CAN_PROTO_OK);
+    CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) == CAN_PROTO_OK);
+    CHECK(out.pull_duty_permil == 0u);
+    cmd.pull_duty_permil = 1000u;
+    CHECK(can_encode_solenoid_command(data, &cmd) == CAN_PROTO_OK);
+    cmd.pull_duty_permil = CAN_SOLENOID_PULL_DUTY_PROFILE;
+    CHECK(can_encode_solenoid_command(data, &cmd) == CAN_PROTO_OK);
+    CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) == CAN_PROTO_OK);
+    CHECK(out.pull_duty_permil == CAN_SOLENOID_PULL_DUTY_PROFILE);
+    // 1001 ‰ n'est ni un duty ni la sentinelle : rejet en bloc.
+    cmd.pull_duty_permil = 1001u;
+    CHECK(can_encode_solenoid_command(data, &cmd) == CAN_PROTO_BAD_VALUE);
+    cmd.pull_duty_permil = 700u;
+    CHECK(can_encode_solenoid_command(data, &cmd) == CAN_PROTO_OK);
+
     data[2] = 12u;
     CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) ==
           CAN_PROTO_BAD_VALUE);
@@ -79,7 +103,17 @@ static void test_solenoid_command_codec(void) {
     data[3] = 3u;
     CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) ==
           CAN_PROTO_BAD_VALUE);
+    // DLC strict : l'ancien DLC 5 est refusé.
+    data[3] = 1u;
+    CHECK(can_decode_solenoid_command(data, 5u, &out) == CAN_PROTO_BAD_DLC);
     CHECK(can_decode_solenoid_command(data, 4u, &out) == CAN_PROTO_BAD_DLC);
+    // Champ pull_duty_permil hors bornes rejeté au décodage.
+    can_put_u16_le(&data[5], 1001u);
+    CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) ==
+          CAN_PROTO_BAD_VALUE);
+    can_put_u16_le(&data[5], CAN_SOLENOID_PULL_DUTY_PROFILE);
+    CHECK(can_decode_solenoid_command(data, CAN_DLC_SOLENOID_COMMAND, &out) == CAN_PROTO_OK);
+    CHECK(out.pull_duty_permil == CAN_SOLENOID_PULL_DUTY_PROFILE);
 }
 
 static void test_uid_request_and_announce(void) {
@@ -896,6 +930,7 @@ static solenoid_profile_t make_profile(void) {
     p.impact_duty_pct = 100u;
     p.pull_duration_us = 15000u;
     p.pull_duty_pct = 100u;
+    p.pull_duty_decrease = 0u;
     p.hold_duty_pct = 25u;
     p.hold_duty_max_pct = 25u;
     p.hold_max_ms = 20000u;
@@ -925,7 +960,9 @@ static void test_solenoid_profile_codec(void) {
     solenoid_profile_t decoded = {0};
     solenoid_profile_t bad;
 
-    CHECK(SOLENOID_PROFILE_WIRE_SIZE == 54u);
+    CHECK(SOLENOID_PROFILE_WIRE_SIZE == 55u);
+    CHECK(SOLENOID_PROFILE_FORMAT_VERSION == 4u);
+    CHECK(SOLENOID_PROFILE_FLASH_VERSION == 4u);
     CHECK(solenoid_profile_validate(&profile) == SOLENOID_PROFILE_OK);
     CHECK(solenoid_profile_encode(&profile, wire, sizeof(wire)) == SOLENOID_PROFILE_WIRE_SIZE);
     CHECK(wire[0] == SOLENOID_PROFILE_FORMAT_VERSION);
@@ -935,11 +972,16 @@ static void test_solenoid_profile_codec(void) {
     CHECK(memcmp(wire, wire2, sizeof(wire)) == 0);
     CHECK(solenoid_profile_tag(&profile) == solenoid_profile_crc32(wire, sizeof(wire)));
 
-    // Amendement ADR-0014 : wire v3 = 54 octets, format_version = 3, et
-    // pull_duration_us decode depuis [10..13] (15000 = 0x00003A98).
-    CHECK(wire[0] == 3u);
+    // ADR-0034 : wire v4 = 55 octets, format_version = 4. `pull_duration_us`
+    // reste en [10..13] (15000 = 0x00003A98), puis pull_duty_pct [14],
+    // pull_duty_decrease [15] et hold_duty_pct [16].
+    CHECK(wire[0] == 4u);
     CHECK(wire[10] == 0x98u && wire[11] == 0x3Au && wire[12] == 0x00u && wire[13] == 0x00u);
     CHECK(decoded.pull_duration_us == 15000u);
+    CHECK(wire[14] == profile.pull_duty_pct);
+    CHECK(wire[15] == profile.pull_duty_decrease);
+    CHECK(wire[16] == profile.hold_duty_pct);
+    CHECK(wire[54] == profile.duty_max_pct);
     // Un payload v2 (66 octets, format_version = 2) est refuse.
     {
         uint8_t v2[66];
@@ -947,6 +989,14 @@ static void test_solenoid_profile_codec(void) {
         memset(v2, 0, sizeof(v2));
         v2[0] = 2u;
         CHECK(!solenoid_profile_decode(v2, sizeof(v2), &decoded));
+    }
+    // Un payload v3 (54 octets) n'est plus relu par un firmware v4.
+    {
+        uint8_t v3[54];
+
+        memset(v3, 0, sizeof(v3));
+        v3[0] = 3u;
+        CHECK(!solenoid_profile_decode(v3, sizeof(v3), &decoded));
     }
 
     CHECK(!solenoid_profile_decode(wire, sizeof(wire) - 1u, &decoded));
@@ -982,6 +1032,41 @@ static void test_solenoid_profile_codec(void) {
     bad = profile;
     bad.impact_duration_us = 2500u;  // duree longue acceptee (ADR-0014)
     CHECK(solenoid_profile_validate(&bad) == SOLENOID_PROFILE_OK);
+}
+
+// ADR-0034 : décroissance linéaire du duty PULL par corde et plancher
+// structurel `hold_duty_pct` sur la 49e corde (rejet en bloc).
+static void test_pull_duty_decrease(void) {
+    solenoid_profile_t p = make_profile();
+
+    p.pull_duty_pct = 70u;
+    p.pull_duty_decrease = 5u;
+    CHECK(solenoid_profile_validate(&p) == SOLENOID_PROFILE_OK);
+    CHECK(solenoid_profile_pull_duty_permil_for_key(&p, 1u) == 700u);
+    CHECK(solenoid_profile_pull_duty_permil_for_key(&p, 2u) == 695u);
+    CHECK(solenoid_profile_pull_duty_permil_for_key(&p, 49u) == 460u);
+    CHECK(solenoid_profile_pull_duty_permil_for_key(&p, 0u) == 700u);
+    CHECK(solenoid_profile_pull_duty_permil_for_key(NULL, 1u) == 0u);
+    // Au-delà de 49, la décroissance continue puis la base épuisée rend 0.
+    CHECK(solenoid_profile_pull_duty_permil_for_key(&p, 200u) == 0u);
+
+    // Borne exacte acceptée : 700 >= 250 + 48 * 9 = 682 (49e corde à 268 ‰).
+    p.pull_duty_decrease = 9u;
+    CHECK(solenoid_profile_validate(&p) == SOLENOID_PROFILE_OK);
+    CHECK(solenoid_profile_pull_duty_permil_for_key(&p, 49u) == 268u);
+
+    // Passage sous hold_duty_pct : 700 < 250 + 48 * 10 = 730 -> rejet.
+    p.pull_duty_decrease = 10u;
+    CHECK(solenoid_profile_validate(&p) == SOLENOID_PROFILE_ERR_DUTY);
+
+    // Duty PULL négatif sur la 49e corde : 700 < 250 + 48 * 15 = 970 -> rejet.
+    p.pull_duty_decrease = 15u;
+    CHECK(solenoid_profile_validate(&p) == SOLENOID_PROFILE_ERR_DUTY);
+
+    // pull_duty_pct < hold_duty_pct refusé même à pull_duty_decrease = 0.
+    p.pull_duty_pct = 20u;
+    p.pull_duty_decrease = 0u;
+    CHECK(solenoid_profile_validate(&p) == SOLENOID_PROFILE_ERR_DUTY);
 }
 
 static void test_solenoid_profile_codecs(void) {
@@ -1091,6 +1176,24 @@ static void test_profile_tuning(void) {
     CHECK(p.impact_duration_us == 0u);
     p = base;
 
+    // ADR-0034 : pull_duty_decrease réglable à chaud, avec rejet atomique du
+    // plancher hold_duty_pct sur la 49e corde (70 %, hold 25 %, decrease 9 OK ;
+    // decrease 10 refuse).
+    p = base;
+    CHECK(profile_tuning_apply("pull_duty_decrease 5", &p, &report) == PROFILE_TUNING_OK);
+    CHECK(p.pull_duty_decrease == 5u);
+    p = base;
+    p.pull_duty_pct = 70u;
+    CHECK(profile_tuning_apply("pull_duty_decrease 9", &p, &report) == PROFILE_TUNING_OK);
+    CHECK(p.pull_duty_decrease == 9u);
+    p = base;
+    p.pull_duty_pct = 70u;
+    CHECK(profile_tuning_apply("pull_duty_decrease 10", &p, &report) ==
+          PROFILE_TUNING_ERR_STRUCTURE);
+    CHECK(report.structure == SOLENOID_PROFILE_ERR_DUTY);
+    CHECK(p.pull_duty_decrease == 0u);
+    p = base;
+
     // Types : u8 refuse 300, nombre invalide, valeur manquante, ligne vide.
     p = base;
     CHECK(profile_tuning_apply("pull_duty_pct 300", &p, &report) == PROFILE_TUNING_ERR_RANGE);
@@ -1113,9 +1216,10 @@ static void test_profile_tuning(void) {
     CHECK(strstr(text, "probe_duration_us") != NULL && strstr(text, "auto-test") != NULL);
     {
         static const char *const wanted[] = {"pull_duration_us", "pull_duty_pct",
-                                              "hold_duty_pct",    "hold_duty_max_pct",
-                                              "hold_max_ms",      "min_rest_ms",
-                                              "impact_duration_us", "impact_duty_pct"};
+                                              "pull_duty_decrease", "hold_duty_pct",
+                                              "hold_duty_max_pct",  "hold_max_ms",
+                                              "min_rest_ms",        "impact_duration_us",
+                                              "impact_duty_pct"};
 
         for (size_t i = 0u; i < sizeof(wanted) / sizeof(wanted[0]); ++i) {
             CHECK(profile_tuning_find(wanted[i], &index));
@@ -1125,7 +1229,7 @@ static void test_profile_tuning(void) {
     }
 
     // Table : un champ par membre de la structure, valeurs lues avec la bonne largeur.
-    CHECK(profile_tuning_field_count() == 24u);
+    CHECK(profile_tuning_field_count() == 25u);
     CHECK(profile_tuning_find("dir_safety_delay_us", &index));
     CHECK(profile_tuning_field_value(&base, index) == 200u);
     CHECK(profile_tuning_find("hold_max_ms", &index));
@@ -1137,6 +1241,10 @@ static void test_profile_tuning(void) {
     CHECK(profile_tuning_format_field(&base, index, text, sizeof(text)) > 0u);
     CHECK(strcmp(text, ".pull_duration_us = 15000u,") == 0);
     CHECK(profile_tuning_format_field(&base, index, text, 8u) == 0u);
+    // ADR-0034 : champ immédiatement après pull_duty_pct, prêt à recopier.
+    CHECK(profile_tuning_find("pull_duty_decrease", &index));
+    CHECK(profile_tuning_format_field(&base, index, text, sizeof(text)) > 0u);
+    CHECK(strcmp(text, ".pull_duty_decrease = 0u,") == 0);
 
     // Aller-retour : un profil modifié par la console reste encodable et stable.
     {
@@ -1160,6 +1268,7 @@ int main(void) {
     test_crc_and_ids();
     test_solenoid_command_codec();
     test_solenoid_profile_codec();
+    test_pull_duty_decrease();
     test_solenoid_profile_codecs();
     test_uid_request_and_announce();
     test_uid_position_table();

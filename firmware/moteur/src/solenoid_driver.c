@@ -4,6 +4,7 @@
 #include "hardware/gpio.h"
 
 #include "config.h"
+#include "can_protocol.h"
 #include "solenoid_profile_store.h"
 
 #define US_PER_MS 1000u
@@ -23,6 +24,25 @@ static uint32_t clamp_duty(uint32_t percent) {
 
 static uint32_t impact_duration_us(void) {
     return profile()->impact_duration_us;
+}
+
+// ADR-0034 : résout le duty PULL effectif de l'activation, en ‰. La sentinelle
+// CAN_SOLENOID_PULL_DUTY_PROFILE reprend le profil actif. Le résultat est borné
+// à 1000 ‰ puis par le plafond du profil (`duty_max_pct`), comme les autres duties.
+static uint32_t resolve_pull_duty_permil(uint16_t requested) {
+    uint32_t permil = requested;
+    const uint32_t profile_max = (uint32_t)profile()->duty_max_pct * 10u;
+
+    if (requested == (uint16_t)CAN_SOLENOID_PULL_DUTY_PROFILE) {
+        permil = (uint32_t)profile()->pull_duty_pct * 10u;
+    }
+    if (permil > CAN_SOLENOID_PULL_DUTY_MAX_PERMIL) {
+        permil = CAN_SOLENOID_PULL_DUTY_MAX_PERMIL;
+    }
+    if (permil > profile_max) {
+        permil = profile_max;
+    }
+    return permil;
 }
 
 static uint32_t pull_duration_us(void) {
@@ -156,6 +176,7 @@ solenoid_result_t solenoid_driver_init(solenoid_driver_t *drv, unsigned int pwm_
     drv->fault = SOLENOID_FAULT_NONE;
     drv->note_off_pending = false;
     drv->hold_timed_out = false;
+    drv->active_pull_duty_permil = 0u;
     drv->rest_duration_us = (uint32_t)profile()->min_rest_ms * US_PER_MS;
 
     gpio_init(dir_gpio);
@@ -177,7 +198,8 @@ solenoid_result_t solenoid_driver_init(solenoid_driver_t *drv, unsigned int pwm_
     return SOLENOID_OK;
 }
 
-solenoid_result_t solenoid_driver_note_on(solenoid_driver_t *drv, uint8_t velocity, uint32_t now_us) {
+solenoid_result_t solenoid_driver_note_on(solenoid_driver_t *drv, uint8_t velocity,
+                                          uint16_t pull_duty_permil, uint32_t now_us) {
     (void)velocity;  // réservé : modulation du PULL par vélocité plus tard
     if (drv == NULL) {
         return SOLENOID_ERR_PARAM;
@@ -203,12 +225,19 @@ solenoid_result_t solenoid_driver_note_on(solenoid_driver_t *drv, uint8_t veloci
     // dir_channel est au niveau PULL en IDLE (garanti par DIR_TO_PULL / init).
     // ADR-0019 : l'impulsion IMPACT (duty élevé, très courte) précède PULL. Une
     // durée d'impulsion nulle (ou écrêtée à 0) va directement en PULL.
+    // ADR-0034 : le duty PULL de cette note est mémorisé pour être appliqué à la
+    // transition IMPACT -> PULL comme au démarrage direct en PULL.
     const uint32_t impact_us = impact_duration_us();
-    const uint32_t first_duty = impact_us > 0u ? clamp_duty(profile()->impact_duty_pct)
-                                               : clamp_duty(profile()->pull_duty_pct);
+    const uint32_t pull_permil = resolve_pull_duty_permil(pull_duty_permil);
     const solenoid_state_t first_state =
         impact_us > 0u ? SOLENOID_STATE_IMPACT : SOLENOID_STATE_PULL;
-    pwm_hal_set_duty_percent(&drv->pwm_channel, first_duty);
+
+    drv->active_pull_duty_permil = (uint16_t)pull_permil;
+    if (impact_us > 0u) {
+        pwm_hal_set_duty_percent(&drv->pwm_channel, clamp_duty(profile()->impact_duty_pct));
+    } else {
+        pwm_hal_set_duty_permil(&drv->pwm_channel, pull_permil);
+    }
     pwm_hal_enable(&drv->pwm_channel);
     set_state(drv, first_state, now_us);
     return SOLENOID_OK;
@@ -332,7 +361,8 @@ void solenoid_driver_tick(solenoid_driver_t *drv, uint32_t now_us) {
             if (drv->note_off_pending) {
                 begin_release(drv, now_us);
             } else {
-                pwm_hal_set_duty_percent(&drv->pwm_channel, clamp_duty(profile()->pull_duty_pct));
+                // ADR-0034 : duty PULL propre à la corde, mémorisé au note_on.
+                pwm_hal_set_duty_permil(&drv->pwm_channel, drv->active_pull_duty_permil);
                 set_state(drv, SOLENOID_STATE_PULL, now_us);
             }
         }
