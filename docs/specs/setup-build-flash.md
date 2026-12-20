@@ -9,6 +9,12 @@ Procédures détaillées et historique de validation à l’usage des agents
 §1–§6) et `tests/build_moteur_windows.md` (spécificités Moteur). Ne pas
 dupliquer leurs commandes ici.
 
+> **Linux** : cette page reste la procédure canonique **Windows**. Les
+> procédures Linux équivalentes, validées le 2026-12-20 (mêmes artefacts
+> `build/clavier/clavier.uf2` et `build/moteur/moteur.elf`, 0 warning ;
+> tests hôte `tests/host/run_host_tests.sh` 12/12 OK), sont
+> `tests/build_clavier_linux.md` et `tests/build_moteur_linux.md`.
+
 ## 0. Version de format du profil : dernière version (v4)
 
 - L’arbre courant compile **`SOLENOID_PROFILE_FORMAT_VERSION = 4`**
