@@ -56,11 +56,14 @@ static const uint16_t base_layer[KEYMAP_POSITION_COUNT + 1u] = {
 
 //v4
   [1] = t_oct_l_down, [2] = n_re5,    [3] = n_do5,    [4] = n_si4,   [5] = n_mi4,    [6] = t_oct_l_up,                           [7] = t_oct_r_up,  [8] = n_la6,     [9] = n_si6,    [10] = n_do7,   [11] = n_re7,   [12] = t_oct_r_down, 
-  [13] = n_red5,      [14] = n_re5,   [15] = n_fad3,  [16] = n_lad3, [17] = n_lad2,  [18] = n_lad4,                              [19] = n_lad3,     [20] = n_lad4,   [21] = n_lad5,  [22] = n_fad4,  [23] = n_fad5,   [24] = n_red6, 
-  [25] = n_dod4,      [26] = n_do4,   [27] = n_si3,   [28] = n_la3,  [29] = n_sol3,  [30] = n_sold3,                             [31] = n_sold5,    [32] = n_sol5,   [33] = n_la5,   [34] = n_si5,   [35] = n_do6,    [36] = n_dod4,
-  [37] = n_red3,      [38] = n_mi3,   [39] = n_re3,   [40] = n_do3,  [41] = n_si2,   [42] = n_dod3,                              [43] = n_dod5,     [44] = n_si4,    [45] = n_do5,   [46] = n_re5,   [47] = n_mi5,    [48] = n_red5,
-  [49] = n_sold2,     [50] = n_sol2,  [51] = n_fa2,   [52] = n_mi2,  [53] = n_re2,   [54] = n_red2,                              [55] = n_red4,     [56] = n_re4,    [57] = n_mi4,   [58] = n_fa4,   [59] = n_sol4,   [60] = n_fad4,
-                                      [62] = n_la1,   [63] = n_si1,  [64] = n_do2,   [65] = n_la2, [66] = n_fa3,  [67] = n_fa5,  [68] = n_la4,      [69] = n_do4,    [70] = n_si3,   [71] = n_la3,    
+
+  // ERGOCORE_KEYMAP_BEGIN
+  [13] = n_sold1,     [14] = n_do2,   [15] = n_red2,  [16] = n_red3, [17] = n_fad3,  [18] = n_si1,                               [19] = n_la2,      [20] = n_si3,    [21] = n_red5,  [22] = n_fad3,  [23] = n_si5,    [24] = n_sol2,
+  [25] = n_re2,       [26] = n_do4,   [27] = n_sol2,  [28] = n_la2,  [29] = n_si3,   [30] = n_sol4,                                  [31] = n_la3,      [32] = n_si4,    [33] = n_mi5,   [34] = n_fad4,  [35] = n_dod5,   [36] = n_red4,
+  [37] = n_si2,       [38] = n_re4,   [39] = n_la3,   [40] = n_re3,  [41] = n_fa3,   [42] = n_fa4,                                   [43] = n_la5,      [44] = n_do5,    [45] = n_mi4,   [46] = n_fa4,   [47] = n_re5,    [48] = n_do4,
+  [49] = n_sold2,     [50] = n_dod4,  [51] = n_sold3, [52] = n_mi4,  [53] = n_do3,   [54] = n_lad2,                                  [55] = n_lad5,     [56] = n_lad4,   [57] = n_re4,   [58] = n_sol5,  [59] = n_fa5,    [60] = n_fa3,
+                                      [62] = n_la4,   [63] = n_lad3, [64] = n_sol3,  [65] = n_mi3, [66] = n_fa2,     [67] = n_sold4, [68] = n_fad5,     [69] = n_la4,    [70] = n_sol4, [71] = n_sol3,
+  // ERGOCORE_KEYMAP_END
 
 
     [78] = n_fa4,

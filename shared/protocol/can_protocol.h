@@ -51,7 +51,7 @@
 // --- DLC stricts -----------------------------------------------------------
 
 #define CAN_DLC_UID_REQUEST 2u
-#define CAN_DLC_SOLENOID_COMMAND 5u
+#define CAN_DLC_SOLENOID_COMMAND 7u
 #define CAN_DLC_IPROPI_SELFTEST_REQUEST 2u
 #define CAN_DLC_IPROPI_SELFTEST_TRIGGER 2u
 #define CAN_DLC_ANNOUNCE_UID 8u
@@ -284,7 +284,16 @@ typedef struct {
     uint8_t channel;
     can_solenoid_command_kind_t command;
     uint8_t velocity;
+    // Duty PULL effectif demandé, en pour mille (ADR-0034). Pour `OFF` et
+    // `PUSH_ON`, vaut 0u et est ignoré côté Moteur. La sentinelle
+    // CAN_SOLENOID_PULL_DUTY_PROFILE demande au Moteur d'utiliser
+    // `profile->pull_duty_pct * 10`.
+    uint16_t pull_duty_permil;
 } can_solenoid_command_t;
+
+// ADR-0034 : bornes du duty PULL transmis dans SOLENOID_COMMAND.
+#define CAN_SOLENOID_PULL_DUTY_MAX_PERMIL 1000u
+#define CAN_SOLENOID_PULL_DUTY_PROFILE 0xFFFFu
 
 // PROFILE_BEGIN (ID 0x420, DLC 8) — Clavier vers diffusion.
 typedef struct {
@@ -339,7 +348,7 @@ bool can_selftest_bits_are_valid(uint16_t bits);
 bool can_selftest_status_is_valid(can_selftest_status_t status);
 bool can_solenoid_command_is_valid(can_solenoid_command_kind_t command);
 
-// SOLENOID_COMMAND (ID 0x100, DLC 5).
+// SOLENOID_COMMAND (ID 0x100, DLC 7, ADR-0034).
 can_proto_result_t can_encode_solenoid_command(uint8_t out[CAN_DLC_SOLENOID_COMMAND],
                                                const can_solenoid_command_t *command);
 can_proto_result_t can_decode_solenoid_command(const uint8_t *data, uint8_t dlc,

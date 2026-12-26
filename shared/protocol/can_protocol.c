@@ -67,19 +67,28 @@ bool can_solenoid_command_is_valid(can_solenoid_command_kind_t command) {
            command == CAN_SOLENOID_COMMAND_PUSH_ON;
 }
 
+// ADR-0034 : `pull_duty_permil` est soit un duty réel 0..1000 ‰, soit la
+// sentinelle « utiliser le profil ». Toute autre valeur est refusée en bloc.
+static bool pull_duty_permil_is_valid(uint16_t permil) {
+    return permil <= CAN_SOLENOID_PULL_DUTY_MAX_PERMIL ||
+           permil == (uint16_t)CAN_SOLENOID_PULL_DUTY_PROFILE;
+}
+
 can_proto_result_t can_encode_solenoid_command(uint8_t out[CAN_DLC_SOLENOID_COMMAND],
                                                const can_solenoid_command_t *command) {
     if (out == NULL || command == NULL) {
         return CAN_PROTO_BAD_ARG;
     }
     if (command->channel >= CAN_IPROPI_CHANNEL_COUNT ||
-        !can_solenoid_command_is_valid(command->command) || !value_is_7bit(command->velocity)) {
+        !can_solenoid_command_is_valid(command->command) || !value_is_7bit(command->velocity) ||
+        !pull_duty_permil_is_valid(command->pull_duty_permil)) {
         return CAN_PROTO_BAD_VALUE;
     }
     can_put_u16_le(&out[0], command->uid_tag);
     out[2] = command->channel;
     out[3] = (uint8_t)command->command;
     out[4] = command->velocity;
+    can_put_u16_le(&out[5], command->pull_duty_permil);
     return CAN_PROTO_OK;
 }
 
@@ -95,8 +104,10 @@ can_proto_result_t can_decode_solenoid_command(const uint8_t *data, uint8_t dlc,
     command->channel = data[2];
     command->command = (can_solenoid_command_kind_t)data[3];
     command->velocity = data[4];
+    command->pull_duty_permil = can_get_u16_le(&data[5]);
     if (command->channel >= CAN_IPROPI_CHANNEL_COUNT ||
-        !can_solenoid_command_is_valid(command->command) || !value_is_7bit(command->velocity)) {
+        !can_solenoid_command_is_valid(command->command) || !value_is_7bit(command->velocity) ||
+        !pull_duty_permil_is_valid(command->pull_duty_permil)) {
         return CAN_PROTO_BAD_VALUE;
     }
     return CAN_PROTO_OK;

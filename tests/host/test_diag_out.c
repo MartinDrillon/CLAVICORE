@@ -1,6 +1,14 @@
 // Tests du point d'émission central ADR-0025 (niveaux, catégories, horodatage).
 // `diag_out.c` est compilé avec une horloge Pico simulée.
+#if !defined(_WIN32)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
+#if defined(_WIN32)
 #include <io.h>
+#else
+#include <unistd.h>
+#endif
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -11,6 +19,18 @@
 
 static int g_checks;
 static int g_failures;
+
+#if defined(_WIN32)
+#define FD_DUP(fd) _dup(fd)
+#define FD_FILENO(stream) _fileno(stream)
+#define FD_DUP2(oldfd, newfd) _dup2(oldfd, newfd)
+#define FD_CLOSE(fd) _close(fd)
+#else
+#define FD_DUP(fd) dup(fd)
+#define FD_FILENO(stream) fileno(stream)
+#define FD_DUP2(oldfd, newfd) dup2(oldfd, newfd)
+#define FD_CLOSE(fd) close(fd)
+#endif
 
 #define CHECK(cond)                                                          \
     do {                                                                     \
@@ -44,7 +64,7 @@ static bool file_contains(const char *needle) {
 }
 
 int main(void) {
-    const int console_fd = _dup(_fileno(stdout));
+    const int console_fd = FD_DUP(FD_FILENO(stdout));
 
     if (console_fd < 0 || freopen(CAPTURE_PATH, "wb", stdout) == NULL) {
         return 2;
@@ -92,8 +112,8 @@ int main(void) {
     CHECK(file_contains("ALWAYS0"));
 
     fflush(stdout);
-    _dup2(console_fd, _fileno(stdout));
-    _close(console_fd);
+    FD_DUP2(console_fd, FD_FILENO(stdout));
+    FD_CLOSE(console_fd);
     printf("%d verifications, %d echec(s)\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

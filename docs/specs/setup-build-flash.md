@@ -9,10 +9,17 @@ Procédures détaillées et historique de validation à l’usage des agents
 §1–§6) et `tests/build_moteur_windows.md` (spécificités Moteur). Ne pas
 dupliquer leurs commandes ici.
 
-## 0. Version de format du profil : dernière version (v3)
+> **Linux** : cette page reste la procédure canonique **Windows**. Les
+> procédures Linux équivalentes, validées le 2026-12-20 (mêmes artefacts
+> `build/clavier/clavier.uf2` et `build/moteur/moteur.elf`, 0 warning ;
+> tests hôte `tests/host/run_host_tests.sh` 12/12 OK), sont
+> `tests/build_clavier_linux.md` et `tests/build_moteur_linux.md`.
 
-- L’arbre courant compile **`SOLENOID_PROFILE_FORMAT_VERSION = 3`**
-  (`shared/protocol/solenoid_profile.h`), payload **54 octets**.
+## 0. Version de format du profil : dernière version (v4)
+
+- L’arbre courant compile **`SOLENOID_PROFILE_FORMAT_VERSION = 4`**
+  (`shared/protocol/solenoid_profile.h`), payload **55 octets**
+  (10 chunks de 6 octets).
 - **Il n’existe aucun `-D...` ni case CMake pour choisir une autre version.** La
   version est une constante compilée, protégée par l’invariant 5.
 - Tout autre numéro de version vu dans un journal provient d’un **ancien
@@ -51,7 +58,7 @@ dupliquer leurs commandes ici.
 ## 2. Préparation du dépôt
 
 ```powershell
-$ROOT = "D:\Documents\MUSIQUE\EPINETTE\Kit Heugel_Bedard"
+$ROOT = "D:\Documents\MetaClavicore\clavicore"
 Set-Location $ROOT
 git submodule update --init --recursive
 ```
@@ -138,8 +145,8 @@ Répéter le flash sur **chaque carte Moteur** : un mélange de versions provoqu
 1. Clavier : PuTTY sur CDC, `l 1` (ou `l 2` pour les RAW).
 2. Attendre le boot et le scan UID.
 3. `m` → table valide, `selftest=repos`, `calib=ON`.
-4. `p reset` (profil v3 du fichier compilé) ou auto-test :
-   attendre `[PROFILE] sync ok … fmt=3`, sans `PROFILE_FALLBACK_IN_USE`.
+4. `p reset` (profil v4 du fichier compilé) ou auto-test :
+   attendre `[PROFILE] sync ok … fmt=4`, sans `PROFILE_FALLBACK_IN_USE`.
 5. `t` → auto-test ; si refus, voir `docs/usage/commandes-putty.md` § diagnostic.
 
 ## 8. Dépannage court
@@ -151,4 +158,4 @@ Répéter le flash sur **chaque carte Moteur** : un mélange de versions provoqu
 | `No CMSIS-DAP device` | probe non vu, carte non alimentée, GND absent, SWCLK/SWDIO inversés (33/34). |
 | `target not found`, `unknown flash` | OpenOCD sans support RP2350 complet : mettre à jour. |
 | `UNSUPPORTED_VERSION` après flash | toutes les cartes Moteur ne sont pas au même format ; reflasher toutes les cartes avec l’arbre courant. |
-| `PROFILE_FALLBACK_IN_USE` après flash | normal au premier boot : lancer `p reset`/auto-test pour écrire le v3 en NVM. |
+| `PROFILE_FALLBACK_IN_USE` après flash | normal au premier boot : lancer `p reset`/auto-test pour écrire le v4 en NVM. |

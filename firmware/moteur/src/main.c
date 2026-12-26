@@ -146,7 +146,8 @@ int main(void) {
                               solenoid_driver_reset_fault(&drivers[manual_test_active_channel], now_us));
             } else {
                 report_result(manual_test_active_channel, "note_on",
-                              solenoid_driver_note_on(&drivers[manual_test_active_channel], 0u, now_us));
+                              solenoid_driver_note_on(&drivers[manual_test_active_channel], 0u,
+                                                       CAN_SOLENOID_PULL_DUTY_PROFILE, now_us));
             }
             // ADR-0018 : action locale jusqu'ici invisible côté Clavier.
             (void)can_link_send_card_event(

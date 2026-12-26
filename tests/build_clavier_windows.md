@@ -203,7 +203,7 @@ au flash SWD.
 ### 6.4 Flash SWD
 
 ```powershell
-$ELF = "D:/Documents/MUSIQUE/EPINETTE/Kit Heugel_Bedard/build/moteur/moteur.elf"
+$ELF = "D:/Documents/MetaClavicore/clavicore/build/moteur/moteur.elf"
 & $OCD -s $SCRIPTS -f interface/cmsis-dap.cfg -f target/rp2350.cfg `
   -c "adapter speed 5000" `
   -c "program `"$ELF`" verify reset exit"

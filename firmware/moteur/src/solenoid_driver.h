@@ -58,6 +58,9 @@ typedef struct {
     solenoid_fault_t fault;
     uint32_t state_start_us;
     uint32_t rest_duration_us;
+    // Duty PULL effectif (‰) de l'activation en cours, appliqué à la transition
+    // IMPACT -> PULL comme au démarrage direct en PULL (ADR-0034).
+    uint16_t active_pull_duty_permil;
     bool note_off_pending;    // note_off reçu pendant IMPACT ou PULL
     bool hold_timed_out;      // dernière phase HOLD coupée par la limite HOLD_MAX
 } solenoid_driver_t;
@@ -76,7 +79,11 @@ solenoid_result_t solenoid_driver_init(solenoid_driver_t *drv, unsigned int pwm_
                                        unsigned int dir_gpio, unsigned int fault_gpio);
 
 // velocity : réservé (ignoré en Phase 2a).
-solenoid_result_t solenoid_driver_note_on(solenoid_driver_t *drv, uint8_t velocity, uint32_t now_us);
+// pull_duty_permil : duty PULL effectif demandé, en ‰ (0..1000), ou
+// CAN_SOLENOID_PULL_DUTY_PROFILE pour utiliser `profile->pull_duty_pct * 10`
+// (ADR-0034). Toujours plafonné par `profile->duty_max_pct`.
+solenoid_result_t solenoid_driver_note_on(solenoid_driver_t *drv, uint8_t velocity,
+                                          uint16_t pull_duty_permil, uint32_t now_us);
 
 // Idempotent : sans effet hors IMPACT/PULL/HOLD. Pendant IMPACT ou PULL, la fin
 // de la phase est respectée avant le relâchement.

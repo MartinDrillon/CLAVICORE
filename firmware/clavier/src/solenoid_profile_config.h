@@ -18,6 +18,8 @@
 //   - hold_duty_pct <= hold_duty_max_pct, probe_duty_pct <= probe_duty_max_pct,
 //     maint_duty_pct <= maint_duty_max_pct, et duty_max_pct >= chaque duty de
 //     phase (impact/pull/hold/release/probe/maint) ;
+//   - pull_duty_pct * 10 - 48 * pull_duty_decrease >= hold_duty_pct * 10 (duty
+//     PULL de la 49e corde, ADR-0034 : rejet en bloc, jamais d'écrêtage) ;
 //   - la durée de chaque phase (impact/pull/probe) est seule autorité : aucune
 //     borne supérieure n'est vérifiée (ADR-0014, amendement du 2026-10-25) ;
 //   - dir_level_pull != dir_level_release, niveaux 0/1 ;
@@ -34,6 +36,9 @@
 // Paires consigne/plafond exprimées en constantes de compilation : le garde-fou
 // _Static_assert ci-dessous vérifie ainsi exactement les valeurs du profil.
 enum {
+    K_PROFILE_PULL_DUTY_PCT = 70,
+    // Décroissance du duty PULL par corde vers l'aigu, en ‰ (0,1 %) : 5 = 0,5 %.
+    K_PROFILE_PULL_DUTY_DECREASE = 5,
     K_PROFILE_HOLD_DUTY_PCT = 25,
     K_PROFILE_HOLD_DUTY_MAX_PCT = 25,
     K_PROFILE_PROBE_DUTY_PCT = 20,
@@ -47,7 +52,8 @@ static const solenoid_profile_t k_solenoid_profile = {
     .impact_duration_us = 800u,     // IMPACT : impulsion 100 % très courte (ADR-0019)
     .impact_duty_pct = 100u,
     .pull_duration_us = 12000u,     // PULL : attraction, très court
-    .pull_duty_pct = 70u,
+    .pull_duty_pct = K_PROFILE_PULL_DUTY_PCT,
+    .pull_duty_decrease = K_PROFILE_PULL_DUTY_DECREASE,  // ‰ par corde (ADR-0034)
     .hold_duty_pct = K_PROFILE_HOLD_DUTY_PCT,  // HOLD : maintien jusqu'au note off
     .hold_duty_max_pct = K_PROFILE_HOLD_DUTY_MAX_PCT,
     .hold_max_ms = 20000u,          // coupure de sécurité du HOLD
@@ -78,5 +84,9 @@ _Static_assert(K_PROFILE_PROBE_DUTY_PCT <= K_PROFILE_PROBE_DUTY_MAX_PCT,
                "probe_duty_pct doit rester <= probe_duty_max_pct");
 _Static_assert(K_PROFILE_MAINT_DUTY_PCT <= K_PROFILE_MAINT_DUTY_MAX_PCT,
                "maint_duty_pct doit rester <= maint_duty_max_pct");
+// ADR-0034 : le duty PULL de la 49e corde (k = 48) reste >= hold_duty_pct.
+_Static_assert(K_PROFILE_PULL_DUTY_PCT * 10u >=
+                   K_PROFILE_HOLD_DUTY_PCT * 10u + 48u * K_PROFILE_PULL_DUTY_DECREASE,
+               "pull_duty_pct * 10 - 48 * pull_duty_decrease doit rester >= hold_duty_pct * 10");
 
 #endif  // CLAVIER_SOLENOID_PROFILE_CONFIG_H

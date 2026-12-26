@@ -25,6 +25,10 @@ uint32_t pwm_hal_actual_freq_hz(const pwm_hal_t *hal);
 // Duty en % (écrêté à 100). Valide que le canal soit actif ou non.
 void pwm_hal_set_duty_percent(pwm_hal_t *hal, uint32_t percent);
 
+// Duty en pour mille (écrêté à 1000), granularité de 0,1 % (ADR-0034) :
+// level = ((wrap + 1) * permil) / 1000, plafonné à 0xFFFF.
+void pwm_hal_set_duty_permil(pwm_hal_t *hal, uint32_t permil);
+
 // Connecte le GPIO au PWM et démarre la slice (duty courant conservé).
 void pwm_hal_enable(pwm_hal_t *hal);
 

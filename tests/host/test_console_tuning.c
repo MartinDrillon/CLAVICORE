@@ -124,6 +124,7 @@ static solenoid_profile_t make_profile(void) {
     p.impact_duty_pct = 100u;
     p.pull_duration_us = 15000u;
     p.pull_duty_pct = 50u;
+    p.pull_duty_decrease = 0u;
     p.hold_duty_pct = 25u;
     p.hold_duty_max_pct = 25u;
     p.hold_max_ms = 20000u;
@@ -238,6 +239,22 @@ int main(void) {
     reset();
     type("p set impact_duration_us 0\n");  // desactive la phase
     CHECK(g_send_count == 1 && g_last_sent.impact_duration_us == 0u);
+
+    puts("--- pull_duty_decrease (ADR-0034)");
+    reset();
+    type("p set pull_duty_decrease 5\n");
+    CHECK(g_send_count == 1 && g_last_sent.pull_duty_decrease == 5u);
+    // `p get`, `p show` et `p fields` doivent servir le nouveau champ.
+    type("p get pull_duty_decrease\np show\np fields\n");
+    CHECK(g_send_count == 1);
+    // Rejet atomique : 50 % - 48 * 6 = 21,2 % < hold 25 % -> rien n'est envoye.
+    reset();
+    type("p set pull_duty_decrease 6\n");
+    CHECK(g_send_count == 0 && g_active.pull_duty_decrease == 0u);
+    // 50 % - 48 * 5 = 26,0 % >= hold 25 % : accepte.
+    reset();
+    type("p set pull_duty_decrease 5\n");
+    CHECK(g_send_count == 1 && g_last_sent.pull_duty_decrease == 5u);
 
     puts("--- retour arriere");
     reset();
